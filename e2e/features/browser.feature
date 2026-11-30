@@ -106,8 +106,10 @@ Feature: The workspace in a real browser
     When the agent replies "Sorted, with yours on top." to "Sort the overdue ones first"
     And the agent replies "Group them by day as well?" to "Sort the overdue ones first"
     Then the thread shows "Every overdue row, or only the ones assigned to you?" and "Group them by day as well?" around 2 earlier replies
-    When the reviewer unfolds the thread
+    When the reviewer presses the fold row "2 earlier replies"
     Then the thread shows all 4 messages
+    When the reviewer presses the fold row "Hide 2 replies"
+    Then the thread shows "Every overdue row, or only the ones assigned to you?" and "Group them by day as well?" around 2 earlier replies
 
   @browser
   Scenario: B10 — Clear all takes the addressed and keeps the rest

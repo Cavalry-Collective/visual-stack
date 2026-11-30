@@ -8,6 +8,16 @@ The version in `plugins/vstack/.claude-plugin/plugin.json` is what your host
 compares against to decide an update is available. See the release checklist in
 [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
+## 6.23.0 — 2026-11-30
+
+**Changed**
+
+- **Long review threads fold their middle.** A conversation of three or more
+  messages shows the first and the last, with the rest behind a row such as
+  "5 earlier replies". Click it to read them all, and click "Hide 5 replies" to
+  fold them again. It works the same in the comment list and in the comment box
+  on the page, and a reply you are typing stays put.
+
 ## 6.22.0 — 2026-11-27
 
 **Changed**

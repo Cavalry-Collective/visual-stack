@@ -200,15 +200,14 @@ Then('the thread shows {string} and {string} around {int} earlier replies',
     assert.match(await page.locator('.item .tfold').innerText(), new RegExp(`${hidden} earlier replies`))
   })
 
-When('the reviewer unfolds the thread', async function () {
-  await this.browserPage.locator('.item .tfold').click()
+When('the reviewer presses the fold row {string}', async function (label) {
+  await this.browserPage.locator('.item .tfold', { hasText: label }).click()
 })
 
 Then('the thread shows all {int} messages', async function (count) {
   await eventually(async () => {
     assert.equal(await this.browserPage.locator('.item .tmsg').count(), count)
   }, 'the thread unfolds')
-  assert.equal(await this.browserPage.locator('.item .tfold').count(), 0)
 })
 
 /* ── the comments panel: what it is worth typing in, and how wide it is ── */
