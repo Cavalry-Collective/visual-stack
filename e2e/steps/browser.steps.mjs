@@ -189,6 +189,28 @@ Then('the thread ends with {string} from the reviewer', async function (text) {
   }, 'the pick is posted as the answer')
 })
 
+Then('the thread shows {string} and {string} around {int} earlier replies',
+  async function (first, last, hidden) {
+    const page = this.browserPage
+    await eventually(async () => {
+      assert.deepEqual(
+        (await page.locator('.item .tmsg .body').allInnerTexts()).map(t => t.trim()),
+        [first, last])
+    }, 'the thread folds down to its first and last message')
+    assert.match(await page.locator('.item .tfold').innerText(), new RegExp(`${hidden} earlier replies`))
+  })
+
+When('the reviewer unfolds the thread', async function () {
+  await this.browserPage.locator('.item .tfold').click()
+})
+
+Then('the thread shows all {int} messages', async function (count) {
+  await eventually(async () => {
+    assert.equal(await this.browserPage.locator('.item .tmsg').count(), count)
+  }, 'the thread unfolds')
+  assert.equal(await this.browserPage.locator('.item .tfold').count(), 0)
+})
+
 /* ── the comments panel: what it is worth typing in, and how wide it is ── */
 
 When('the reviewer adds a general comment {string}', async function (note) {

@@ -103,6 +103,11 @@ Feature: The workspace in a real browser
     Then the comment offers "Every overdue row" and "Only mine", with "Only mine" recommended
     When the reviewer picks "Only mine"
     Then the thread ends with "Only mine" from the reviewer
+    When the agent replies "Sorted, with yours on top." to "Sort the overdue ones first"
+    And the agent replies "Group them by day as well?" to "Sort the overdue ones first"
+    Then the thread shows "Every overdue row, or only the ones assigned to you?" and "Group them by day as well?" around 2 earlier replies
+    When the reviewer unfolds the thread
+    Then the thread shows all 4 messages
 
   @browser
   Scenario: B10 — Clear all takes the addressed and keeps the rest
