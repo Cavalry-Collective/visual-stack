@@ -144,6 +144,8 @@ The owner presses Approve or Reject on each section, or opens Steer. The page se
 | `tasks` | The task list the start page shows, as `{"id", "text": {"en", "zh"}, "done"}`. |
 | `problem` | One sentence, when you cannot finish the audit. The page shows it with a **Retry** button. |
 | `retry` | `true` when the owner pressed **Retry**. Written by the page. Delete it when you try again. |
+| `reviewing` | In depth: the screens and workflows whose agents have not returned, as `{"id", "title": {"en", "zh"}}`. The page lists them, and Approve & finish waits until the list is empty. |
+| `added` | In depth: the ids of sections you added to the open report after it was first written. The page announces the new ones and shows them when the owner presses Show. |
 
 Keep every key you do not own when you write the file. The page does the same when it sends.
 

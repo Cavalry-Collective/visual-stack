@@ -20,7 +20,7 @@ Polish reads this file when the answers file's `indepth` is `"pages"`, `"workflo
 |---|---|
 | Step 1 and Step 2 | Unchanged. |
 | Step 3 | Replaced by Steps A to C below. |
-| Step 4 | Starts with Step D below, then continues at item 2, *Build the review*. |
+| Step 4 | Replaced by Step D below. The report opens with the first findings and grows as the rest return. |
 | Step 5 and later rounds | Unchanged, except *Later rounds* below. |
 
 `$R`, `$LIB`, the watcher and *Show progress* are Polish's. Keep serving the page and answering watcher events yourself while subagents work.
@@ -155,7 +155,7 @@ Redraw the workflows before the review:
 1. Set `status` to `queued` on every screen and workflow that `exclude` does not name. Use `patch` with `--set status=queued`.
 2. Start one Host `subagent` per screen and per workflow, at the model and effort for `effort`, as in *Run the work in parallel* in Polish. Give each one a headless browser of its own.
 3. Set `status` to `running` when an agent starts. For a workflow, set `at` to the index of the step it is on, from 0, as it reports moving on. The map puts the beam on that step.
-4. When an agent returns, set `status` to `done` and `found` to the number of findings, or `status` to `failed`. For a workflow that broke, leave `at` on the step where it broke.
+4. When an agent returns, set `status` to `done` and `found` to the number of findings, or `status` to `failed`. For a workflow that broke, leave `at` on the step where it broke. Then add its findings to the report straight away, as in Step D. Do not wait for the other agents.
 5. If the Host has no `subagent`, do the same work yourself, one item at a time: screens in map order, then workflows.
 
 Give each screen's agent this brief, filled in:
@@ -221,15 +221,44 @@ Give every check a verdict at every step. A failure is a finding only if it coul
 - **WF6 · Effort fits the goal.** The number of steps and fields fits what the visitor gets. Nothing is asked twice, and nothing is asked that the outcome does not need.
 - **WF7 · The outcome is clear.** The last step confirms in plain words that it worked, and says what happens next. On a site we do not own, judge the last step you can reach without submitting.
 
-## Step D: Merge into one report
+## Step D: Build the report as results arrive
 
-1. Read every screen's and every workflow's `findings.json`.
-2. Merge the same kind of defect found on several screens into one section, as Polish asks for one finding per kind of defect. Show it as a consistency finding: crops from up to three screens side by side as Today, the same crops fixed as Proposed. List every screen it affects in the section's spec.
-3. Give each workflow with findings a category of its own, named after the workflow, such as "Buy a shirt". Put the workflow categories first, worst first, because a journey people cannot finish costs the most.
+The owner starts answering as soon as the first findings are in. Each agent that returns later adds to the open report.
+
+### Open the report with the first findings
+
+1. Keep the map on screen while agents return with no findings.
+2. When the first agent returns with findings, write the report from its findings, as in *Write a finding into the report* below. Copy `../../skills/polish/assets/report-template.html` to `$R.html` first, and fill the header and context as Polish's Step 4 says.
+3. In the answers file, set `reviewing` to every screen and workflow still `queued` or `running`, each as `{"id", "title"}` with the title from the map. Set `added` to an empty list and `stage` to `report`. Keep every other key. Write the HTML first: the open tab moves from the map to the report when `stage` changes.
+4. Reply in chat in two sentences: which item came back first, and how many are still out.
+
+If every agent returns with no findings, write the report with no sections and an empty `reviewing`.
+
+### Add each later result
+
+1. Write the agent's findings into `$R.html`, as in *Write a finding into the report*.
+2. In the answers file, remove the item from `reviewing`, and add the id of each new section to `added`. Keep every other key. Write the HTML first.
+3. For an agent that returns with no findings, or fails, only remove it from `reviewing`.
+
+The page announces the new findings and adds them when the owner presses Show. It lists what is still in `reviewing`, and Approve & finish waits until the list is empty.
+
+A send writes back every key in the answers file. After each `SENT`, read `reviewing` and `added` again, and write them again if the send put back an older copy.
+
+### Write a finding into the report
+
+1. Merge the same kind of defect found on several screens into one section, as Polish asks for one finding per kind of defect. Show it as a consistency finding: crops from up to three screens side by side as Today, the same crops fixed as Proposed. List every screen it affects in the section's spec.
+2. When a later screen has a defect that an existing section already covers:
+   - If the section has no answer, add the screen to it in place, keeping its id: a crop if the section has fewer than three, and a line in its spec.
+   - If the owner approved it, add the screen to its spec only. The approval covers the same fix on the new screen.
+   - If the owner rejected it, add nothing, and name the screen in chat.
+3. Give each workflow with findings a category of its own, named after the workflow, such as "Buy a shirt". Put workflow categories before the first screen category, worst first, because a journey people cannot finish costs the most.
 4. Show a workflow finding with the steps that lead to the break as Today, as a strip of up to four step pictures with a box on the step that breaks. Show the fixed step as Proposed.
-5. Order the screen sections as *Categories* in `report.md` says.
-6. Continue at item 2 of Step 4 in Polish.
-7. In the chat reply, also give each screen's and each workflow's count, the step where each workflow broke, each item that failed and why, and what the map left out.
+5. Put a new screen section at the end of its category, and a new screen category after the last one. Order the first batch as *Categories* in `report.md` says. Later sections stay where they are added, so the owner does not lose their place.
+6. Write each section as items 2 and 3 of Polish's Step 4 say, including Proofread when it is on.
+
+### When the last agent returns
+
+Reply in chat with each screen's and each workflow's count, the step where each workflow broke, each item that failed and why, and what the map left out. Then answer watcher events as Polish's Step 4 says.
 
 ## Later rounds
 
@@ -242,4 +271,5 @@ Give every check a verdict at every step. A failure is a finding only if it coul
 - **Why two modes.** Each screen can pass on its own while the journey across them still fails: a sign-in wall in the middle of checkout, or a form that forgets what was typed. Screens finds what is wrong on a page. Workflows finds where people give up.
 - **Why group pages by layout.** A product with 400 product pages has one product page layout. Reviewing one, at its longest, finds what reviewing all would, and keeps the map short enough to read.
 - **Why each item gets its own agent.** One pass over a large product spends its attention on the first screens it opens. An agent per item gives every screen a full survey and every journey a full walk.
+- **Why the report opens early.** A large product can take many minutes to review in full. The owner can answer the first findings while the rest are still being found, so the first batch is built while they decide.
 - **Why the survey clicks nothing.** A click can submit, pay or delete. `survey.js` only reads, and the agent decides what is safe to open.

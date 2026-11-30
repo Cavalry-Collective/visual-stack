@@ -8,6 +8,16 @@ The version in `plugins/vstack/.claude-plugin/plugin.json` is what your host
 compares against to decide an update is available. See the release checklist in
 [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
+## 6.24.0 — 2026-11-30
+
+**Changed**
+
+- **In-depth Polish opens its report with the first findings.** You no longer
+  wait for every page and workflow to finish. The report opens as soon as one
+  comes back with findings, and you can start answering. Later findings are
+  announced as they arrive, and Show adds them. The findings list shows what
+  is still being reviewed, and Approve & finish waits until everything is in.
+
 ## 6.23.0 — 2026-11-30
 
 **Changed**
