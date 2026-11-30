@@ -836,6 +836,57 @@ Then('the map says {string}', async function (title) {
   assert.equal(await this.browserPage.locator('#tally').isVisible(), false, 'the count gives way to the mark')
 })
 
+/* In depth, the report opens with the first findings while other agents are still out. */
+const FLOW_SECTION = '<article class="finding" id="f-flow" data-decide><div class="fh"><h2>Sign-in loses the cart</h2></div>' +
+  '<div class="cmp"><figure class="side"><figcaption><b>Today</b></figcaption><div class="shot"><img alt="Today" src="' + PREVIEW + '"></div></figure>' +
+  '<figure class="side prop"><figcaption><b>Proposed</b></figcaption><div class="shot"><img alt="Proposed" src="' + PREVIEW + '"></div></figure></div></article>'
+
+const stillOut = (world, ids) => {
+  const doc = world.answers()
+  const all = [...doc.sitemap.screens.flatMap(s => [s, ...(s.children || [])]), ...doc.sitemap.workflows]
+  return ids.map(id => ({ id, title: all.find(node => node.id === id).title }))
+}
+
+When('the agent publishes the first findings while {string} and {string} are still under review', async function (first, second) {
+  fs.writeFileSync(this.reportPage, fs.readFileSync(REPORT_TEMPLATE, 'utf8'))
+  fs.writeFileSync(this.answersFile, JSON.stringify({ ...this.answers(), stage: 'report', reviewing: stillOut(this, [first, second]), added: [] }, null, 2))
+})
+
+When('the agent finds nothing on {string}', async function (id) {
+  const doc = this.answers()
+  doc.reviewing = doc.reviewing.filter(item => item.id !== id)
+  fs.writeFileSync(this.answersFile, JSON.stringify(doc, null, 2))
+})
+
+When('the agent adds the finding {string} from {string}', async function (section, id) {
+  fs.writeFileSync(this.reportPage, fs.readFileSync(this.reportPage, 'utf8').replace('<section class="closing"', FLOW_SECTION + '\n<section class="closing"'))
+  const doc = this.answers()
+  doc.reviewing = doc.reviewing.filter(item => item.id !== id)
+  doc.added = [...(doc.added || []), section]
+  fs.writeFileSync(this.answersFile, JSON.stringify(doc, null, 2))
+})
+
+Then('the report lists {int} still under review, and Approve & finish waits for them', async function (count) {
+  const page = this.browserPage
+  await eventually(async () => {
+    assert.equal(await page.locator('#toc li.wait').count(), count)
+  }, `${count} listed as still under review`)
+  await toClosing(page)
+  assert.match(await page.locator('[data-closing-text]').innerText(),
+    count === 1 ? /is still reviewing 1 screen or workflow\./ : new RegExp(`is still reviewing ${count} screens and workflows\\.`))
+  assert.equal(await page.locator('#closingFinish').isVisible(), false, 'Approve & finish waits')
+  assert.equal(await page.locator('#finishBtn').isDisabled(), true, 'the menu\'s Approve & finish waits too')
+})
+
+Then('the page announces {int} new finding(s)', async function (count) {
+  await this.browserPage.locator('#pushbar.on').waitFor({ timeout: 5000 })
+  assert.match(await this.browserPage.locator('[data-push-text]').innerText(), new RegExp(`added ${count} finding`))
+})
+
+Then('the report lists nothing still under review', async function () {
+  assert.equal(await this.browserPage.locator('#toc li.wait').count(), 0)
+})
+
 Then('the same tab shows the report, with the rail on {string}', async function (step) {
   await this.browserPage.locator('#f-example .decide').waitFor({ timeout: 5000 })
   await railOn(this.browserPage, step)

@@ -371,6 +371,10 @@ main { min-width: 0; padding: 2rem clamp(1rem, 4vw, 3rem) 4rem; }
 .toc .cat-label { padding: .875rem .5rem .25rem; font: 600 12px/1.2 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
 .toc .cat-label:first-child { padding-top: .25rem; }
 .toc a.reject .t { color: var(--ink-3); text-decoration: line-through; }
+/* In depth: screens and workflows whose agents have not returned yet. Not links, because there is nothing to open. */
+.toc .wait { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); align-items: center; gap: .5rem; padding: .35rem .5rem; font-size: 14px; line-height: 1.3; color: var(--ink-3); }
+.toc .wait .spin { width: .75rem; height: .75rem; margin: 0 auto; }
+.toc .wait .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dot { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--line-2); transition: background 250ms var(--ease), border-color 250ms var(--ease), transform 250ms var(--ease); }
 .approve > .dot { background: var(--ok); border-color: var(--ok); }
 .reject > .dot { background: var(--ink-3); border-color: var(--ink-3); }
@@ -1325,6 +1329,9 @@ window.VSScrub = (function () {
     isFinished: ['This review is finished.', '本次审阅已结束。'],
     finished: ['Finished', '已结束'], pressAgain: ['Press again to finish', '再按一次以结束'], finish: ['Approve & finish', '批准并结束'],
     stillRevising: [function (a, n) { return a + ' is still revising ' + (n === 1 ? '1 section.' : n + ' sections.') }, function (a, n) { return a + ' 仍在修改 ' + n + ' 个部分。' }],
+    stillReviewing: [function (a, n) { return a + ' is still reviewing ' + (n === 1 ? '1 screen or workflow' : n + ' screens and workflows') + '. Their findings join this review as they arrive.' }, function (a, n) { return a + ' 仍在审阅 ' + n + ' 个页面或流程，结果会陆续加入这份审阅。' }],
+    reviewingHead: ['Still reviewing', '仍在审阅'],
+    addedCount: [function (a, n) { return a + ' added ' + (n === 1 ? '1 finding.' : n + ' findings.') }, function (a, n) { return a + ' 新增了 ' + n + ' 个发现。' }],
     stillOpen: [function (n) { return n === 1 ? '1 section has no answer yet.' : n + ' sections have no answer yet.' }, function (n) { return '还有 ' + n + ' 个部分未回答。' }],
     goToIt: ['Go to it', '前往'],
     finishWhat: [function (approved, open) { return 'Ends the review. Builds the ' + approved + ' approved' + (open ? ' and skips the ' + open + ' unanswered.' : '.') },
@@ -1481,6 +1488,17 @@ window.VSScrub = (function () {
       '<span class="t">' + tocTitle(el) + '</span><i class="dot"></i></a></li>'
   }).join('')
   $('#toc').innerHTML = tocItems
+  /* In depth, the report opens with the first results, while other agents are still out. The agent
+     keeps `reviewing` to what has not returned; each item is { id, title: { en, zh } }. */
+  var reviewing = function () { return Array.isArray(held.kept.reviewing) ? held.kept.reviewing : [] }
+  var paintReviewing = function () {
+    $$('#toc [data-wait]').forEach(function (node) { node.remove() })
+    var items = reviewing()
+    if (!items.length || HANDOFF) return
+    var name = function (item) { var title = item && item.title || {}; return esc((zh() ? title.zh : title.en) || title.en || item.id || '') }
+    $('#toc').insertAdjacentHTML('beforeend', '<li class="cat-label" data-wait>' + esc(t('reviewingHead')) + '</li>' +
+      items.map(function (item) { return '<li class="wait" data-wait><i class="spin" aria-hidden="true"></i><span class="t">' + name(item) + '</span></li>' }).join(''))
+  }
 
   /* Below 1100 px the findings list is a drawer from the left, opened from the top of the page. */
   var rail = $('#rail'), railHandle = $('#railHandle'), railScrim = $('#railScrim')
@@ -1722,13 +1740,20 @@ window.VSScrub = (function () {
        offering to finish: finishing then would build without the change the owner asked for. */
     var waiting = BRIDGE && !finished ? waitingSections() : []
     var unanswered = BRIDGE && !finished ? sections.filter(function (el) { return !decisionOf(el.id) && waiting.indexOf(el) === -1 }) : []
-    var blocked = waiting.length > 0 || unanswered.length > 0
+    /* Finishing builds what was approved, so it waits for the screens and workflows still under review too. */
+    var outstanding = BRIDGE && !finished ? reviewing().length : 0
+    var target = waiting[0] || unanswered[0]
+    var blocked = !!target || outstanding > 0
     closingFinish.hidden = !BRIDGE || blocked
-    closingGo.hidden = !blocked
+    closingGo.hidden = !target
     closingGo.textContent = t('goToIt')
-    finishBtn.disabled = finished || waiting.length > 0
-    if (blocked) $('[data-closing-text]').textContent = waiting.length ? t('stillRevising', agentName(), waiting.length) : t('stillOpen', unanswered.length)
-    closingGo.dataset.target = blocked ? (waiting[0] || unanswered[0]).id : ''
+    finishBtn.disabled = finished || waiting.length > 0 || outstanding > 0
+    if (blocked) {
+      var first = waiting.length ? t('stillRevising', agentName(), waiting.length) : unanswered.length ? t('stillOpen', unanswered.length) : ''
+      var more = outstanding ? t('stillReviewing', agentName(), outstanding) : ''
+      $('[data-closing-text]').textContent = [first, more].filter(Boolean).join(' ')
+    }
+    closingGo.dataset.target = target ? target.id : ''
   }
   /* A section the owner steered or asked variations for, sent, and not yet answered by the agent. */
   var waitingSections = function () {
@@ -2146,10 +2171,19 @@ window.VSScrub = (function () {
   var onPush = function (doc) {
     var next = normalize(doc)
     var fresh = Object.keys(next.revised).filter(function (id) { return held.revised[id] !== next.revised[id] })
-    pendingPush = { fresh: fresh }
+    /* Sections the agent added to the page after this version loaded. A send writes back every key
+       the agent owns, so the page takes the agent's newest copy of them. */
+    var added = (Array.isArray(next.kept.added) ? next.kept.added : []).filter(function (id) { return !document.getElementById(id) })
+    var reviewingBefore = JSON.stringify(reviewing())
+    held.kept = next.kept
+    paintReviewing()
+    /* An agent that came back with nothing to add changes only the list of what is still out. */
+    if (!fresh.length && !added.length && JSON.stringify(reviewing()) !== reviewingBefore) { paintTotals(); return }
+    pendingPush = { fresh: added.concat(fresh) }
     fresh.forEach(function (id) { ready[id] = true })
     paintAll()
-    announce(fresh.length ? t('revisedCount', agentName(), fresh.length) : t('updated', agentName()))
+    announce(added.length ? t('addedCount', agentName(), added.length)
+      : fresh.length ? t('revisedCount', agentName(), fresh.length) : t('updated', agentName()))
   }
 
   var start = function () {
@@ -2157,7 +2191,7 @@ window.VSScrub = (function () {
     /* An in-depth review ends here: its rail of steps sits on Report. */
     var indepth = held.kept.indepth
     window.VSShell.rail(!HANDOFF && (indepth === true || ['pages', 'workflows', 'both'].indexOf(indepth) !== -1) ? 4 : -1)
-    var paintLanguage = function () { window.VSShell.name(t(HANDOFF ? 'reportName' : 'pageName')); paintWords() }
+    var paintLanguage = function () { window.VSShell.name(t(HANDOFF ? 'reportName' : 'pageName')); paintWords(); paintReviewing() }
     paintLanguage()
     restore()
     Object.keys(variantsOf).forEach(function (id) { showVariant(document.getElementById(id), firstVariant(id)) })

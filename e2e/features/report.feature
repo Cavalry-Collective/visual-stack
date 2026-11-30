@@ -63,11 +63,16 @@ Feature: A Polish report answered in its own tab
     Then the map shows 1 of 3 done, with the rail on "Review"
     When the agent walks "w-signin" to step 2
     Then the workflow "w-signin" shows step 2 of 2 under review
-    When the agent marks "s-signin" done with 0 findings
-    And the agent marks "w-signin" done with 1 findings
-    Then the map says "All 2 pages and 1 workflow reviewed"
-    When the agent publishes the report
+    When the agent publishes the first findings while "s-signin" and "w-signin" are still under review
     Then the same tab shows the report, with the rail on "Report"
+    And the report lists 2 still under review, and Approve & finish waits for them
+    When the agent finds nothing on "s-signin"
+    Then the report lists 1 still under review, and Approve & finish waits for them
+    When the agent adds the finding "f-flow" from "w-signin"
+    Then the page announces 1 new finding
+    When the reviewer shows the revision
+    Then the report shows the section "f-flow"
+    And the report lists nothing still under review
 
   Rule: The reviewer answers the report
 
