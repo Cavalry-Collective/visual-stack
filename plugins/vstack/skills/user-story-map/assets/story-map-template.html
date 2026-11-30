@@ -123,9 +123,13 @@
    so a menu opening out of it can never rise past a sibling with a higher
    z-index — which is how the comments handle came to sit on top of the settings
    menu. Raising the bar raises everything it opens. */
+/* The bar sets its own type rather than inheriting the page's body size, so it
+   reads the same in every tool. :where keeps the button rule at element
+   specificity, so any class in the bar still sizes its own text. */
 .vs-topbar{display:flex;align-items:center;gap:10px;padding:0 12px;height:46px;
   background:var(--surface);border-bottom:1px solid var(--line);
-  position:sticky;top:0;z-index:50}
+  position:sticky;top:0;z-index:50;font:400 13px/1.45 var(--font)}
+:where(.vs-topbar) button{font:inherit}
 .vs-topbar .brand{display:flex;align-items:center;gap:8px;min-width:0}
 .vslink{display:inline-flex;align-items:center;gap:7px;text-decoration:none;color:inherit}
 .vsmark{width:15px;height:15px;flex:none;color:var(--ink)}

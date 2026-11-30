@@ -207,9 +207,13 @@ body.panelshut #panelHandle:hover{background:var(--surface-2);border-color:var(-
    so a menu opening out of it can never rise past a sibling with a higher
    z-index — which is how the comments handle came to sit on top of the settings
    menu. Raising the bar raises everything it opens. */
+/* The bar sets its own type rather than inheriting the page's body size, so it
+   reads the same in every tool. :where keeps the button rule at element
+   specificity, so any class in the bar still sizes its own text. */
 .vs-topbar{display:flex;align-items:center;gap:10px;padding:0 12px;height:46px;
   background:var(--surface);border-bottom:1px solid var(--line);
-  position:sticky;top:0;z-index:50}
+  position:sticky;top:0;z-index:50;font:400 13px/1.45 var(--font)}
+:where(.vs-topbar) button{font:inherit}
 .vs-topbar .brand{display:flex;align-items:center;gap:8px;min-width:0}
 .vslink{display:inline-flex;align-items:center;gap:7px;text-decoration:none;color:inherit}
 .vsmark{width:15px;height:15px;flex:none;color:var(--ink)}
@@ -864,6 +868,16 @@ body.phase #hiNew{display:inline-flex}
   color:var(--ink-3);font-size:12px;line-height:1;display:grid;place-items:center;opacity:0}
 .item .tmsg:hover .tkill,.item .tkill:focus-visible{opacity:1}
 .item .tkill:hover{color:var(--brand);background:var(--brand-soft)}
+/* The folded middle of a long thread. The dotted rule continues the solid ones
+   on the messages either side, so the row reads as part of the conversation
+   with something tucked into it, and its caret matches the thread toggle. */
+.tfold{display:flex;align-items:center;gap:6px;align-self:stretch;text-align:left;
+  padding:5px 8px 5px 9px;border-left:2px dotted color-mix(in srgb,var(--ink-3) 60%,transparent);
+  border-radius:0 6px 6px 0;font-size:11px;font-weight:550;color:var(--ink-3)}
+.tfold::after{content:"\25B8";margin-left:auto;font-size:9px;opacity:.6}
+.tfold[aria-expanded=true]::after{content:"\25BE"}
+.tfold:hover{background:var(--surface-2);color:var(--ink)}
+.tfold:focus-visible{outline-offset:0}
 /* Answers to pick from. Full width and stacked: they are sentences, not chips,
    and a row of them would wrap into something you have to read twice. */
 .choices{display:flex;flex-direction:column;gap:5px;margin-top:7px}
@@ -1939,6 +1953,8 @@ const STR = {
     noNote: 'No note yet', claudeAsked: '{agent} asked something',
     awaitingYou: n => `${n} waiting on you`,
     reply: 'reply', replies: 'replies',
+    earlierReplies: n => `${n} earlier ${n > 1 ? 'replies' : 'reply'}`,
+    hideReplies: n => `Hide ${n} ${n > 1 ? 'replies' : 'reply'}`,
     openGroup: n => `Open (${n})`,
     noOpen: 'No open comments', openCount: n => `${n} open`, waiting: '{agent} is waiting on an answer',
     carried: n => `${n} carried from earlier`,
@@ -2080,6 +2096,8 @@ const STR = {
     noNote: '还没写内容', claudeAsked: '{agent} 有疑问',
     awaitingYou: n => `${n} 条等你回复`,
     reply: '条回复', replies: '条回复',
+    earlierReplies: n => `${n} 条较早的回复`,
+    hideReplies: n => `收起 ${n} 条回复`,
     openGroup: n => `待处理（${n}）`,
     noOpen: '没有待处理批注', openCount: n => `${n} 条待处理`, waiting: '{agent} 在等你回复',
     carried: n => `${n} 条来自早前版本`,
@@ -2216,6 +2234,8 @@ const S = {
   offscreen: new Set(),
   // Threads opened in the panel, and which reply box the cursor is in.
   threadOpen: new Set(), focusReply: null,
+  // Long threads the reviewer has unfolded to read the middle of.
+  threadExpanded: new Set(),
   editingNote: null,   // the general comment whose box is open
   // Deleted in this tab — never to be folded back in by a refresh.
   forgotten: new Set(),
@@ -3958,12 +3978,17 @@ function openComposer (id, focus) {
   const thread = composer.querySelector('.cthread');
   const replies = a.replies || [];
   thread.classList.toggle('on', replies.length > 0);
-  thread.innerHTML = replies.map((m, i) =>
+  thread.innerHTML = foldedThread(a, (m, i) =>
     `<div class="msg ${isAgent(m.by) ? 'agent' : ''}">
        <div class="who">${who(m.by)}</div>
        <div class="body">${esc(m.text)}</div>
        ${choiceList(m, i === replies.length - 1)}
-     </div>`).join('');
+     </div>`);
+  const fold = $('.tfold', thread);
+  if (fold) fold.onclick = e => {
+    e.stopPropagation();
+    toggleFold(a);
+  };
   const askedHere = replies.at(-1);
   $$('.choice', thread).forEach(b => b.onclick = () =>
     sendPanelReply(a, askedHere?.options?.[Number(b.dataset.choice)]?.text || ''));
@@ -4186,14 +4211,14 @@ function threadBox (a) {
   // Your last word, with nothing said over it yet, is the one line the thread
   // can still let go of — so it is the one thing you can take back.
   const pending = (i, m, all) => !isHistory() && m.by === 'reviewer' && i === all.length - 1;
-  const msgs = (a.replies || []).map((m, i, all) =>
+  const msgs = foldedThread(a, (m, i, all) =>
     `<div class="tmsg${isAgent(m.by) ? ' agent' : ''}">
        ${pending(i, m, all) ? `<button class="tkill" data-ri="${i}"
          title="${esc(T('undoReply'))}" aria-label="${esc(T('undoReply'))}">×</button>` : ''}
        <span class="who">${esc(who(m.by))}</span>
        <span class="body">${esc(m.text)}</span>
        ${choiceList(m, i === all.length - 1)}
-     </div>`).join('');
+     </div>`);
   // The send sits inside the field, not under it — one row, an arrow, the way
   // every reply box anyone has used works.
   return `<div class="tbox">${msgs}
@@ -4208,6 +4233,31 @@ function threadBox (a) {
       </button>
     </div>
   </div>`;
+}
+/** A thread's messages, with a long middle folded behind a count. The first
+    message says what the conversation is about and the last says where it
+    stands; the rest is history the reviewer opens when they want it. Unfolded,
+    the same row stays where it was, so folding it again is the same click. */
+function foldedThread (a, renderMessage) {
+  const all = a.replies || [];
+  const shown = (m, i) => renderMessage(m, i, all);
+  if (all.length < 3) return all.map(shown).join('');
+  const open = S.threadExpanded.has(a.id);
+  const hidden = all.length - 2;
+  const row = `<button class="tfold" aria-expanded="${open}">` +
+    `${esc(T(open ? 'hideReplies' : 'earlierReplies')(hidden))}</button>`;
+  return shown(all[0], 0) + row +
+    (open ? all.slice(1).map((m, i) => shown(m, i + 1)).join('') : shown(all.at(-1), all.length - 1));
+}
+/** Fold or unfold a thread in both places it is drawn, keeping a reply being typed. */
+function toggleFold (a) {
+  S.threadExpanded.has(a.id) ? S.threadExpanded.delete(a.id) : S.threadExpanded.add(a.id);
+  renderPanel();
+  if (S.sel === a.id) {
+    const box = composer.querySelector('.creply'), draft = box.value;
+    openComposer(a.id, false);
+    composer.querySelector('.creply').value = draft;
+  }
 }
 /* A question can come with the answers the agent has in mind. Pressing one is
    the whole reply, so the common case is a click — and the box underneath is
@@ -4747,6 +4797,11 @@ function itemNode (a, { otherSize, done, asked } = {}) {
     // Picking an option is answering with those words, so it takes the same
     // path a typed answer does and reads the same in the thread afterwards.
     const asked = (a.replies || []).at(-1);
+    const fold = $('.tfold', box);
+    if (fold) fold.onclick = e => {
+      e.stopPropagation();
+      toggleFold(a);
+    };
     $$('.choice', box).forEach(b => b.onclick = e => {
       e.stopPropagation();
       sendPanelReply(a, asked?.options?.[Number(b.dataset.choice)]?.text || '');
