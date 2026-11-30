@@ -18,6 +18,12 @@ compares against to decide an update is available. See the release checklist in
   fold them again. It works the same in the comment list and in the comment box
   on the page, and a reply you are typing stays put.
 
+**Fixed**
+
+- **The top bar is the same size in every tool.** Polish and the phase build
+  board drew the bar's text and buttons larger than Review and the story map.
+  Every tool now uses one size.
+
 ## 6.22.0 — 2026-11-27
 
 **Changed**
