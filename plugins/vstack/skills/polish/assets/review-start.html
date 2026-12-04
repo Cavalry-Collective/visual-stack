@@ -775,6 +775,11 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
         <div class="seg" role="group" aria-labelledby="effortLabel"><button type="button" data-effort="low" data-t="effortLow"></button><button type="button" data-effort="medium" data-t="effortMedium"></button><button type="button" data-effort="high" data-t="effortHigh"></button></div>
         <p class="opt-hint" id="effortHint"></p>
       </div>
+      <div class="opt" id="agentsOpt">
+        <p class="opt-label" id="agentsLabel" data-t="agentsLabel"></p>
+        <div class="seg" role="group" aria-labelledby="agentsLabel"><button type="button" data-agents="2">2</button><button type="button" data-agents="4">4</button><button type="button" data-agents="6">6</button><button type="button" data-agents="10">10</button></div>
+        <p class="opt-hint" data-t="agentsHint"></p>
+      </div>
       <div class="opt">
         <p class="opt-label" id="checksLabel" data-t="checksLabel"></p>
         <fieldset class="switches" aria-labelledby="checksLabel">
@@ -1344,6 +1349,9 @@ window.VSScrub = (function () {
     coverFlows: ['Workflows', '流程'], coverFlowsAim: ['Can people finish what they came to do?', '用户能完成想做的事吗？'],
     coverBoth: ['Both', '两者'], coverBothAim: ['Every page, then every journey.', '先看每个页面，再走每个流程。'],
     effortSummary: ['{effort} effort', '投入程度：{effort}'],
+    agentsLabel: ['Agents at once', '同时运行的智能体'],
+    agentsHint: ['More finishes sooner and uses more of your plan.', '越多完成得越快，也会用掉更多额度。'],
+    agentsSummary: ['{n} agents', '{n} 个智能体'],
     labsOn: ['experiments on', '已开实验功能'],
     change: ['Change', '更改'],
     done: ['Done', '完成'],
@@ -1483,7 +1491,7 @@ window.VSScrub = (function () {
     if (choosing) return
     choosing = true
     var switches = switchesOf()
-    var next = { ...doc, level: id, lang: lang(), delivery: deliveryOf(), effort: effortOf(), proofread: switches.proofread, trimCopy: switches.trimCopy, failures: switches.failures, indepth: switches.indepth ? cover || 'both' : false }
+    var next = { ...doc, level: id, lang: lang(), delivery: deliveryOf(), effort: effortOf(), agents: agentsOf(), proofread: switches.proofread, trimCopy: switches.trimCopy, failures: switches.failures, indepth: switches.indepth ? cover || 'both' : false }
     post(BRIDGE.save, next).then(function () {
       doc = next
       render()
@@ -1573,6 +1581,19 @@ window.VSScrub = (function () {
   $$('[data-delivery]').forEach(function (button) {
     button.addEventListener('click', function () { chosenDelivery = button.dataset.delivery; paintDelivery(); paintSummary() })
   })
+  /* How many workers run at once. A host without subagents does every step itself, so it has nothing to set. */
+  var AGENTS = [2, 4, 6, 10]
+  var hasSubagents = !(window.__VSTACK_HOST__ && window.__VSTACK_HOST__.capabilities && window.__VSTACK_HOST__.capabilities.subagents === false)
+  var chosenAgents = null
+  var agentsOf = function () { return chosenAgents || (AGENTS.indexOf(doc.agents) !== -1 ? doc.agents : 6) }
+  var paintAgents = function () {
+    $('#agentsOpt').hidden = !hasSubagents
+    $$('[data-agents]').forEach(function (button) { button.setAttribute('aria-pressed', String(Number(button.dataset.agents) === agentsOf())) })
+    paintSummary()
+  }
+  $$('[data-agents]').forEach(function (button) {
+    button.addEventListener('click', function () { chosenAgents = Number(button.dataset.agents); paintAgents() })
+  })
   /* Effort picks the model and reasoning effort the review runs at, from the host profile. */
   var EFFORTS = ['low', 'medium', 'high']
   var chosenEffort = null
@@ -1611,6 +1632,7 @@ window.VSScrub = (function () {
   var paintSummary = function () {
     var switches = switchesOf()
     var parts = [t(deliveryOf() === 'report' ? 'deliveryReport' : 'deliveryBuild'), t('effortSummary').replace('{effort}', t(effortKey(effortOf())))]
+    if (hasSubagents) parts.push(t('agentsSummary').replace('{n}', agentsOf()))
     if (switches.failures) parts.push(t('failuresOn'))
     if (switches.proofread || switches.trimCopy || switches.indepth) parts.push(t('labsOn'))
     $('#optSummary').textContent = parts.join(' · ')
@@ -1644,6 +1666,7 @@ window.VSScrub = (function () {
     paintRecommendation()
     paintDelivery()
     paintEffort()
+    paintAgents()
     paintSwitches()
     panelList.forEach(function (panel) {
       var level = levelOf(panel.dataset.level)

@@ -8,6 +8,34 @@ The version in `plugins/vstack/.claude-plugin/plugin.json` is what your host
 compares against to decide an update is available. See the release checklist in
 [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
+## 6.25.0 — 2026-12-05
+
+**Added**
+
+- **Agents at once.** Polish's options let you pick how many agents work at
+  the same time: 2, 4, 6 or 10. Six is the default. More finishes sooner and
+  uses more of your plan.
+
+**Changed**
+
+- **Workflows run to the end off production.** On a local, preview,
+  development or staging server, Polish now submits forms and creates records,
+  so it can judge whether a journey really finishes. On production, and on a
+  site you do not own, it still stops before anything is sent.
+- **Test values reach nobody.** Forms are filled with addresses ending
+  `.invalid` and made-up names, never a phone number or an email you did not
+  give. File pickers get a throwaway file.
+- **One sign-in for every agent off production.** You sign in once, and every
+  agent reuses that session, so a site behind IAP no longer has to be captured
+  one screen at a time. The saved session stays on your machine and is deleted
+  when the review ends. On production, the agent still captures in your own
+  browser.
+
+**Fixed**
+
+- **The in-depth map no longer signs you out.** The crawl skips sign-out and
+  delete links, and never opens a button whose label reads that way.
+
 ## 6.24.0 — 2026-11-30
 
 **Changed**

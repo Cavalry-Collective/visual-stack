@@ -1180,9 +1180,17 @@ When('the reviewer chooses Report only', async function () {
   await this.browserPage.locator('[data-delivery="report"]').click()
 })
 
-When('the reviewer sets the effort to {string} and turns on failure handling and Proofread', async function (effort) {
+const hostProfile = hostId => JSON.parse(fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), `../../plugins/vstack/host-profiles/${hostId}.json`), 'utf8'))
+
+When('the reviewer sets the effort to {string}, runs {int} agents at once and turns on failure handling and Proofread', async function (effort, agents) {
   const page = this.browserPage
   assert.equal(await page.locator('[data-effort="medium"]').getAttribute('aria-pressed'), 'true', 'Medium is the default')
+  if (hostProfile(this.hostId).capabilities.subagents) {
+    assert.equal(await page.locator('[data-agents="6"]').getAttribute('aria-pressed'), 'true', 'six agents at once is the default')
+    await page.locator(`[data-agents="${agents}"]`).click()
+  } else {
+    assert.equal(await page.locator('#agentsOpt').isVisible(), false, 'a host without subagents has no agents to set')
+  }
   assert.equal(await page.locator('[data-switch][aria-checked="true"]').count(), 0, 'failure checks and experiments start off')
   await page.locator(`[data-effort="${effort}"]`).click()
   await page.locator('[data-switch="failures"]').click()
@@ -1193,7 +1201,8 @@ Then('Done folds the options into one line under the panels, on a phone as well'
   const page = this.browserPage
   await page.locator('#optToggle').click()
   assert.equal(await page.locator('#options').isVisible(), false, 'Done folds the options')
-  assert.match(await page.locator('#optSummary').innerText(), /只出报告 · 投入程度：高 · 已开故障检查 · 已开实验功能/)
+  const agents = hostProfile(this.hostId).capabilities.subagents ? ' · 4 个智能体' : ''
+  assert.equal(await page.locator('#optSummary').innerText(), `只出报告 · 投入程度：高${agents} · 已开故障检查 · 已开实验功能`)
   const size = page.viewportSize()
   await page.setViewportSize({ width: 375, height: 667 })
   const panel = await page.locator('.panel').first().boundingBox()
@@ -1204,17 +1213,19 @@ Then('Done folds the options into one line under the panels, on a phone as well'
 })
 
 Then('the effort hint names the model for {string}', async function (effort) {
-  const profile = JSON.parse(fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), `../../plugins/vstack/host-profiles/${this.hostId}.json`), 'utf8'))
+  const profile = hostProfile(this.hostId)
   const hint = await this.browserPage.locator('#effortHint').innerText()
   const run = profile.effortLevels?.[effort]
   if (run) assert.ok(hint.includes(run.modelName), `"${hint}" names ${run.modelName}`)
   else assert.match(hint, /沿用当前模型/, `"${hint}" says the model stays as it is`)
 })
 
-Then('the answers file runs at {string} effort, with only failure handling and Proofread on', async function (effort) {
+Then('the answers file runs at {string} effort with {int} agents at once, with only failure handling and Proofread on', async function (effort, agents) {
+  const expectedAgents = hostProfile(this.hostId).capabilities.subagents ? agents : 6
   await eventually(() => {
     const doc = this.answers()
     assert.equal(doc.effort, effort)
+    assert.equal(doc.agents, expectedAgents)
     assert.equal(doc.proofread, true)
     assert.equal(doc.trimCopy, false)
     assert.equal(doc.failures, true)
