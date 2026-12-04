@@ -1167,6 +1167,37 @@ When('the agent recommends the level {string}', async function (level) {
   fs.renameSync(this.answersFile + '.tmp', this.answersFile)
 })
 
+When('the agent finds the design guide {string}', async function (folder) {
+  const doc = this.answers()
+  doc.guideDetected = folder
+  fs.writeFileSync(this.answersFile + '.tmp', JSON.stringify(doc))
+  fs.renameSync(this.answersFile + '.tmp', this.answersFile)
+})
+
+Then('the review shows the design guide {string} in use', async function (folder) {
+  const line = this.browserPage.locator('#guideLine')
+  await line.waitFor({ timeout: 5000 })
+  assert.match(await line.innerText(), new RegExp('找到设计规范：\\s*' + folder))
+  assert.equal(await this.browserPage.locator('[data-guide="project"]').getAttribute('aria-pressed'), 'true', 'a guide that was found is used by default')
+})
+
+When('the reviewer provides the design guide {string} and picks a level before typing it', async function (guidePath) {
+  this.providedGuide = guidePath
+  await this.browserPage.locator('[data-guide="provided"]').click()
+  await this.browserPage.locator('.panel[data-level="clean"]').click()
+})
+
+Then('the review asks for the design guide\'s path before the level is picked', async function () {
+  const page = this.browserPage
+  await page.locator('#guidePath.missing').waitFor({ timeout: 5000 })
+  assert.equal(this.answers().level, undefined, 'no level is saved without the path')
+  await page.locator('#guidePath').fill(this.providedGuide)
+})
+
+Then('the answers file follows the design guide {string}', async function (guidePath) {
+  await eventually(() => { assert.deepEqual(this.answers().guide, { source: 'provided', path: guidePath }) }, 'the answers file holds the guide')
+})
+
 Then('the panel {string} shows as recommended', async function (level) {
   await this.browserPage.locator(`.panel[data-level="${level}"].rec .p-rec`).waitFor({ timeout: 5000 })
   assert.equal(await this.browserPage.locator('.panel.rec').count(), 1, 'one panel is recommended')

@@ -23,7 +23,7 @@ Copy `assets/report-template.html` and fill it. Do not write the page's CSS or s
 
 Use these parts in this order. Leave out a part that has nothing in it.
 
-1. **Header.** An eyebrow with the round and polish level, then the target's name as the title.
+1. **Header.** An eyebrow with the round, the polish level and the design guide followed, then the target's name as the title. Name the guide by its folder or link, or "Base template". Leave the guide out when `guide.source` is `none`.
 2. **Handoff context.** The `#handoff-context` block under the header. See *The brief* below.
 3. **Sections.** One per finding, grouped by category. See *Categories* below.
 
@@ -135,6 +135,8 @@ The owner presses Approve or Reject on each section, or opens Steer. The page se
 | `delivery` | `build` or `report`. Written by you as the default, and by the page with the owner's choice when they pick. |
 | `effort` | `low`, `medium` or `high`. Written by the page when the owner picks. Missing means `medium`. |
 | `agents` | How many workers run at once: `2`, `4`, `6` or `10`. Written by the page when the owner picks. Missing means `6`. |
+| `guideDetected` | The folder of the project's design guide, such as `design/`, or `""` when there is none. Written by you in Step 1. The page shows it above the levels. |
+| `guide` | The guide the owner chose, as `{"source", "path"}`. `source` is `project`, `provided`, `template` or `none`. Written by the page with the pick. |
 | `production` | `true` when the target is the live product that real people use. Written by you in Step 1. See *What you may press* in `lenses.md`. |
 | `failures` | `true` when the owner turned on Failure handling. Written by the page. |
 | `proofread` | `true` when the owner turned on Proofread. Written by the page. |
@@ -181,7 +183,7 @@ Opened off disk or as an Artifact, the page has no server. Send becomes **Copy d
 
 **Copy decisions** copies a brief that an agent with no other context can act on. The page builds it in English from the title, the eyebrow, the context block, and each section's decision, owner's note, reason, captions, `data-loc` and spec. Fill two blocks the page does not show:
 
-- **Context**, in `#handoff-context`: the target's address or repo path, the delivery, the screen sizes and states checked, the stack as far as you could tell, and what the receiver must not do.
+- **Context**, in `#handoff-context`: the target's address or repo path, the delivery, the design guide followed and where it was read from, the screen sizes and states checked, the stack as far as you could tell, and what the receiver must not do.
 - **Spec**, in each section's `.spec`: where the change goes, what is there today with measured values, the change with exact values and selectors, and how to check it. Name one line per variation when the section has several.
 
 Write both for an agent, in plain text. Technical terms, values and selectors belong here. Each must stand alone: do not point to the chat, to another section or to a picture.

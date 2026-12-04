@@ -169,6 +169,7 @@ Screen: <title> (<kind>), id <id>
 Reach it: open <origin><path>, then <open>
 Level: <level>. Mode: <mode>.
 Checks: <path to skills/polish/lenses.md>, the sections for this level and mode.
+Design guide: <path to $R-work/guide.md>. Read it first, as "The design guide" in lenses.md says.
 Pictures: <path to skills/polish/report.md>, the section "Pictures".
 
 Cover the screen as in "Covering the page" in lenses.md. Review only this screen:
@@ -195,6 +196,7 @@ before the step that submits and judge what you can see up to there.
 Workflow: <title>, id <id>. Outcome: <goal>
 Steps: <each step: the screen, its address, and the action>
 Checks: the workflow checks WF1 to WF7 in <path to this file>.
+Design guide: <path to $R-work/guide.md>. Read it first, as "The design guide" in lenses.md says.
 Pictures: <path to skills/polish/report.md>, the section "Pictures".
 
 Walk it on an iPhone SE (375 x 667) first, then at 1440 x 900. At every step, give each

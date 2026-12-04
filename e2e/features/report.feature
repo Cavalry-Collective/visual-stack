@@ -15,6 +15,10 @@ Feature: A Polish report answered in its own tab
     Then the level panels read in 中文
     When the agent recommends the level "refined"
     Then the panel "refined" shows as recommended
+    When the agent finds the design guide "design/"
+    Then the review shows the design guide "design/" in use
+    When the reviewer provides the design guide "docs/brand.html" and picks a level before typing it
+    Then the review asks for the design guide's path before the level is picked
     When the reviewer chooses Report only
     And the reviewer sets the effort to "high", runs 4 agents at once and turns on failure handling and Proofread
     Then the effort hint names the model for "high"
@@ -22,6 +26,7 @@ Feature: A Polish report answered in its own tab
     When the reviewer picks the level "refined"
     Then the answers file holds the level "refined" in "zh"
     And the answers file asks for a report
+    And the answers file follows the design guide "docs/brand.html"
     And the answers file runs at "high" effort with 4 agents at once, with only failure handling and Proofread on
     When the agent lists 3 tasks and ticks the first
     Then the review shows 1 of 3 tasks done

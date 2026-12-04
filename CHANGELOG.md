@@ -8,6 +8,18 @@ The version in `plugins/vstack/.claude-plugin/plugin.json` is what your host
 compares against to decide an update is available. See the release checklist in
 [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
+## 6.26.0 — 2026-12-05
+
+**Added**
+
+- **Polish follows your design guide.** The start page says whether it found a
+  design guide in your project, such as a `design/` folder with `tokens.css`.
+  You can keep it, point to another guide by path or link, use the Visual
+  Stack base template, or ignore it. The checks then use the guide's own
+  colours, type, spacing and components, and every proposed change is written
+  in its tokens. The report names the guide it followed, and every page and
+  workflow agent in an in-depth review reads the same guide.
+
 ## 6.25.0 — 2026-12-05
 
 **Added**

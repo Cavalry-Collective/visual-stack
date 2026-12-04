@@ -350,6 +350,12 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .choose header { display: grid; justify-items: start; gap: 1rem; }
 .rec-line { min-height: 1.5em; margin-top: .5rem; color: var(--ink-2); }
 .rec-line b { color: var(--ink); }
+.guide-line { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; margin-top: .5rem; color: var(--ink-2); }
+.guide-line[hidden], .guide-path[hidden] { display: none; }
+.guide-line b { color: var(--ink); }
+.guide-line code { font: 500 13px/1 var(--mono); color: var(--ink); }
+.guide-path { width: min(28rem, 100%); min-height: 0; height: 34px; margin-top: .5rem; resize: none; }
+.guide-path.missing { border-color: var(--warn); box-shadow: 0 0 0 3px var(--warn-line); }
 .rec-line .spin { display: inline-block; vertical-align: -1px; margin-right: .5rem; width: 12px; height: 12px; border: 2px solid var(--line-2); border-top-color: var(--brand); border-radius: 50%; animation: spin 900ms linear infinite; }
 .options { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 1rem 2.5rem; }
 .opt { display: grid; justify-items: start; gap: .375rem; min-width: 0; }
@@ -750,6 +756,9 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
       <h1 id="pickTitle" data-t="pickTitle"></h1>
       <p class="sub" id="pickSub"></p>
       <p class="rec-line" id="recLine" aria-live="polite"></p>
+      <!-- Whether the project has a design guide, and which one the review follows. -->
+      <div class="guide-line" id="guideLine" hidden><span id="guideText"></span><span class="seg sm" role="group" id="guideChoices" aria-labelledby="guideText"></span></div>
+      <input class="field guide-path" id="guidePath" type="text" autocomplete="off" spellcheck="false" hidden>
     </div>
   </header>
   <div class="panels" id="panels" role="group" aria-labelledby="pickTitle"></div>
@@ -1319,6 +1328,14 @@ window.VSScrub = (function () {
     eyebrow: ['Polish', '打磨'],
     pickTitle: ['Pick a polish level', '选择打磨程度'],
     recommended: ['Recommended', '推荐'],
+    guideFound: ['Design guide found:', '找到设计规范：'],
+    guideNone: ['No design guide found.', '没有找到设计规范。'],
+    guideUse: ['Use it', '使用'],
+    guideProvide: ['Provide one', '提供一份'],
+    guideTemplate: ['Use the base template', '使用基础模板'],
+    guideIgnore: ['Ignore', '忽略'],
+    guidePathPlace: ['Path or link to your design guide', '设计规范的路径或链接'],
+    guidePathNeeded: ['Add the path or link to your design guide first.', '请先填写设计规范的路径或链接。'],
     recChecking: ['{agent} is checking the site to recommend a level.', '{agent} 正在检查网站，稍后推荐一个级别。'],
     deliveryLabel: ['Delivery', '交付方式'],
     deliveryBuild: ['Build in this repo', '在此仓库修改'],
@@ -1489,9 +1506,18 @@ window.VSScrub = (function () {
   var choose = function (id, cover) {
     if (!BRIDGE) { window.VSShell.toast(t('offline'), 3200); return }
     if (choosing) return
+    var guide = guideOf()
+    if (guide.source === 'provided' && !guide.path) {
+      $('#guidePath').classList.add('missing')
+      $('#guidePath').focus()
+      window.VSShell.toast(t('guidePathNeeded'), 3200)
+      coverFor = null
+      render()
+      return
+    }
     choosing = true
     var switches = switchesOf()
-    var next = { ...doc, level: id, lang: lang(), delivery: deliveryOf(), effort: effortOf(), agents: agentsOf(), proofread: switches.proofread, trimCopy: switches.trimCopy, failures: switches.failures, indepth: switches.indepth ? cover || 'both' : false }
+    var next = { ...doc, level: id, lang: lang(), guide: guide, delivery: deliveryOf(), effort: effortOf(), agents: agentsOf(), proofread: switches.proofread, trimCopy: switches.trimCopy, failures: switches.failures, indepth: switches.indepth ? cover || 'both' : false }
     post(BRIDGE.save, next).then(function () {
       doc = next
       render()
@@ -1561,6 +1587,42 @@ window.VSScrub = (function () {
     if (rec) line.innerHTML = '<b>' + esc(t('recommended') + ': ' + pick(levelOf(rec.level).name) + '.') + '</b> ' + esc(textOf(rec.reason))
     else line.innerHTML = BRIDGE && doc.recommend === undefined ? '<span class="spin" aria-hidden="true"></span>' + esc(t('recChecking')) : ''
   }
+  /* The design guide. The agent writes `guideDetected` (a path, or "" when it found none); the owner keeps it,
+     points at another one, falls back to the base template, or ignores it. Saved as `guide` with the pick. */
+  var chosenGuide = null
+  var guideDefault = function () {
+    if (doc.guide && ['project', 'provided', 'template', 'none'].indexOf(doc.guide.source) !== -1) return doc.guide
+    return doc.guideDetected ? { source: 'project', path: doc.guideDetected } : { source: 'none' }
+  }
+  var guideOf = function () {
+    var guide = chosenGuide || guideDefault()
+    if (guide.source !== 'provided') return guide
+    return { source: 'provided', path: $('#guidePath').value.trim() }
+  }
+  var paintGuide = function () {
+    var line = $('#guideLine'), input = $('#guidePath')
+    line.hidden = typeof doc.guideDetected !== 'string' || !!coverFor
+    if (line.hidden) { input.hidden = true; return }
+    var found = !!doc.guideDetected, guide = chosenGuide || guideDefault()
+    $('#guideText').innerHTML = found ? '<b>' + esc(t('guideFound')) + '</b> <code>' + esc(doc.guideDetected) + '</code>' : '<b>' + esc(t('guideNone')) + '</b>'
+    var choices = found ? [['project', 'guideUse'], ['provided', 'guideProvide'], ['none', 'guideIgnore']] : [['provided', 'guideProvide'], ['template', 'guideTemplate'], ['none', 'guideIgnore']]
+    $('#guideChoices').innerHTML = choices.map(function (choice) {
+      return '<button type="button" data-guide="' + choice[0] + '" aria-pressed="' + (guide.source === choice[0]) + '">' + esc(t(choice[1])) + '</button>'
+    }).join('')
+    input.hidden = guide.source !== 'provided'
+    input.placeholder = t('guidePathPlace')
+    input.setAttribute('aria-label', t('guidePathPlace'))
+    if (guide.source === 'provided' && !input.value && guide.path) input.value = guide.path
+  }
+  $('#guideChoices').addEventListener('click', function (event) {
+    var button = event.target.closest('[data-guide]')
+    if (!button) return
+    var source = button.dataset.guide
+    chosenGuide = source === 'project' ? { source: source, path: doc.guideDetected } : { source: source }
+    paintGuide()
+    if (source === 'provided') $('#guidePath').focus()
+  })
+  $('#guidePath').addEventListener('input', function () { this.classList.remove('missing') })
   /* Build in this repo, or report only. The agent sets the default; the owner may change it before picking. */
   var chosenDelivery = null
   var deliveryOf = function () {
@@ -1664,6 +1726,7 @@ window.VSScrub = (function () {
     }
     $('#pickSub').textContent = touchUI ? t('pickSubTouch') : t('pickSub')
     paintRecommendation()
+    paintGuide()
     paintDelivery()
     paintEffort()
     paintAgents()
