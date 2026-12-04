@@ -370,6 +370,17 @@ main { min-width: 0; padding: 2rem clamp(1rem, 4vw, 3rem) 4rem; }
 .toc .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .toc .cat-label { padding: .875rem .5rem .25rem; font: 600 12px/1.2 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
 .toc .cat-label:first-child { padding-top: .25rem; }
+.toc .sub-label { padding: .5rem .5rem .125rem 2.5rem; font-size: 12px; font-weight: 600; color: var(--ink-3); }
+/* Above the index: how much is left, and whether the rows are grouped by page or by category. */
+.rail-head { display: grid; gap: .625rem; padding: 0 .5rem 1rem; }
+.rail-head[hidden], .rail-head .seg[hidden] { display: none; }
+.rail-head .seg { justify-self: start; }
+.rail-line { font-size: 13px; color: var(--ink-2); }
+.group-head[hidden], .chip[hidden], .tally[hidden] { display: none; }
+.chip { padding: 3px 7px; border: 1px solid var(--line); border-radius: 999px; font: 500 12px/1 var(--mono); color: var(--ink-3); white-space: nowrap; }
+.tally { display: grid; gap: .375rem; margin: 0 0 1.25rem; padding: 0; list-style: none; font-size: 14px; color: var(--ink-2); }
+.tally li { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .75rem; }
+.tally b { color: var(--ink); }
 .toc a.reject .t { color: var(--ink-3); text-decoration: line-through; }
 /* In depth: screens and workflows whose agents have not returned yet. Not links, because there is nothing to open. */
 .toc .wait { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); align-items: center; gap: .5rem; padding: .35rem .5rem; font-size: 14px; line-height: 1.3; color: var(--ink-3); }
@@ -420,8 +431,17 @@ h2 { font-size: 1.25rem; line-height: 1.3; font-weight: 700; letter-spacing: -.0
 .decide [data-d=approve][aria-pressed=true] { background: var(--ok); color: var(--surface); }
 .decide [data-d=reject][aria-pressed=true] { background: var(--ink-2); color: var(--surface); }
 .answer { display: flex; flex: none; align-items: center; gap: 1rem; }
-.steer-link, .vary-link { padding: .25rem 0; border: 0; background: none; color: var(--ink-2); font: 600 14px/1.2 var(--font); text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 3px; cursor: pointer; transition: color 150ms var(--ease), text-decoration-color 150ms var(--ease); }
-.steer-link:hover, .vary-link:hover { color: var(--ink); text-decoration-color: var(--ink-3); }
+.steer-link, .vary-link, .reason-link { padding: .25rem 0; border: 0; background: none; color: var(--ink-2); font: 600 14px/1.2 var(--font); text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 3px; cursor: pointer; transition: color 150ms var(--ease), text-decoration-color 150ms var(--ease); }
+.reason, .reason-drawer { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 250ms var(--ease); }
+.reason > div, .reason-drawer > div { overflow: hidden; }
+.is-reject:not(.reason-open) .reason, .reason-open .reason-drawer { grid-template-rows: 1fr; }
+.reason-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .5rem; max-width: 72ch; margin-top: 1rem; padding-bottom: .25rem; font-size: 14px; color: var(--ink-2); }
+.reason-line q { color: var(--ink-3); font-style: italic; overflow-wrap: anywhere; }
+.reason-line [hidden] { display: none; }
+.reason-box { margin-top: 1rem; padding: .875rem; border: 1px solid var(--line-2); border-radius: 12px; background: var(--surface-2); }
+.reason-box label { font-size: 14px; font-weight: 700; color: var(--ink-2); }
+.reason-box .field:focus { border-color: var(--ink-3); box-shadow: 0 0 0 3px var(--line); }
+.steer-link:hover, .vary-link:hover, .reason-link:hover { color: var(--ink); text-decoration-color: var(--ink-3); }
 .steer-link[aria-pressed=true] { color: var(--warn); text-decoration-color: var(--warn); }
 .vary-link { font-size: 12px; }
 @keyframes pop { 0% { transform: scale(.5); } 60% { transform: scale(1.2); } 100% { transform: scale(1); } }
@@ -695,7 +715,8 @@ main { display: flex; flex-direction: column; min-height: calc(100vh - var(--bar
     <button class="btn primary" id="sendBtn" type="button"></button>
     <button class="btn primary caret" id="moreBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="More" data-t-label="more">▾</button>
     <div class="splitmenu" id="moreMenu" hidden>
-      <button id="restBtn" type="button"><span class="t" data-t="rest">Approve the rest</span><span class="d" data-t="restWhat">Approves all unanswered sections.</span></button>
+      <button id="restGroupBtn" type="button" hidden><span class="t"></span><span class="d"></span></button>
+      <button id="restBtn" type="button"><span class="t"></span><span class="d"></span></button>
       <button id="finishBtn" type="button"><span class="t"></span><span class="d"></span></button>
     </div>
   </div>
@@ -710,6 +731,10 @@ main { display: flex; flex-direction: column; min-height: calc(100vh - var(--bar
 
 <div class="layout">
 <aside class="rail" id="rail" aria-label="Findings" data-t-label="findings">
+  <div class="rail-head" id="railHead" hidden>
+    <span class="rail-line" id="railLine"></span>
+    <span class="seg sm" role="group" id="viewSwitch" hidden><button type="button" data-view="page" data-t="byPage"></button><button type="button" data-view="category" data-t="byCategory"></button></span>
+  </div>
   <ol class="toc" id="toc"></ol>
 </aside>
 
@@ -734,21 +759,30 @@ Built with: the stack, as far as you could tell.
 Limits: what the receiver must not do, such as submit forms on a live site.
 </script>
 
+<!-- FILL when the review covers more than one page or a workflow: one item per group, in the order
+     a reader meets them: workflows, then "all" for problems on every page, then pages in survey
+     order. Each section names its group in data-page. Leave the list out for a single page. -->
+<ol id="groups" hidden>
+  <li data-page="home"><span data-l="en">Home</span><span data-l="zh">首页</span></li>
+  <li data-page="pricing"><span data-l="en">Pricing</span><span data-l="zh">价格</span></li>
+</ol>
+
 <!-- Sections sit under a category heading: an h2.area-title.cat, one per lens with findings.
      A section is an article with data-decide and a stable id. Its .fh row holds a title of six
      words or fewer. The script numbers it, adds it to the index under its category and builds
      Approve, Reject and Steer into the row. data-yes and data-no rename the first two buttons for
      a question. -->
 <h2 class="area-title cat"><span data-l="en">Accessibility</span><span data-l="zh">无障碍</span></h2>
-<article class="finding" id="f-example" data-decide>
+<article class="finding" id="f-example" data-decide data-page="home" data-screen="mobile" data-width="375">
   <!-- Every word the agent writes comes as a pair: data-l="en" and data-l="zh". The page shows
        the one that matches the language switch. Today and Proposed are translated for you. -->
   <div class="fh"><h2><span data-l="en">Title in six words or fewer</span><span data-l="zh">六个词以内的标题</span></h2></div>
   <!-- The reason, in plain words: what a visitor sees, why it matters, what changes. -->
   <p class="why"><span data-l="en">The grey hints in the form are too pale to read, so visitors can't tell what each box asks for. Darker hints fix this.</span><span data-l="zh">表单里的灰色提示太浅，访客看不清每个框要填什么。把提示调深就能解决。</span></p>
   <div class="cmp">
-    <!-- A .box takes data-rect="x,y,width,height" in the screenshot's own pixels: the element's
-         getBoundingClientRect() less the capture's origin, times the device scale factor. -->
+    <!-- A .box takes data-rect="x,y,width,height" in the pixels of the picture as embedded: the
+         element's getBoundingClientRect() less the capture's origin, times the device scale factor,
+         times the ratio the picture was shrunk by. -->
     <figure class="side"><figcaption><b>Today</b> <span data-l="en">One short detail</span><span data-l="zh">一句简短说明</span></figcaption><div class="shot"><img alt="What it looks like today" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='100' viewBox='0 0 160 100'%3E%3Crect width='160' height='100' fill='%23f6f4f8'/%3E%3C/svg%3E"><div class="box" data-rect="24,30,80,24"></div></div></figure>
     <figure class="side prop"><figcaption><b>Proposed</b> <span data-l="en">One short detail</span><span data-l="zh">一句简短说明</span></figcaption><div class="shot"><img alt="What it would look like" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 100'%3E%3Crect width='160' height='100' fill='%23e9f9f2'/%3E%3C/svg%3E"></div></figure>
   </div>
@@ -765,7 +799,7 @@ Check: every hint reads at 4.5:1 or better.
 <!-- Two or more ways to fix one problem are variations of one section, never sections of their
      own. Give each Proposed figure a short data-variant name and put your pick first. The script
      shows one at a time behind A, B, C tabs, and Approve records the one on show. -->
-<article class="finding" id="f-variants" data-decide>
+<article class="finding" id="f-variants" data-decide data-page="home" data-screen="desktop" data-width="1440">
   <div class="fh"><h2>Two ways to fix one problem</h2></div>
   <div class="cmp">
     <figure class="side"><figcaption><b>Today</b> One short detail</figcaption><div class="shot"><img alt="What it looks like today" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 100'%3E%3Crect width='160' height='100' fill='%23f6f4f8'/%3E%3C/svg%3E"></div></figure>
@@ -775,7 +809,7 @@ Check: every hint reads at 4.5:1 or better.
 </article>
 
 <h2 class="area-title cat"><span data-l="en">Components</span><span data-l="zh">组件</span></h2>
-<article class="finding" id="f-slider" data-decide>
+<article class="finding" id="f-slider" data-decide data-page="pricing" data-screen="mobile" data-width="375">
   <div class="fh"><h2>Drag to compare</h2></div>
   <!-- Use only when both images are the same size. -->
   <div class="wipe">
@@ -787,6 +821,7 @@ Check: every hint reads at 4.5:1 or better.
 </article>
 
 <section class="closing" aria-labelledby="overall-label">
+  <ul class="tally" id="tally" hidden></ul>
   <label id="overall-label" for="overall" data-t="overall">Anything about the review as a whole?</label>
   <textarea class="field" id="overall" rows="2" placeholder="Optional. Included in your next send." data-t-placeholder="overallHint"></textarea>
   <div class="closing-foot"><span data-closing-text></span><span class="closing-actions"><button class="btn primary" id="closingSend" type="button"></button><button class="btn primary" id="closingFinish" type="button"></button><button class="btn primary" id="closingGo" type="button" hidden></button></span></div>
@@ -1298,6 +1333,10 @@ window.VSScrub = (function () {
   }
   var isRequest = function (choice) { return REQUESTS.indexOf(choice) !== -1 }
   var takesNote = function (choice) { return choice === 'steer' }
+  /* A reject may carry the owner's reason in the same note. It is optional, so a reject never waits for it. */
+  var storesNote = function (choice) { return choice === 'steer' || choice === 'reject' }
+  var REASON_MAX = 200
+  var reasonEditing = {}
 
   /* The page's own words, in both languages the shell offers. A value is a
      string, or a function of what it names. The agent's content is bilingual
@@ -1346,7 +1385,21 @@ window.VSScrub = (function () {
     revisedCount: [function (a, n) { return a + ' revised ' + n + (n === 1 ? ' section.' : ' sections.') }, function (a, n) { return a + ' 修改了 ' + n + ' 个部分。' }],
     updated: [function (a) { return a + ' updated the review.' }, function (a) { return a + ' 更新了审阅。' }],
     today: ['Today', '现状'], proposed: ['Proposed', '建议'],
-    rest: ['Approve the rest', '批准其余'], restWhat: ['Approves all unanswered sections.', '批准所有未回答的部分。'],
+    rest: ['Approve the rest of the report', '批准整份报告的其余'],
+    restWhat: [function (n) { return 'Approves all ' + n + ' unanswered.' }, function (n) { return '批准全部 ' + n + ' 项未回答。' }],
+    restGroup: [function (name) { return 'Approve the rest of ' + name }, function (name) { return '批准“' + name + '”的其余' }],
+    restGroupWhat: [function (n, name) { return 'Approves the ' + n + ' unanswered in ' + name + '.' }, function (n, name) { return '批准“' + name + '”中未回答的 ' + n + ' 项。' }],
+    restArmed: [function (n) { return 'Press again to approve ' + n }, function (n) { return '再按一次以批准 ' + n + ' 项' }],
+    byPage: ['By page', '按页面'], byCategory: ['By category', '按类别'],
+    unansweredOf: [function (n, all) { return n + ' of ' + all + ' unanswered' }, function (n, all) { return all + ' 项中 ' + n + ' 项未回答' }],
+    mobile: ['Mobile', '手机'], desktop: ['Desktop', '桌面'],
+    wide: [function (w) { return w + ' wide' }, function (w) { return '宽 ' + w }],
+    tally: [function (a, r, s, o) { return [a + ' approved', r + ' rejected', s ? s + ' to revise' : '', o + ' unanswered'].filter(Boolean).join(' · ') }, function (a, r, s, o) { return ['已批准 ' + a, '已拒绝 ' + r, s ? '待修改 ' + s : '', '未回答 ' + o].filter(Boolean).join(' · ') }],
+    tallyGo: ['Go to the first unanswered', '前往第一项未回答'],
+    reasonAdd: ['Add a reason', '添加理由'], reasonEdit: ['Edit reason', '修改理由'], reasonIs: ['Your reason:', '你的理由：'],
+    reasonAsk: ['Why reject this?', '为什么拒绝？'], reasonPlace: ['What made you say no?', '是什么让你不同意？'],
+    reasonHint: ['Optional. Leave out names and contact details.', '可选。请不要写人名和联系方式。'],
+    reasonLeft: [function (n) { return n + ' left' }, function (n) { return '还剩 ' + n + ' 字' }],
     more: ['More', '更多'], findings: ['Findings', '发现'],
     stamp: ['Approved', '已批准'],
     filedStamp: [function (n) { return n + ' approved' }, function (n) { return '已批准 ' + n }],
@@ -1392,7 +1445,7 @@ window.VSScrub = (function () {
   var sections = $$('[data-decide]')
   var overallBox = $('#overall')
   var sendBtn = $('#sendBtn'), moreBtn = $('#moreBtn'), moreMenu = $('#moreMenu')
-  var restBtn = $('#restBtn'), finishBtn = $('#finishBtn'), closingSend = $('#closingSend'), closingFinish = $('#closingFinish'), closingGo = $('#closingGo')
+  var restBtn = $('#restBtn'), restGroupBtn = $('#restGroupBtn'), finishBtn = $('#finishBtn'), closingSend = $('#closingSend'), closingFinish = $('#closingFinish'), closingGo = $('#closingGo')
   var storageKey = 'vstack-report:' + document.title
 
   var titleOf = function (id, lang) { return textIn($('h2', document.getElementById(id)), lang) || id }
@@ -1413,7 +1466,7 @@ window.VSScrub = (function () {
   var sameDecision = function (a, b) {
     if (!a || !b) return !a && !b
     return a.choice === b.choice && (a.variant || '') === (b.variant || '') &&
-      (!takesNote(a.choice) || (a.note || '').trim() === (b.note || '').trim())
+      (!storesNote(a.choice) || (a.note || '').trim() === (b.note || '').trim())
   }
   var decisionOf = function (id) { return (id in drafts ? drafts[id] : held.decisions[id]) || null }
   var isSettled = function (choice) { return choice === 'approve' || choice === 'reject' }
@@ -1479,15 +1532,59 @@ window.VSScrub = (function () {
     while (node && !node.matches('h2.cat')) node = node.previousElementSibling
     return node
   }
-  var lastCategory = null
-  var tocItems = sections.map(function (el, index) {
-    var category = categoryOf(el)
-    var label = category && category !== lastCategory ? '<li class="cat-label">' + category.innerHTML + '</li>' : ''
-    lastCategory = category
-    return label + '<li><a href="#' + el.id + '" data-ref="' + el.id + '"><span class="n">' + number(index) + '</span>' +
-      '<span class="t">' + tocTitle(el) + '</span><i class="dot"></i></a></li>'
-  }).join('')
-  $('#toc').innerHTML = tocItems
+  /* Pages and workflows. A report that covers more than one lists them in #groups, in the order a
+     reader meets them, and each section names its group in data-page. The owner reads the rows by
+     page or by category; the agent writes them in category order and the page never reorders
+     within a group. */
+  var groupItems = $$('#groups > [data-page]')
+  var groupRank = {}
+  groupItems.forEach(function (item, index) { groupRank[item.dataset.page] = index })
+  var groupOf = function (el) { return el.dataset.page || '' }
+  var grouped = sections.some(function (el) { return groupOf(el) in groupRank })
+  var groupsInUse = groupItems.filter(function (item) { return sections.some(function (el) { return groupOf(el) === item.dataset.page }) })
+  var groupItem = function (key) { return groupItems.filter(function (item) { return item.dataset.page === key })[0] || null }
+  var groupHtml = function (key) { var item = groupItem(key); return item ? item.innerHTML : esc(key) }
+  var groupText = function (key) { var item = groupItem(key); return item ? textIn(item) : key }
+  var VIEWS = ['page', 'category'], viewKey = 'vstack-report-view'
+  var view = 'page'
+  try { if (VIEWS.indexOf(localStorage.getItem(viewKey)) !== -1) view = localStorage.getItem(viewKey) } catch (e) {}
+  if (!grouped) view = 'category'
+  var writtenOrder = sections.slice()
+  var ordered = function () {
+    if (view !== 'page') return writtenOrder.slice()
+    var rank = function (el) { return groupOf(el) in groupRank ? groupRank[groupOf(el)] : groupItems.length }
+    return writtenOrder.map(function (el, index) { return { el: el, index: index } })
+      .sort(function (a, b) { return rank(a.el) - rank(b.el) || a.index - b.index })
+      .map(function (item) { return item.el })
+  }
+  /* The group a section belongs to in the view on show: its page, or its category. */
+  var sameGroup = function (a, b) { return view === 'page' ? groupOf(a) === groupOf(b) : categoryOf(a) === categoryOf(b) }
+  var groupNameOf = function (el) { return view === 'page' ? groupText(groupOf(el)) : textIn(categoryOf(el)) }
+  var screenName = function (el) { return el.dataset.screen === 'mobile' ? t('mobile') : el.dataset.screen === 'desktop' ? t('desktop') : '' }
+  /* The chip says what the heading above does not: the page in the category view, and the screen size in both. */
+  var chipText = function (el) {
+    var parts = []
+    if (view === 'category' && grouped && groupOf(el)) parts.push(groupText(groupOf(el)))
+    if (screenName(el)) parts.push(screenName(el))
+    if (/^\d+$/.test(el.dataset.width || '')) parts.push(t('wide', el.dataset.width))
+    return parts.join(' · ')
+  }
+  var buildToc = function () {
+    var lastGroup = null, lastCategory = null
+    $('#toc').innerHTML = sections.map(function (el, index) {
+      var category = categoryOf(el), label = ''
+      if (view === 'page') {
+        if (groupOf(el) !== lastGroup) { label += '<li class="cat-label">' + groupHtml(groupOf(el)) + '</li>'; lastCategory = null }
+        if (category && category !== lastCategory) label += '<li class="sub-label">' + category.innerHTML + '</li>'
+        lastGroup = groupOf(el)
+      } else if (category && category !== lastCategory) label = '<li class="cat-label">' + category.innerHTML + '</li>'
+      lastCategory = category
+      return label + '<li><a href="#' + esc(el.id) + '" data-ref="' + esc(el.id) + '"><span class="n">' + number(index) + '</span>' +
+        '<span class="t">' + tocTitle(el) + '</span><i class="dot"></i></a></li>'
+    }).join('')
+  }
+  sections = ordered()
+  buildToc()
   /* In depth, the report opens with the first results, while other agents are still out. The agent
      keeps `reviewing` to what has not returned; each item is { id, title: { en, zh } }. */
   var reviewing = function () { return Array.isArray(held.kept.reviewing) ? held.kept.reviewing : [] }
@@ -1518,6 +1615,7 @@ window.VSScrub = (function () {
     var label = document.createElement('div')
     label.className = 'label'
     while (bar.firstChild) label.appendChild(bar.firstChild)
+    label.insertAdjacentHTML('beforeend', '<span class="chip" hidden></span>')
     bar.appendChild(label)
     var group = document.createElement('div')
     group.className = 'decide'
@@ -1532,10 +1630,19 @@ window.VSScrub = (function () {
     bar.appendChild(answer)
     ;($('.why', el) || bar).insertAdjacentHTML('afterend',
       '<div class="steer" inert><div><div class="steer-box">' +
-      '<label for="steer-' + el.id + '"></label>' +
-      '<textarea class="field" id="steer-' + el.id + '" rows="2" autocomplete="off"></textarea>' +
+      '<label for="steer-' + esc(el.id) + '"></label>' +
+      '<textarea class="field" id="steer-' + esc(el.id) + '" rows="2" autocomplete="off"></textarea>' +
       '<div class="steer-foot"><span data-steer-state></span><button type="button" class="vary-link" data-d="vary"></button></div>' +
+      '</div></div></div>' +
+      '<div class="reason" inert><div><p class="reason-line"><span class="reason-label"></span><q></q><button type="button" class="reason-link" aria-expanded="false" aria-controls="reason-' + esc(el.id) + '"></button></p></div></div>' +
+      '<div class="reason-drawer" inert><div><div class="reason-box">' +
+      '<label for="reason-' + esc(el.id) + '"></label>' +
+      '<textarea class="field" id="reason-' + esc(el.id) + '" rows="2" maxlength="' + REASON_MAX + '" autocomplete="off"></textarea>' +
+      '<div class="steer-foot"><span data-reason-state></span><span data-reason-left></span></div>' +
       '</div></div></div><p class="status" aria-live="polite"></p>')
+    $('.reason-link', el).addEventListener('click', function () { openReason(el) })
+    var reasonBox = $('.reason-drawer textarea', el)
+    reasonBox.addEventListener('input', function () { setDraft(el.id, { choice: 'reject', note: reasonBox.value }) })
     $$('.decide button, .steer-link, .vary-link', el).forEach(function (button) {
       button.addEventListener('click', function () { choose(el, button.dataset.d) })
     })
@@ -1594,7 +1701,7 @@ window.VSScrub = (function () {
 
   $$('.cmp .shot').forEach(function (shot) { if ($('img', shot)) shot.classList.add('zoom') })
 
-  /* A box names its area in the screenshot's own pixels, as measured in the page that was
+  /* A box names its area in the embedded picture's own pixels, as measured in the page that was
      captured. Placing it from the image's natural size keeps it on its target at every
      width, and inside a 16:10 crop. */
   var placeBoxes = function (shot) {
@@ -1628,6 +1735,33 @@ window.VSScrub = (function () {
   })
 
   /* ── painting ── */
+  var openReason = function (el) {
+    if (finished || choiceOf(decisionOf(el.id)) !== 'reject') return
+    reasonEditing[el.id] = true
+    paintSection(el)
+    setTimeout(function () { $('.reason-drawer textarea', el).focus({ preventScroll: true }) }, 60)
+  }
+  var paintReason = function (el, choice, decision, unsent) {
+    var rejected = choice === 'reject', open = rejected && !finished && !!reasonEditing[el.id]
+    var note = rejected ? decision.note || '' : ''
+    var line = $('.reason', el), drawer = $('.reason-drawer', el), link = $('.reason-link', line), box = $('textarea', drawer)
+    el.classList.toggle('reason-open', open)
+    line.inert = !rejected || open
+    drawer.inert = !open
+    if (!open && drawer.contains(document.activeElement)) document.activeElement.blur()
+    $('.reason-label', line).hidden = $('q', line).hidden = !note
+    $('.reason-label', line).textContent = t('reasonIs')
+    $('q', line).textContent = note
+    link.textContent = t(note ? 'reasonEdit' : 'reasonAdd')
+    link.title = link.textContent + ' (W)'
+    link.setAttribute('aria-expanded', String(open))
+    if (document.activeElement !== box) box.value = note
+    $('label', drawer).textContent = t('reasonAsk')
+    box.placeholder = t('reasonPlace')
+    $('[data-reason-state]', drawer).textContent = !note ? t('reasonHint') : unsent ? t('noteQueued') : t('noteSent')
+    var left = Math.max(0, REASON_MAX - note.length)
+    $('[data-reason-left]', drawer).textContent = left <= 50 ? t('reasonLeft', left) : ''
+  }
   var boxOpen = function (el) {
     return takesNote(choiceOf(decisionOf(el.id))) && (el.id in drafts || !!editing[el.id])
   }
@@ -1672,6 +1806,10 @@ window.VSScrub = (function () {
     var noteNeeded = choice === 'steer' && !(decision.note || '').trim()
     $('[data-steer-state]', el).textContent = !unsent ? t('noteSent') : noteNeeded ? t('noteNeeded') : t('noteQueued')
     $('[data-steer-state]', el).classList.toggle('needed', noteNeeded && !!nudged[el.id])
+    paintReason(el, choice, decision, unsent)
+    var chip = $('.chip', el), chipWords = chipText(el)
+    chip.textContent = chipWords
+    chip.hidden = !chipWords
 
     var status = $('.status', el)
     var heldDecision = held.decisions[el.id]
@@ -1721,9 +1859,28 @@ window.VSScrub = (function () {
     closingSend.disabled = disabled
     closingSend.classList.toggle('primary', !BRIDGE)
     closingSend.hidden = !!BRIDGE && disabled
-    restBtn.disabled = finished || open === 0
+    $('#railLine').textContent = sections.length ? t('unansweredOf', open, sections.length) : ''
+    paintRest()
+    paintTally()
     paintFinish(counts.approve, open)
   }
+  /* On the closing slide, each page's and workflow's answers, so a group left half done stands out. */
+  var paintTally = function () {
+    var tally = $('#tally')
+    tally.hidden = !grouped || HANDOFF
+    if (tally.hidden) return
+    tally.innerHTML = groupsInUse.map(function (item) {
+      var rows = sections.filter(function (el) { return groupOf(el) === item.dataset.page })
+      var count = function (choices) { return rows.filter(function (el) { return choices.indexOf(choiceOf(decisionOf(el.id))) !== -1 }).length }
+      var open = unansweredIn(rows)
+      return '<li><b>' + item.innerHTML + '</b><span>' + esc(t('tally', count(['approve']), count(['reject']), count(REQUESTS), open.length)) + '</span>' +
+        (open.length ? '<button type="button" class="reason-link" data-go="' + esc(open[0].id) + '">' + esc(t('tallyGo')) + '</button>' : '') + '</li>'
+    }).join('')
+  }
+  $('#tally').addEventListener('click', function (event) {
+    var button = event.target.closest('[data-go]')
+    if (button) show(document.getElementById(button.dataset.go))
+  })
   var paintFinish = function (approved, open) {
     if (approved === undefined) {
       approved = sections.filter(function (el) { return choiceOf(decisionOf(el.id)) === 'approve' }).length
@@ -1812,6 +1969,7 @@ window.VSScrub = (function () {
     all.forEach(function (item) {
       var note = (item.decision && item.decision.note || '').trim()
       if (choiceOf(item.decision) === 'steer') lines.push('Steer ' + name(item.id) + ': ' + note)
+      if (choiceOf(item.decision) === 'reject' && note) lines.push('Reason for rejecting ' + name(item.id) + ': ' + note)
       if (choiceOf(item.decision) === 'vary') lines.push('More variations of ' + name(item.id) + (note ? ': ' + note : ''))
     })
     if (overallBox.value.trim()) lines.push('About the whole review: ' + overallBox.value.trim())
@@ -1927,7 +2085,8 @@ window.VSScrub = (function () {
       var note = (draft && draft.note || '').trim()
       if (draft === null) delete next.decisions[id]
       else next.decisions[id] = { choice: draft.choice }
-      if (draft && takesNote(draft.choice)) next.decisions[id].note = note
+      if (draft && draft.choice === 'reject') note = note.slice(0, REASON_MAX)
+      if (draft && storesNote(draft.choice)) next.decisions[id].note = note
       if (draft && draft.variant) next.decisions[id].variant = draft.variant
       delete next.revised[id]
     })
@@ -1998,13 +2157,35 @@ window.VSScrub = (function () {
     moreBtn.setAttribute('aria-expanded', String(!moreMenu.hidden))
   })
   document.addEventListener('pointerdown', function (event) { if (!moreMenu.hidden && !event.target.closest('#sendSplit')) closeMenu() })
-  restBtn.addEventListener('click', function () {
-    sections.forEach(function (el) {
-      if (decisionOf(el.id)) return
+  var restArmed = { all: false, group: false }
+  var unansweredIn = function (rows) { return rows.filter(function (el) { return !decisionOf(el.id) }) }
+  var groupRows = function () { return slide && slide !== closing ? sections.filter(function (el) { return sameGroup(el, slide) }) : [] }
+  var approveRows = function (rows) {
+    unansweredIn(rows).forEach(function (el) {
       drafts[el.id] = { choice: 'approve', note: '' }
       if (shownOf[el.id]) drafts[el.id].variant = shownOf[el.id]
     })
     save(); paintAll(); closeMenu()
+  }
+  var paintRest = function () {
+    var all = unansweredIn(sections).length, mine = unansweredIn(groupRows()).length
+    var name = slide && slide !== closing ? groupNameOf(slide) : ''
+    $('.t', restBtn).textContent = restArmed.all ? t('restArmed', all) : t('rest')
+    $('.d', restBtn).textContent = t('restWhat', all)
+    restBtn.disabled = finished || all === 0
+    restGroupBtn.hidden = !name || mine === 0 || mine === all
+    $('.t', restGroupBtn).textContent = restArmed.group ? t('restArmed', mine) : t('restGroup', name)
+    $('.d', restGroupBtn).textContent = t('restGroupWhat', mine, name)
+  }
+  window.VSShell.armConfirm(restBtn, {
+    arm: function () { restArmed.all = true; paintRest() },
+    disarm: function () { restArmed.all = false; paintRest() },
+    onConfirm: function () { approveRows(sections) }
+  })
+  window.VSShell.armConfirm(restGroupBtn, {
+    arm: function () { restArmed.group = true; paintRest() },
+    disarm: function () { restArmed.group = false; paintRest() },
+    onConfirm: function () { approveRows(groupRows()) }
   })
   if (BRIDGE) {
     ;[finishBtn, closingFinish].forEach(function (button) {
@@ -2027,17 +2208,48 @@ window.VSScrub = (function () {
   }
   var slide = null
   var advanceTimer = null
+  /* By page, one heading names the page and the category above the section on show. By category,
+     the agent's own category heading shows. */
+  var groupHead = document.createElement('h2')
+  groupHead.className = 'area-title group-head'
+  groupHead.hidden = true
+  var paintHeading = function () {
+    $$('.area-title.on').forEach(function (heading) { heading.classList.remove('on') })
+    groupHead.hidden = true
+    if (!slide || slide === closing) return
+    var category = categoryOf(slide)
+    if (view !== 'page') { if (category) category.classList.add('on'); return }
+    slide.before(groupHead)
+    groupHead.innerHTML = '<span>' + groupHtml(groupOf(slide)) + '</span>' + (category ? '<span aria-hidden="true"> › </span><span>' + category.innerHTML + '</span>' : '')
+    groupHead.hidden = false
+  }
+  var setView = function (next) {
+    if (next === view || !grouped) return
+    view = next
+    try { localStorage.setItem(viewKey, view) } catch (e) {}
+    sections = ordered()
+    slides = sections.concat(closing)
+    buildToc()
+    paintReviewing()
+    paintView()
+    paintAll()
+    if (slide) show(slide)
+  }
+  var paintView = function () {
+    $$('[data-view]').forEach(function (button) { button.setAttribute('aria-pressed', String(button.dataset.view === view)) })
+  }
+  $$('[data-view]').forEach(function (button) { button.addEventListener('click', function () { setView(button.dataset.view) }) })
   var show = function (el) {
     if (slide && slide !== el && slide !== closing && BRIDGE) send({ auto: true })
     var from = slides.indexOf(slide), index = slides.indexOf(el)
     if (slide) slide.classList.remove('current')
+    if (slide && reasonEditing[slide.id]) { delete reasonEditing[slide.id]; paintSection(slide) }
     if (document.activeElement && document.activeElement.matches('a[data-ref]')) document.activeElement.blur()
-    $$('.area-title.on').forEach(function (heading) { heading.classList.remove('on') })
     slide = el
     el.style.setProperty('--from', index < from ? '-12px' : '12px')
     el.classList.add('current')
-    var heading = el === closing ? null : categoryOf(el)
-    if (heading) heading.classList.add('on')
+    paintHeading()
+    paintRest()
     $$('[data-ref]').forEach(function (link) { link.setAttribute('aria-current', String(link.dataset.ref === el.id)) })
     $('#prevBtn').disabled = index === 0
     $('#nextBtn').disabled = index === slides.length - 1
@@ -2082,12 +2294,14 @@ window.VSScrub = (function () {
       var section = event.target.closest('[data-decide]')
       event.target.blur()
       if (section && editing[section.id] && !(section.id in drafts)) { delete editing[section.id]; paintSection(section) }
+      if (section && reasonEditing[section.id]) { delete reasonEditing[section.id]; paintSection(section); $('.reason-link', section).focus() }
       return
     }
     if (HANDOFF || event.metaKey || event.ctrlKey || event.altKey || lightbox.open) return
     var key = event.key.toLowerCase()
     if (key === 'arrowright' || key === 'j') { event.preventDefault(); move(1) }
     else if (key === 'arrowleft' || key === 'k') { event.preventDefault(); move(-1) }
+    else if (key === 'w' && slide !== closing) { event.preventDefault(); openReason(slide) }
     else if (KEYS[key] && slide !== closing) { event.preventDefault(); choose(slide, KEYS[key]) }
   })
 
@@ -2193,6 +2407,10 @@ window.VSScrub = (function () {
     window.VSShell.rail(!HANDOFF && (indepth === true || ['pages', 'workflows', 'both'].indexOf(indepth) !== -1) ? 4 : -1)
     var paintLanguage = function () { window.VSShell.name(t(HANDOFF ? 'reportName' : 'pageName')); paintWords(); paintReviewing() }
     paintLanguage()
+    $('#railHead').hidden = !sections.length || (HANDOFF && groupsInUse.length < 2)
+    $('#railLine').hidden = HANDOFF
+    $('#viewSwitch').hidden = groupsInUse.length < 2
+    paintView()
     restore()
     Object.keys(variantsOf).forEach(function (id) { showVariant(document.getElementById(id), firstVariant(id)) })
     paintAll()

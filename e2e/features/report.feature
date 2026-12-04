@@ -87,6 +87,9 @@ Feature: A Polish report answered in its own tab
 
   @browser
   Scenario: R1 — the reviewer answers one section at a time
+    Then the findings list groups the sections by page, with 0 of 3 answered
+    When the reviewer reads the findings by category
+    Then the findings list groups the sections by category, and "f-slider" names "Pricing · Mobile · 375 wide"
     When the reviewer approves the section "f-example"
     Then the report shows the section "f-variants"
     And the answers file approves "f-example"
@@ -117,11 +120,15 @@ Feature: A Polish report answered in its own tab
     And the reviewer opens the ▾ menu and presses Esc
     Then the ▾ menu is closed
     And the closing box points at "f-variants" while it is unanswered, in place of Approve & finish
-    When the reviewer rejects the sections "f-variants" and "f-slider"
-    And the reviewer presses Approve & finish twice on the last slide
+    When the reviewer approves the rest of "Home" with two presses
+    And the reviewer rejects "f-slider" with the reason "Our visitors expect a plain slider"
+    Then the closing slide counts "Home" as 2 approved and "Pricing" as 1 rejected
+    When the reviewer presses Approve & finish twice on the last slide, building 2 approved
     Then the answers file approves "f-example"
+    And the answers file approves "f-variants"
+    And the answers file rejects "f-slider" with the reason "Our visitors expect a plain slider"
     And the report server has closed
-    And the page shows the review filed with 1 approved
+    And the page shows the review filed with 2 approved
 
   @browser
   Scenario: R4 — a sent steer closes its box

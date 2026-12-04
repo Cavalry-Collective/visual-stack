@@ -255,7 +255,7 @@ A send writes back every key in the answers file. After each `SENT`, read `revie
    - If the section has no answer, add the screen to it in place, keeping its id: a crop if the section has fewer than three, and a line in its spec.
    - If the owner approved it, add the screen to its spec only. The approval covers the same fix on the new screen.
    - If the owner rejected it, add nothing, and name the screen in chat.
-3. Give each workflow with findings a category of its own, named after the workflow, such as "Buy a shirt". Put workflow categories before the first screen category, worst first, because a journey people cannot finish costs the most.
+3. Give each workflow with findings a category of its own, named after the workflow, such as "Buy a shirt". Put workflow categories before the first screen category, worst first, because a journey people cannot finish costs the most. Write `#groups` and each section's `data-page`, as *Pages and workflows* in `report.md` says: a workflow's id, such as `w-buy`, or a page's screen id. List workflows first, and a workflow's sections in step order.
 4. Show a workflow finding with the steps that lead to the break as Today, as a strip of up to four step pictures with a box on the step that breaks. Show the fixed step as Proposed.
 5. Put a new screen section at the end of its category, and a new screen category after the last one. Order the first batch as *Categories* in `report.md` says. Later sections stay where they are added, so the owner does not lose their place.
 6. Write each section as items 2 and 3 of Polish's Step 4 say, including Proofread when it is on.
