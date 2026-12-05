@@ -43,6 +43,7 @@ The owner also sets these in the page. Each is saved with the pick:
 | Setting | Key | Default | What it changes |
 |---|---|---|---|
 | **Effort**: Low, Medium or High | `effort` | `medium` | The model and reasoning effort the workers run at. See *Run the work in parallel* below. |
+| **Agents at once**: a slider from 1 to 10 | `agents` | `6` | How many workers run at the same time. Hidden when the Host profile has `capabilities.subagents: false`. |
 | **Failure handling** | `failures` | `false` | The review forces failures and adds the checks in *Option: Failure handling* in `lenses.md`, at any level. |
 | **Proofread** (experimental) | `proofread` | `false` | The report's words and new UI copy go through `vstack:proofread`, in Step 4 and Step 5. |
 | **Trim AI filler** (experimental) | `trimCopy` | `false` | The review adds check CX1 in `lenses.md`. |
@@ -58,7 +59,7 @@ Open the review before you audit:
    {"stage": "choose", "delivery": "build", "canBuild": true, "decisions": {}, "overall": "", "revised": {}}
    ```
 
-   Write `"delivery": "report"` and `"canBuild": false` when the code is not in this repo. When the owner asks for an in-depth review in chat, write `"indepth"` as `"pages"`, `"workflows"` or `"both"` if they said which, or `true` if not. The page shows In depth turned on and asks what to cover after the level. If the owner already named a level in chat, or this is a later round, write `"stage": "audit"` and `"level"` instead. The page then skips the choice.
+   Write `"production": true` when the target is the live product that real people use, and `false` for a local, preview, development or staging server. If you cannot tell from the address and the conversation, ask the owner once in chat. *What you may press* in `lenses.md` uses it. Write `"delivery": "report"` and `"canBuild": false` when the code is not in this repo. When the owner asks for an in-depth review in chat, write `"indepth"` as `"pages"`, `"workflows"` or `"both"` if they said which, or `true` if not. The page shows In depth turned on and asks what to cover after the level. If the owner already named a level in chat, or this is a later round, write `"stage": "audit"` and `"level"` instead. The page then skips the choice.
 2. Copy `assets/review-start.html` to `<target>-round-<n>.html`, unchanged.
 3. Serve the page with Host op `background`. It opens in the owner's browser:
 
@@ -80,7 +81,7 @@ Open the review before you audit:
 5. Start the Step 2 reader, as in *Run the work in parallel* below. Recommend a level, as in *Recommending a level* in `lenses.md`, while the owner reads the panels. Write it to the answers file as `recommend`, with a one-sentence reason in both languages. The page marks that panel **Recommended**.
 6. Wait for `SENT`. Do not start Step 2 until the answers file holds a `level`.
 
-The pick also saves `lang`, `en` or `zh`, the language the page showed, and the `delivery`, `effort`, `failures`, `proofread`, `trimCopy` and `indepth` the owner kept.
+The pick also saves `lang`, `en` or `zh`, the language the page showed, and the `delivery`, `effort`, `agents`, `failures`, `proofread`, `trimCopy` and `indepth` the owner kept.
 
 ### Run the work in parallel
 
@@ -112,9 +113,9 @@ Keep this work yourself:
 - Choose which failed checks become sections, their categories and their order. In Showcase, name the concept before you start section workers.
 - Run `vstack:proofread`, once over all the copy, because it drives the owner's browser.
 
-Give each browser worker a headless browser of its own, such as a Playwright browser context, so throttling, blocked requests and cookies stay apart. If no headless browser is available, or the target needs the owner's sign-in in `user_browser`, capture yourself in that tab, one screen at a time. Then give workers only the parts that need no browser, working from your saved screenshots.
+Give each browser worker a headless browser of its own, such as a Playwright browser context, so throttling, blocked requests and cookies stay apart. If the target needs a sign-in, follow *Signing in* in Step 3. If no headless browser is available, or the owner's sign-in cannot be shared, capture yourself in `user_browser`, one screen at a time. Then give workers only the parts that need no browser, working from your saved screenshots.
 
-Run no more than six workers at once. If a worker fails or returns something unusable, do its part yourself and say so in chat.
+Run no more than `agents` workers at once, `6` when it is missing. Start the next one as one returns. If a worker fails or returns something unusable, do its part yourself and say so in chat.
 
 ### Show progress
 
@@ -142,7 +143,7 @@ The reader worker does this step when workers are available. Read the project in
 
 Open whatever we are working on, whether that is a dev server, a preview or a live site, with `browser_capture`. Use the screen sizes in `lenses.md`, and choose the themes and states from the requirements. Cover the page as in *Covering the page* in `lenses.md`: survey it first, then give every check a verdict.
 
-If the target asks for a sign-in, such as IAP, Google sign-in or SSO, open it with `user_browser` and ask the owner to sign in there. Capture from that tab. Never type a password yourself.
+If the target asks for a sign-in, follow *Signing in* below.
 
 If the adapter says `browser_capture` is not available, ask the owner for screenshots of each screen and take sizes from the stylesheets. Say in chat what you could not measure.
 
@@ -152,6 +153,15 @@ Collect evidence:
 - Measure with JavaScript in the page: `scrollWidth` against `clientWidth`, heights, counts, font sizes, contrast. Use numbers in findings, because "33 cards, 4,312px" can be acted on and "feels heavy" cannot.
 - Stress the layout with the longest title, the largest list and an empty list. Check for sideways overflow.
 - Read the console for errors, where the host's browser tools can reach it.
+
+### Signing in
+
+If the target asks for a sign-in, such as IAP, Google sign-in or SSO, the owner signs in. Never type a password yourself.
+
+- **Not production.** Open a visible browser window with the same tool the workers use, such as Playwright with `headless: false`, and ask the owner to sign in there. Save its session, such as Playwright's `storageState`, to `.vstack/local/polish/<target>-session.json`. Start every worker's browser from that file, so each one is signed in. Delete the file when the watcher reports `APPROVED` or `CLOSED`.
+- **Production.** Open the target with `user_browser`, ask the owner to sign in there, and capture from that tab. Do not save the session.
+
+If the sign-in refuses the visible window, such as a Google page that says the browser is not secure, use `user_browser` as on production and say so in chat.
 
 ## Step 4: Write the review
 

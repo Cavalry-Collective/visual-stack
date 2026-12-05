@@ -22,9 +22,23 @@ Screen sizes, as width × height:
 | Laptop | 1280 × 800 |
 | Desktop | 1440 × 900 and 1920 × 1080 |
 
-On a site we do not own, never submit a form, pay or send a message.
+## What you may press
 
-To step through a stepped form, fill each step with valid sample values and go to the next. Stop before the step that submits, pays or sends.
+The answers file's `production` says whether the target is the live product that real people use. It decides how far a flow may go.
+
+| Target | Forms and flows |
+|---|---|
+| Production, or a site we do not own | Read only. Step through a stepped form with sample values, and stop before the step that submits, saves, books, pays or sends. Write "not checked past step N" in the survey. |
+| Anything else, such as a local, preview, development or staging server | Run each flow to its end: submit forms and create records, so the outcome can be judged. |
+
+These hold on every target:
+
+- Never sign out, and never follow a sign-out link. The run would lose the owner's session.
+- Never delete, remove, archive, cancel or unsubscribe anything the run did not create.
+- Never pay real money. Use the payment provider's test cards, in its test mode only.
+- Type only values that reach nobody: an email address ending `.invalid`, such as `polish-test@example.invalid`, and a made-up name. Never type a phone number or an email address you were not given.
+- Give a file picker a throwaway file you made, never one of the owner's. A picker that uploads as soon as a file is chosen counts as a submit.
+- Stop at a control when you cannot tell what it does.
 
 ## Recommending a level
 
@@ -124,11 +138,11 @@ Apply this check only when `trimCopy` is true in the answers file. It applies at
 
 ## Refined: works right
 
-Drive the product as a user would:
+Drive the product as a user would, within *What you may press* above:
 
 - throttle the network, so loaders have time to show;
 - click every link and button;
-- operate every input with the mouse, then with the keyboard: open every select and drop-down, type into every search field and combobox, pick a date, toggle every checkbox, radio button and switch, drag every slider, and choose a file;
+- operate every input with the mouse, then with the keyboard: open every select and drop-down, type into every search field and combobox, pick a date, toggle every checkbox, radio button and switch, drag every slider, and choose a throwaway file;
 - submit each form empty, then again with wrong values;
 - open every menu, modal, drawer, panel and state;
 - hover and focus every element that reveals something, such as a tooltip, a hover card or row actions, and long-press it on a phone;
@@ -222,7 +236,7 @@ Drive the product as a user would:
 
 Run this section only when `failures` is true in the answers file. It adds to any level, and its checks apply in both modes unless a check says otherwise. Drive the flows it needs, even in a Clean round.
 
-Force each failure on purpose: go offline, fail a request, let a request time out or hang, take down each embedded service and third-party script, expire the session, and pay with a test card that declines. On a site we do not own, force only the failures that need no submit.
+Force each failure on purpose: go offline, fail a request, let a request time out or hang, take down each embedded service and third-party script, expire the session, and pay with a test card that declines. On production, or a site we do not own, force only the failures that need no submit.
 
 To force a failure, use the browser's developer tools:
 

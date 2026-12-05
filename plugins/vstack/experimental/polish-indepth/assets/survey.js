@@ -9,8 +9,11 @@
  *   links     same-origin addresses this page links to, with the region the
  *             link sits in, so navigation and footer links can be told from
  *             links in the content
+ *   skipped   links left out of links because following them would change
+ *             something, such as signing out or deleting a record
  *   triggers  controls that open something on this page: a modal, a popup
- *             (menu, popover, dropdown) or a panel that slides in
+ *             (menu, popover, dropdown) or a panel that slides in. `risky`
+ *             marks one whose label or target reads as signing out or deleting
  *   overlays  dialogs, popups and panels already in the markup, open or not
  *   forms     each form, with its visible fields and the label of its submit
  *             control, because most journeys end in one
@@ -48,7 +51,16 @@
     return style.display !== 'none' && style.visibility !== 'hidden' && box.width > 0 && box.height > 0
   }
 
+  /* A plain GET to /logout signs the owner out, and a GET delete link on an
+     admin page deletes. A label counts only when it is short, so an article
+     titled "How to remove stains" is still followed. */
+  const SIGN_OUT = /\b(sign|log)[\s_-]?(out|off)\b|\b(signout|logout|logoff)\b/i
+  const CHANGE_WORD = /\b(delete|destroy|remove|unsubscribe|deactivate)\b/i
+  const riskyLabel = label => SIGN_OUT.test(label) || (label.split(' ').length <= 4 && CHANGE_WORD.test(label))
+  const riskyPath = path => SIGN_OUT.test(path) || path.split(/[/?&=#]/).some(part => /^(delete|destroy|remove|unsubscribe|deactivate)$/i.test(part))
+
   const links = new Map()
+  const skipped = new Map()
   for (const anchor of document.querySelectorAll('a[href]')) {
     let url
     try { url = new URL(anchor.getAttribute('href'), here) } catch { continue }
@@ -56,6 +68,7 @@
     if (/\.(pdf|zip|png|jpe?g|gif|svg|webp|mp4|mp3)$/i.test(url.pathname)) continue
     const path = url.pathname + url.search
     if (path === here.pathname + here.search) continue
+    if (riskyLabel(text(anchor)) || riskyPath(path)) { skipped.set(path, { path, text: text(anchor) }); continue }
     if (!links.has(path)) links.set(path, { path, text: text(anchor), region: region(anchor) })
   }
 
@@ -78,6 +91,7 @@
         region: region(el),
         opens: target ? kindOf(target) : popup === 'dialog' ? 'modal' : 'popup',
         target: target ? selector(target) : null,
+        risky: riskyLabel(text(el)),
         submits: el.matches('button[type=submit], input[type=submit]') || (el.tagName === 'BUTTON' && !el.getAttribute('type') && !!el.closest('form')),
       }
     })
@@ -98,5 +112,5 @@
     }
   })
 
-  return { url: here.pathname + here.search, title: document.title, links: [...links.values()], triggers, overlays, forms }
+  return { url: here.pathname + here.search, title: document.title, links: [...links.values()], skipped: [...skipped.values()], triggers, overlays, forms }
 })()

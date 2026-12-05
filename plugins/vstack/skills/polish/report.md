@@ -134,6 +134,8 @@ The owner presses Approve or Reject on each section, or opens Steer. The page se
 | `lang` | `en` or `zh`. The language the owner picked in. |
 | `delivery` | `build` or `report`. Written by you as the default, and by the page with the owner's choice when they pick. |
 | `effort` | `low`, `medium` or `high`. Written by the page when the owner picks. Missing means `medium`. |
+| `agents` | How many workers run at once, from `1` to `10`. Written by the page when the owner picks. Missing means `6`. |
+| `production` | `true` when the target is the live product that real people use. Written by you in Step 1. See *What you may press* in `lenses.md`. |
 | `failures` | `true` when the owner turned on Failure handling. Written by the page. |
 | `proofread` | `true` when the owner turned on Proofread. Written by the page. |
 | `trimCopy` | `true` when the owner turned on Trim AI filler. Written by the page. |
