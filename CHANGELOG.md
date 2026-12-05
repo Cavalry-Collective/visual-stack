@@ -8,6 +8,30 @@ The version in `plugins/vstack/.claude-plugin/plugin.json` is what your host
 compares against to decide an update is available. See the release checklist in
 [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
+## 6.27.0 — 2026-12-05
+
+**Added**
+
+- **Read the report by page or by category.** When a review covers more than
+  one page or a workflow, the findings list groups them by page first. A
+  switch above the list regroups them by category, and the page remembers
+  your choice. Each finding shows its page and screen size, such as
+  "Pricing · Mobile · 375 wide".
+- **Approve the rest of a page.** The ▾ menu approves what is left on the page
+  or in the category on show, as well as in the whole report. Both ask for a
+  second press.
+- **A reason when you reject.** Under a rejected finding, "Add a reason" (or
+  the W key) opens a box for up to 200 characters. It is optional, and the
+  agent reads it with your answers.
+- **See what is left.** The findings list says how many are still unanswered,
+  and the last slide counts each page's and workflow's answers, with a link to
+  the first one still open.
+
+**Fixed**
+
+- **Red boxes stay on target in shrunk pictures.** The agent now scales a
+  box by the ratio it shrank the screenshot by.
+
 ## 6.26.0 — 2026-12-05
 
 **Added**

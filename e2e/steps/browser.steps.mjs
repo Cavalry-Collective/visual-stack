@@ -1046,18 +1046,59 @@ Then('the closing box points at {string} while it is {word}, in place of Approve
   await page.locator(`#${id}.current`).waitFor()
 })
 
-When('the reviewer rejects the sections {string} and {string}', async function (first, second) {
-  for (const id of [first, second]) {
-    await openSection(this.browserPage, id)
-    await this.browserPage.locator(`#${id} .decide [data-d="reject"]`).click()
-  }
+Then('the findings list groups the sections by page, with {int} of {int} answered', async function (answered, all) {
+  const page = this.browserPage
+  assert.equal(await page.locator('[data-view="page"]').getAttribute('aria-pressed'), 'true', 'the list starts by page')
+  assert.deepEqual(await page.locator('#toc .cat-label').allInnerTexts(), ['HOME', 'PRICING'])
+  assert.equal(await page.locator('#railLine').innerText(), `${all - answered} of ${all} unanswered`)
+  assert.match(await page.locator('.group-head').innerText(), /Home\s*›\s*Accessibility/i)
 })
 
-When('the reviewer presses Approve & finish twice on the last slide', async function () {
+When('the reviewer reads the findings by category', async function () {
+  await this.browserPage.locator('[data-view="category"]').click()
+})
+
+Then('the findings list groups the sections by category, and {string} names {string}', async function (id, chip) {
+  const page = this.browserPage
+  assert.deepEqual(await page.locator('#toc .cat-label').allInnerTexts(), ['ACCESSIBILITY', 'COMPONENTS'])
+  assert.equal(await page.locator('.group-head').isVisible(), false, 'the category heading shows instead')
+  assert.equal(await page.locator(`#${id} .chip`).textContent(), chip)
+})
+
+When('the reviewer approves the rest of {string} with two presses', async function (group) {
+  const page = this.browserPage
+  await page.locator('#moreBtn').click()
+  const button = page.locator('#restGroupBtn')
+  assert.equal(await button.locator('.t').innerText(), `Approve the rest of ${group}`)
+  await button.click()
+  assert.match(await button.locator('.t').innerText(), /Press again to approve 1/)
+  await button.click()
+  await page.locator('#moreMenu').waitFor({ state: 'hidden' })
+})
+
+When('the reviewer rejects {string} with the reason {string}', async function (id, reason) {
+  const page = this.browserPage
+  await openSection(page, id)
+  await page.locator(`#${id} .decide [data-d="reject"]`).click()
+  await page.keyboard.press('w')
+  await page.locator(`#${id} .reason-drawer textarea:focus`).waitFor()
+  assert.equal(await page.locator(`#${id} .reason-drawer textarea`).getAttribute('maxlength'), '200')
+  await page.keyboard.type(reason)
+})
+
+Then('the closing slide counts {string} as {int} approved and {string} as {int} rejected', async function (first, approved, second, rejected) {
+  const page = this.browserPage
+  await toClosing(page)
+  const rows = await page.locator('#tally li').allInnerTexts()
+  assert.ok(rows.some(row => row.includes(first) && row.includes(`${approved} approved`) && row.includes('0 unanswered')), `"${rows.join(' | ')}" counts ${first}`)
+  assert.ok(rows.some(row => row.includes(second) && row.includes(`${rejected} rejected`)), `"${rows.join(' | ')}" counts ${second}`)
+})
+
+When('the reviewer presses Approve & finish twice on the last slide, building {int} approved', async function (approved) {
   const page = this.browserPage
   await toClosing(page)
   await eventually(async () => { assert.equal(await page.locator('#closingSend').isVisible(), false, 'nothing is left to send') }, 'Send hides once everything is sent')
-  assert.match(await page.locator('[data-closing-text]').innerText(), /Builds the 1 approved/)
+  assert.match(await page.locator('[data-closing-text]').innerText(), new RegExp(`Builds the ${approved} approved`))
   await page.locator('#closingFinish').click()
   assert.match(await page.locator('#closingFinish').innerText(), /Press again/)
   await page.locator('#closingFinish').click()
@@ -1067,6 +1108,12 @@ Then('the answers file approves {string}', async function (id) {
   await eventually(() => {
     assert.equal(this.answers().decisions[id]?.choice, 'approve')
   }, `${id} is approved in the answers file`)
+})
+
+Then('the answers file rejects {string} with the reason {string}', async function (id, note) {
+  await eventually(() => {
+    assert.deepEqual(this.answers().decisions[id], { choice: 'reject', note })
+  }, `${id} is rejected with its reason in the answers file`)
 })
 
 Then('the answers file steers {string} with {string}', async function (id, note) {
