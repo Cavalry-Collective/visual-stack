@@ -8,7 +8,6 @@ The version in `plugins/vstack/.claude-plugin/plugin.json` is what your host
 compares against to decide an update is available. See the release checklist in
 [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
-<<<<<<< HEAD
 ## 6.27.0 — 2026-12-05
 
 **Added**
@@ -33,8 +32,6 @@ compares against to decide an update is available. See the release checklist in
 - **Red boxes stay on target in shrunk pictures.** The agent now scales a
   box by the ratio it shrank the screenshot by.
 
-=======
->>>>>>> origin/main
 ## 6.26.0 — 2026-12-05
 
 **Added**

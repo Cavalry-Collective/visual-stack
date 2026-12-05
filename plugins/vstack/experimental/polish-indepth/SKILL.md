@@ -12,11 +12,7 @@ A normal Polish round audits a product in one pass. On a whole site or a large w
 | **Screens** | Is each screen right? | Reviews one screen against the level's checks. |
 | **Workflows** | Can people finish what they came to do? | Walks one journey from where it starts to where it should end, and finds the step where people drop out. |
 
-<<<<<<< HEAD
 The owner selects Pages, Workflows or Both on the start page, beside the In depth switch. The map covers only the selected scope. Every page in the run displays the same step rail: Level, Map, Review and Report.
-=======
-The owner picks Pages, Workflows or Both on the start page, beside the In depth switch, and the map covers only that. Every page in the run shows the same rail of steps: Level, Map, Review and Report.
->>>>>>> origin/main
 
 Polish reads this file when the answers file's `indepth` is `"pages"`, `"workflows"` or `"both"`. `true`, written when the owner asks in chat, means `"both"`. Follow `../../skills/polish/SKILL.md` as usual, with these changes:
 
@@ -45,11 +41,7 @@ Map only what `indepth` covers, so the owner waits less:
 
 1. If the code is in this repo, read the router first: file-based routes, a route table or a sitemap generator. It is the most complete list.
 2. On a live site, read `/robots.txt` and the sitemaps it names, or `/sitemap.xml`.
-<<<<<<< HEAD
 3. Walk through the product. Open the target with `browser_capture`, evaluate `assets/survey.js` in the tab, and follow the `links` it returns in breadth-first order. Never open any links in `skipped`: they sign out or delete records. List the skipped links in the chat reply.
-=======
-3. Walk the product. Open the target with `browser_capture`, evaluate `assets/survey.js` in the tab, and follow the `links` it returns, breadth first. Never open a link in `skipped`: it signs out or deletes. List them in the chat reply.
->>>>>>> origin/main
 4. Stop at three links from the start or 200 pages, whichever comes first. Say in chat where you stopped.
 5. Group pages that share one layout into one screen, such as blog posts or product pages. Give it `count`. Check only one of them, the one with the longest content. The map says so on the screen's row.
 6. Leave out a page that fails to load. List each one, with its status, in the chat reply.
@@ -57,21 +49,12 @@ Map only what `indepth` covers, so the owner waits less:
 ### Find what opens on each page
 
 1. Read `triggers` and `overlays` from `survey.js` on every page you keep.
-<<<<<<< HEAD
 2. Open each trigger whose `submits` and `risky` values are both `false`. Record what opens, then close it using Escape or its close button.
 3. Also open the menu at phone width, any cookie or consent banner, and any toast a safe action shows.
 4. Never open a trigger that submits, pays, deletes, signs out or sends a message during mapping. Workflows perform submissions later, in Step C.
 5. Record an overlay that appears on many pages, such as the site menu, once, under the first page that shows it.
 
 If the target requires signing in, follow *Signing in* in Step 3 of Polish.
-=======
-2. Open each trigger whose `submits` and `risky` are both `false`. Record what opens, then close it with Escape or its close button.
-3. Also open the menu at phone width, any cookie or consent banner, and any toast a safe action shows.
-4. Never open a trigger that submits, pays, deletes, signs out or sends a message while you map. Workflows submit later, in Step C.
-5. Record an overlay that appears on many pages, such as the site menu, once, under the first page that shows it.
-
-If the target asks for a sign-in, follow *Signing in* in Step 3 of Polish.
->>>>>>> origin/main
 
 ### Find the workflows
 
@@ -170,11 +153,7 @@ Redraw the workflows before the review:
 ## Step C: Review each screen and workflow
 
 1. Set `status` to `queued` on every screen and workflow that `exclude` does not name. Use `patch` with `--set status=queued`.
-<<<<<<< HEAD
 2. Start one Host `subagent` for each screen and each workflow, using the model and effort corresponding to `effort`, as described in *Run the work in parallel* in Polish. Run no more than `agents` concurrently, defaulting to `6` when unspecified. Start the next queued item as soon as one finishes. Give each agent its own headless browser, initialized from the saved session when available.
-=======
-2. Start one Host `subagent` per screen and per workflow, at the model and effort for `effort`, as in *Run the work in parallel* in Polish. Run no more than `agents` at once, `6` when it is missing, and start the next queued item as one returns. Give each one a headless browser of its own, started from the saved session when there is one.
->>>>>>> origin/main
 3. Set `status` to `running` when an agent starts. For a workflow, set `at` to the index of the step it is on, from 0, as it reports moving on. The map puts the beam on that step.
 4. When an agent returns, set `status` to `done` and `found` to the number of findings, or `status` to `failed`. For a workflow that broke, leave `at` on the step where it broke. Then add its findings to the report straight away, as in Step D. Do not wait for the other agents.
 5. If the Host has no `subagent`, do the same work yourself, one item at a time: screens in map order, then workflows.
@@ -183,22 +162,14 @@ Give each screen's agent this brief, filled in:
 
 ```text
 Review one screen of <origin> for Visual Stack Polish. Do not write the answers file
-<<<<<<< HEAD
 and do not change product code. Do not submit forms: submissions are handled by workflows. Follow
-=======
-and do not change product code. Do not submit a form: workflows do that. Follow
->>>>>>> origin/main
 "What you may press" in lenses.md. Production: <true or false>.
 
 Screen: <title> (<kind>), id <id>
 Reach it: open <origin><path>, then <open>
 Level: <level>. Mode: <mode>.
 Checks: <path to skills/polish/lenses.md>, the sections for this level and mode.
-<<<<<<< HEAD
 Design guide: <path to $R-work/guide.md>. Read it first, as instructed in "The design guide" in lenses.md.
-=======
-Design guide: <path to $R-work/guide.md>. Read it first, as "The design guide" in lenses.md says.
->>>>>>> origin/main
 Pictures: <path to skills/polish/report.md>, the section "Pictures".
 
 Cover the screen as in "Covering the page" in lenses.md. Review only this screen:
@@ -218,24 +189,14 @@ Give each workflow's agent this brief, filled in:
 Walk one workflow of <origin> for Visual Stack Polish, as a first-time visitor would,
 and find what makes people give up. Do not write the answers file and do not change
 product code. Follow "What you may press" in <path to skills/polish/lenses.md>.
-<<<<<<< HEAD
 Production: <true or false>. Outside production, complete the journey: submit each form
 and create whatever the journey is intended to create. On production or a site we do not own, stop
 before the submission step and assess everything visible up to that point.
-=======
-Production: <true or false>. Off production, walk to the outcome: submit each form
-and create what the journey creates. On production, or a site we do not own, stop
-before the step that submits and judge what you can see up to there.
->>>>>>> origin/main
 
 Workflow: <title>, id <id>. Outcome: <goal>
 Steps: <each step: the screen, its address, and the action>
 Checks: the workflow checks WF1 to WF7 in <path to this file>.
-<<<<<<< HEAD
 Design guide: <path to $R-work/guide.md>. Read it first, as instructed in "The design guide" in lenses.md.
-=======
-Design guide: <path to $R-work/guide.md>. Read it first, as "The design guide" in lenses.md says.
->>>>>>> origin/main
 Pictures: <path to skills/polish/report.md>, the section "Pictures".
 
 Walk it on an iPhone SE (375 x 667) first, then at 1440 x 900. At every step, give each
@@ -258,19 +219,11 @@ Give every check a verdict at every step. A failure is a finding only if it coul
 
 - **WF1 · Next step clear.** The control that moves the journey on is easy to find at every step. On a phone it shows without scrolling past unrelated content. It is the most prominent action, and its label says where it goes.
 - **WF2 · No dead ends.** Every step has a way forward and a way back. No step leaves the journey: a sign-in wall without a return, a broken link, a link that opens elsewhere with no way back, or an empty result with no next step.
-<<<<<<< HEAD
 - **WF3 · Errors you can fix.** Invalid or missing input triggers a message beside the relevant field explaining how to correct it. All entered input is preserved. On production or a site we do not own, check the validation feedback available before submission, including messages displayed when fields lose focus and the browser's built-in validation.
 - **WF4 · Pick up where you left off.** Back, refresh and reopening the link keep the visitor's place and what they typed. If something will be lost, the page says so first.
 - **WF5 · No surprises.** Costs, fees, a required account and any other requirement show before the visitor puts in effort, not at the last step.
 - **WF6 · Effort fits the goal.** The number of steps and fields fits what the visitor gets. Nothing is asked twice, and nothing is asked that the outcome does not need.
 - **WF7 · The outcome is clear.** The final step confirms success in plain language and explains what happens next. On production or a site we do not own, assess the last step reachable without submitting.
-=======
-- **WF3 · Errors you can fix.** Wrong or missing input gets a message beside the field that says how to fix it, and everything typed stays. On production, or a site we do not own, check what shows before anything is sent: messages as fields are left, and the browser's own checks.
-- **WF4 · Pick up where you left off.** Back, refresh and reopening the link keep the visitor's place and what they typed. If something will be lost, the page says so first.
-- **WF5 · No surprises.** Costs, fees, a required account and any other requirement show before the visitor puts in effort, not at the last step.
-- **WF6 · Effort fits the goal.** The number of steps and fields fits what the visitor gets. Nothing is asked twice, and nothing is asked that the outcome does not need.
-- **WF7 · The outcome is clear.** The last step confirms in plain words that it worked, and says what happens next. On production, or a site we do not own, judge the last step you can reach without submitting.
->>>>>>> origin/main
 
 ## Step D: Build the report as results arrive
 
@@ -324,8 +277,4 @@ Reply in chat with each screen's and each workflow's count, the step where each 
 - **Why each item gets its own agent.** One pass over a large product spends its attention on the first screens it opens. An agent per item gives every screen a full survey and every journey a full walk.
 - **Why the report opens early.** A large product can take many minutes to review in full. The owner can answer the first findings while the rest are still being found, so the first batch is built while they decide.
 - **Why the survey clicks nothing.** A click can submit, pay or delete. `survey.js` only reads, and the agent decides what is safe to open.
-<<<<<<< HEAD
 - **Why the survey skips some links.** Even a plain link can trigger a sign-out or deletion, such as `/logout` or `/users/12/delete`. Following such a link could end the owner's session or remove a record partway through mapping.
-=======
-- **Why the survey skips some links.** A plain link can sign out or delete, such as `/logout` or `/users/12/delete`. Following one would end the owner's session or remove a record partway through the map.
->>>>>>> origin/main

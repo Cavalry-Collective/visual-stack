@@ -24,7 +24,6 @@ Screen sizes, as width × height:
 
 ## What you may press
 
-<<<<<<< HEAD
 The `production` value in the answers file indicates whether the target is the live product used by real users. It determines how far a flow may be exercised.
 
 | Target | Forms and flows |
@@ -40,23 +39,6 @@ The following rules apply to every target:
 - Enter only test values that cannot reach real people: an email address ending in `.invalid`, such as `polish-test@example.invalid`, and a fictitious name. Never enter a phone number or email address that has not been provided to you.
 - When using a file picker, select a disposable file you created, never one belonging to the owner. A file picker that uploads immediately upon selection counts as a submission.
 - Stop before interacting with any control whose behaviour cannot be determined.
-=======
-The answers file's `production` says whether the target is the live product that real people use. It decides how far a flow may go.
-
-| Target | Forms and flows |
-|---|---|
-| Production, or a site we do not own | Read only. Step through a stepped form with sample values, and stop before the step that submits, saves, books, pays or sends. Write "not checked past step N" in the survey. |
-| Anything else, such as a local, preview, development or staging server | Run each flow to its end: submit forms and create records, so the outcome can be judged. |
-
-These hold on every target:
-
-- Never sign out, and never follow a sign-out link. The run would lose the owner's session.
-- Never delete, remove, archive, cancel or unsubscribe anything the run did not create.
-- Never pay real money. Use the payment provider's test cards, in its test mode only.
-- Type only values that reach nobody: an email address ending `.invalid`, such as `polish-test@example.invalid`, and a made-up name. Never type a phone number or an email address you were not given.
-- Give a file picker a throwaway file you made, never one of the owner's. A picker that uploads as soon as a file is chosen counts as a submit.
-- Stop at a control when you cannot tell what it does.
->>>>>>> origin/main
 
 ## Recommending a level
 
@@ -102,21 +84,12 @@ Pick the mode for each flow:
 
 ## The design guide
 
-<<<<<<< HEAD
 Read `$R-work/guide.md` before making any assessment. It contains the design guide selected by the owner on the start page.
 
 - Where the guide specifies a value, it overrides the general value in C2, C5, C6, C7, C8, C9, the touch size in C10, and R11. A value specified by the guide is considered correct, even if a general rule would otherwise flag it.
 - Where the guide says "not stated", or no guide is available, use the general value specified in the relevant check.
 - Proposed changes must use the guide's tokens and component names, such as `--space-4` or "Button, secondary".
 - Showcase must build every effect using the guide's colours, typography, radius, shadow and motion.
-=======
-Read `$R-work/guide.md` before giving a verdict. It holds the design guide the owner chose in the start page.
-
-- Where the guide states a value, it replaces the general value in C2, C5, C6, C7, C8, C9, the touch size in C10 and R11. A value the guide sets is correct, even when a general rule would flag it.
-- Where the guide says "not stated", or there is no guide, use the general value written in the check.
-- A proposed change uses the guide's tokens and component names, such as `--space-4` or "Button, secondary".
-- Showcase builds every effect from the guide's colours, type, radius, shadow and motion.
->>>>>>> origin/main
 
 ## Clean: looks right
 
@@ -174,19 +147,11 @@ Apply this check only when `trimCopy` is true in the answers file. It applies at
 
 ## Refined: works right
 
-<<<<<<< HEAD
 Interact with the product as a real user would, within the limits specified in *What you may press* above:
 
 - throttle the network, so loaders have time to show;
 - click every link and button;
 - operate every input using both the mouse and keyboard: open every select and drop-down menu, type into every search field and combobox, select a date, toggle every checkbox, radio button and switch, drag every slider, and select a disposable file;
-=======
-Drive the product as a user would, within *What you may press* above:
-
-- throttle the network, so loaders have time to show;
-- click every link and button;
-- operate every input with the mouse, then with the keyboard: open every select and drop-down, type into every search field and combobox, pick a date, toggle every checkbox, radio button and switch, drag every slider, and choose a throwaway file;
->>>>>>> origin/main
 - submit each form empty, then again with wrong values;
 - open every menu, modal, drawer, panel and state;
 - hover and focus every element that reveals something, such as a tooltip, a hover card or row actions, and long-press it on a phone;
@@ -280,11 +245,7 @@ Drive the product as a user would, within *What you may press* above:
 
 Run this section only when `failures` is true in the answers file. It adds to any level, and its checks apply in both modes unless a check says otherwise. Drive the flows it needs, even in a Clean round.
 
-<<<<<<< HEAD
 Deliberately simulate each failure scenario: disconnect the network, cause a request to fail, allow a request to time out or hang, make each embedded service and third-party script unavailable, expire the session, and attempt payment using a test card that triggers a decline. On production or sites we do not own, simulate only failures that do not require a submission.
-=======
-Force each failure on purpose: go offline, fail a request, let a request time out or hang, take down each embedded service and third-party script, expire the session, and pay with a test card that declines. On production, or a site we do not own, force only the failures that need no submit.
->>>>>>> origin/main
 
 To force a failure, use the browser's developer tools:
 
