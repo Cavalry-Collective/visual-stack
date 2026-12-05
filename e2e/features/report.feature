@@ -15,6 +15,8 @@ Feature: A Polish report answered in its own tab
     Then the level panels read in 中文
     When the agent recommends the level "refined"
     Then the panel "refined" shows as recommended
+    When the agent finds no design guide
+    Then the review says nothing about a design guide
     When the agent finds the design guide "design/"
     Then the review shows the design guide "design/" in use
     When the reviewer provides the design guide "docs/brand.html" and picks a level before typing it
