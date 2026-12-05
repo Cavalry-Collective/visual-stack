@@ -1635,8 +1635,13 @@ window.VSScrub = (function () {
     bar.appendChild(answer)
     ;($('.why', el) || bar).insertAdjacentHTML('afterend',
       '<div class="steer" inert><div><div class="steer-box">' +
+<<<<<<< HEAD
       '<label for="steer-' + esc(el.id) + '"></label>' +
       '<textarea class="field vs-field" id="steer-' + esc(el.id) + '" rows="2" autocomplete="off"></textarea>' +
+=======
+      '<label for="steer-' + el.id + '"></label>' +
+      '<textarea class="field vs-field" id="steer-' + el.id + '" rows="2" autocomplete="off"></textarea>' +
+>>>>>>> origin/main
       '<div class="steer-foot"><span data-steer-state></span><button type="button" class="vary-link" data-d="vary"></button></div>' +
       '</div></div></div>' +
       '<div class="reason" inert><div><p class="reason-line"><span class="reason-label"></span><q></q><button type="button" class="reason-link" aria-expanded="false" aria-controls="reason-' + esc(el.id) + '"></button></p></div></div>' +

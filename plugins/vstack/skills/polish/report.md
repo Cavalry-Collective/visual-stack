@@ -23,7 +23,11 @@ Copy `assets/report-template.html` and fill it. Do not write the page's CSS or s
 
 Use these parts in this order. Leave out a part that has nothing in it.
 
+<<<<<<< HEAD
 1. **Header.** An eyebrow displaying the round, polish level and design guide used, followed by the target's name as the title. Identify the guide by its folder or link. Omit the guide when `guide.source` is `none`.
+=======
+1. **Header.** An eyebrow with the round, the polish level and the design guide followed, then the target's name as the title. Name the guide by its folder or link. Leave the guide out when `guide.source` is `none`.
+>>>>>>> origin/main
 2. **Handoff context.** The `#handoff-context` block under the header. See *The brief* below.
 3. **Sections.** One section per finding, grouped by category. See *Categories* below, and *Pages and workflows* when the review covers multiple pages or workflows.
 
@@ -200,7 +204,11 @@ Opened off disk or as an Artifact, the page has no server. Send becomes **Copy d
 
 **Copy decisions** copies a brief that an agent with no other context can act on. The page builds it in English from the title, the eyebrow, the context block, and each section's decision, owner's note, reason, captions, `data-loc` and spec. Fill two blocks the page does not show:
 
+<<<<<<< HEAD
 - **Context**, in `#handoff-context`: the target's address or repo path, the delivery, the design guide followed and where it was read from, the screen sizes and states checked, the stack as far as you could determine, and what the receiver must not do.
+=======
+- **Context**, in `#handoff-context`: the target's address or repo path, the delivery, the design guide followed and where it was read from, the screen sizes and states checked, the stack as far as you could tell, and what the receiver must not do.
+>>>>>>> origin/main
 - **Spec**, in each section's `.spec`: where the change goes, what is there today with measured values, the change with exact values and selectors, and how to check it. Name one line per variation when the section has several.
 
 Write both for an agent, in plain text. Technical terms, values and selectors belong here. Each must stand alone: do not point to the chat, to another section or to a picture.
