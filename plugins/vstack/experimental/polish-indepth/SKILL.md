@@ -12,7 +12,7 @@ A normal Polish round audits a product in one pass. On a whole site or a large w
 | **Screens** | Is each screen right? | Reviews one screen against the level's checks. |
 | **Workflows** | Can people finish what they came to do? | Walks one journey from where it starts to where it should end, and finds the step where people drop out. |
 
-The owner picks Pages, Workflows or Both on the start page, right after the level, and the map covers only that. Every page in the run shows the same rail of steps: Level, Cover, Map, Review and Report.
+The owner picks Pages, Workflows or Both on the start page, beside the In depth switch, and the map covers only that. Every page in the run shows the same rail of steps: Level, Map, Review and Report.
 
 Polish reads this file when the answers file's `indepth` is `"pages"`, `"workflows"` or `"both"`. `true`, written when the owner asks in chat, means `"both"`. Follow `../../skills/polish/SKILL.md` as usual, with these changes:
 
@@ -169,6 +169,7 @@ Screen: <title> (<kind>), id <id>
 Reach it: open <origin><path>, then <open>
 Level: <level>. Mode: <mode>.
 Checks: <path to skills/polish/lenses.md>, the sections for this level and mode.
+Design guide: <path to $R-work/guide.md>. Read it first, as "The design guide" in lenses.md says.
 Pictures: <path to skills/polish/report.md>, the section "Pictures".
 
 Cover the screen as in "Covering the page" in lenses.md. Review only this screen:
@@ -195,6 +196,7 @@ before the step that submits and judge what you can see up to there.
 Workflow: <title>, id <id>. Outcome: <goal>
 Steps: <each step: the screen, its address, and the action>
 Checks: the workflow checks WF1 to WF7 in <path to this file>.
+Design guide: <path to $R-work/guide.md>. Read it first, as "The design guide" in lenses.md says.
 Pictures: <path to skills/polish/report.md>, the section "Pictures".
 
 Walk it on an iPhone SE (375 x 667) first, then at 1440 x 900. At every step, give each

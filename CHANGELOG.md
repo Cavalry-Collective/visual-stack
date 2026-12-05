@@ -8,6 +8,25 @@ The version in `plugins/vstack/.claude-plugin/plugin.json` is what your host
 compares against to decide an update is available. See the release checklist in
 [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
+## 6.26.0 — 2026-12-05
+
+**Added**
+
+- **Polish follows your design guide.** When your project has a design guide,
+  such as a `design/` folder with `tokens.css`, Polish's options say Found, or
+  Not found when there is none. You can keep it or set a path or link of your
+  own. The checks then use the guide's own
+  colours, type, spacing and components, and every proposed change is written
+  in its tokens. The report names the guide it followed, and every page and
+  workflow agent in an in-depth review reads the same guide.
+
+**Changed**
+
+- **In depth is no longer experimental.** It has its own Coverage option, off
+  by default. Turning it on shows Pages, Workflows or Both right there, so the
+  review no longer asks what to cover after you pick a level.
+- **Polish's options line up in three columns.**
+
 ## 6.25.0 — 2026-12-05
 
 **Added**

@@ -304,6 +304,12 @@
   .brand b{display:none}
   .linkdot{gap:0;font-size:0}
 }
+
+/* A text field, the same on every page. A page sets only its size. */
+.vs-field{border:1px solid var(--line-2);border-radius:8px;background:var(--surface);color:var(--ink);font:400 .875rem/1.45 var(--font);
+  transition:border-color 150ms var(--ease),box-shadow 150ms var(--ease)}
+.vs-field::placeholder{color:var(--ink-3)}
+.vs-field:focus{outline:none;border-color:var(--ink-3);box-shadow:0 0 0 3px var(--line)}
 /* /vstack:shell css */
 
   /* The bar is the shell's, unmodified — it was the padding and the blur here
@@ -870,9 +876,9 @@ window.VSShell = (function () {
     if (e && eyebrow != null) e.textContent = eyebrow;
   }
 
-  /* The steps of one Polish run. `step` is 0 to 4, or -1 to hide the rail;
+  /* The steps of one Polish run. `step` is 0 to 3, or -1 to hide the rail;
      `busy` makes the red block run while the agent works on that step. */
-  const RAIL = [['Level', '级别'], ['Cover', '范围'], ['Map', '地图'], ['Review', '评审'], ['Report', '报告']];
+  const RAIL = [['Level', '级别'], ['Map', '地图'], ['Review', '评审'], ['Report', '报告']];
   function rail (step, busy) {
     const el = $('#vsRail');
     if (!el) return;

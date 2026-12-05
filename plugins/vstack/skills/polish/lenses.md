@@ -82,6 +82,15 @@ Pick the mode for each flow:
 - Skip a check that does not apply, such as the form checks on a site with no forms.
 - Report a code problem, such as a selector defined twice or a hard-coded colour, only inside the finding it blocks.
 
+## The design guide
+
+Read `$R-work/guide.md` before giving a verdict. It holds the design guide the owner chose in the start page.
+
+- Where the guide states a value, it replaces the general value in C2, C5, C6, C7, C8, C9, the touch size in C10 and R11. A value the guide sets is correct, even when a general rule would flag it.
+- Where the guide says "not stated", or there is no guide, use the general value written in the check.
+- A proposed change uses the guide's tokens and component names, such as `--space-4` or "Button, secondary".
+- Showcase builds every effect from the guide's colours, type, radius, shadow and motion.
+
 ## Clean: looks right
 
 ### Both modes
