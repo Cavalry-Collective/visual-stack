@@ -12,8 +12,8 @@ compares against to decide an update is available. See the release checklist in
 
 **Added**
 
-- **Agents at once.** Polish's options let you pick how many agents work at
-  the same time: 2, 4, 6 or 10. Six is the default. More finishes sooner and
+- **Agents at once.** A slider in Polish's options sets how many agents work at
+  the same time, from 1 to 10. Six is the default. More finishes sooner and
   uses more of your plan.
 
 **Changed**

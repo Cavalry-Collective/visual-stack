@@ -1186,8 +1186,10 @@ When('the reviewer sets the effort to {string}, runs {int} agents at once and tu
   const page = this.browserPage
   assert.equal(await page.locator('[data-effort="medium"]').getAttribute('aria-pressed'), 'true', 'Medium is the default')
   if (hostProfile(this.hostId).capabilities.subagents) {
-    assert.equal(await page.locator('[data-agents="6"]').getAttribute('aria-pressed'), 'true', 'six agents at once is the default')
-    await page.locator(`[data-agents="${agents}"]`).click()
+    assert.equal(await page.locator('#agentsRange').inputValue(), '6', 'six agents at once is the default')
+    await page.locator('#agentsRange').focus()
+    for (let value = 6; value > agents; value--) await page.keyboard.press('ArrowLeft')
+    assert.equal(await page.locator('#agentsValue').innerText(), String(agents))
   } else {
     assert.equal(await page.locator('#agentsOpt').isVisible(), false, 'a host without subagents has no agents to set')
   }

@@ -43,7 +43,7 @@ The owner also sets these in the page. Each is saved with the pick:
 | Setting | Key | Default | What it changes |
 |---|---|---|---|
 | **Effort**: Low, Medium or High | `effort` | `medium` | The model and reasoning effort the workers run at. See *Run the work in parallel* below. |
-| **Agents at once**: 2, 4, 6 or 10 | `agents` | `6` | How many workers run at the same time. Hidden when the Host profile has `capabilities.subagents: false`. |
+| **Agents at once**: a slider from 1 to 10 | `agents` | `6` | How many workers run at the same time. Hidden when the Host profile has `capabilities.subagents: false`. |
 | **Failure handling** | `failures` | `false` | The review forces failures and adds the checks in *Option: Failure handling* in `lenses.md`, at any level. |
 | **Proofread** (experimental) | `proofread` | `false` | The report's words and new UI copy go through `vstack:proofread`, in Step 4 and Step 5. |
 | **Trim AI filler** (experimental) | `trimCopy` | `false` | The review adds check CX1 in `lenses.md`. |
