@@ -16,11 +16,11 @@ Feature: A Polish report answered in its own tab
     When the agent recommends the level "refined"
     Then the panel "refined" shows as recommended
     When the agent finds no design guide
-    Then the review says nothing about a design guide
+    Then the Design guide option reads "未找到" and offers "设置路径"
     When the agent finds the design guide "design/"
-    Then the review shows the design guide "design/" in use
-    When the reviewer provides the design guide "docs/brand.html" and picks a level before typing it
-    Then the review asks for the design guide's path before the level is picked
+    Then the Design guide option reads "已找到 design/" and offers "换一份"
+    When the reviewer sets the design guide path "docs/brand.html" and picks a level before typing it
+    Then the review opens the options and asks for the design guide's path before the level is picked
     When the reviewer chooses Report only
     And the reviewer sets the effort to "high", runs 4 agents at once and turns on failure handling and Proofread
     Then the effort hint names the model for "high"
@@ -44,9 +44,9 @@ Feature: A Polish report answered in its own tab
 
   @browser
   Scenario: R0b — an in-depth review covers pages and workflows in one stepped run
-    When the reviewer turns on In depth and picks the level "clean"
-    Then the review asks what to cover, with the rail on "Cover"
-    When the reviewer chooses to cover "both"
+    When the reviewer turns on In depth and chooses to cover "workflows"
+    Then the options summary says In depth covers "Workflows", with the rail on "Level"
+    When the reviewer chooses to cover "both" and picks the level "clean"
     Then the answers file covers "both" at the level "clean"
     When the agent publishes a site map of a page with a modal, a panel and a sign-in workflow
     Then the same tab shows step 1, "Pick the pages", with all 3 pages switched on and the rail on "Map"

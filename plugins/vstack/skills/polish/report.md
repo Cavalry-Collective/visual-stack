@@ -135,7 +135,7 @@ The owner presses Approve or Reject on each section, or opens Steer. The page se
 | `delivery` | `build` or `report`. Written by you as the default, and by the page with the owner's choice when they pick. |
 | `effort` | `low`, `medium` or `high`. Written by the page when the owner picks. Missing means `medium`. |
 | `agents` | How many workers run at once, from `1` to `10`. Written by the page when the owner picks. Missing means `6`. |
-| `guideDetected` | The folder of the project's design guide, such as `design/`, or `""` when there is none. Written by you in Step 1. When there is one, the page shows it above the levels. |
+| `guideDetected` | The folder of the project's design guide, such as `design/`, or `""` when there is none. Written by you in Step 1. The page's Design guide option says Found or Not found from it. |
 | `guide` | The guide the owner chose, as `{"source", "path"}`. `source` is `project`, `provided` or `none`. Written by the page with the pick. |
 | `production` | `true` when the target is the live product that real people use. Written by you in Step 1. See *What you may press* in `lenses.md`. |
 | `failures` | `true` when the owner turned on Failure handling. Written by the page. |

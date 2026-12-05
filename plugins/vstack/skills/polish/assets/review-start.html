@@ -300,13 +300,13 @@
 }
 /* /vstack:shell css */
 /* vstack:shell rail-css */
-/* The steps of one Polish run, under the top bar: Level, Cover, Map, Review,
+/* The steps of one Polish run, under the top bar: Level, Map, Review,
    Report. The bars are the Visual Stack mark laid flat, and the red block
    sits on the step the run is at. A page opts in by carrying the marker, and
    shows it with VSShell.rail(step, busy). */
 .vs-rail{background:var(--surface);border-bottom:1px solid var(--line)}
 .vs-rail[hidden]{display:none}
-.vs-rail ol{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-width:78rem;margin:0 auto;
+.vs-rail ol{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:78rem;margin:0 auto;
   padding:10px clamp(1rem,3vw,2rem) 9px;list-style:none}
 .vs-rail li{display:grid;gap:6px;min-width:0;font:600 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;
   color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -350,14 +350,19 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .choose header { display: grid; justify-items: start; gap: 1rem; }
 .rec-line { min-height: 1.5em; margin-top: .5rem; color: var(--ink-2); }
 .rec-line b { color: var(--ink); }
-.guide-line { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; margin-top: .5rem; color: var(--ink-2); }
-.guide-line[hidden], .guide-path[hidden] { display: none; }
-.guide-line b { color: var(--ink); }
-.guide-line code { font: 500 13px/1 var(--mono); color: var(--ink); }
-.guide-path { width: min(28rem, 100%); min-height: 0; height: 34px; margin-top: .5rem; resize: none; }
+.guide-status { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; min-height: 34px; font-size: 14px; color: var(--ink-2); }
+.guide-status b { font-weight: 650; color: var(--ink); }
+.guide-status code { font: 500 13px/1 var(--mono); color: var(--ink); }
+.guide-dot { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--ok); }
+.guide-dot.off { background: var(--line-2); }
+.guide-link { margin-left: .5rem; padding: 0; border: 0; background: none; font: 600 14px/1 var(--font); color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.guide-link:hover { color: var(--ink); }
+.guide-path { width: min(16rem, 100%); height: 34px; padding: 0 .75rem; }
+.guide-path[hidden], #coverChoices[hidden] { display: none; }
 .guide-path.missing { border-color: var(--warn); box-shadow: 0 0 0 3px var(--warn-line); }
 .rec-line .spin { display: inline-block; vertical-align: -1px; margin-right: .5rem; width: 12px; height: 12px; border: 2px solid var(--line-2); border-top-color: var(--brand); border-radius: 50%; animation: spin 900ms linear infinite; }
-.options { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 1rem 2.5rem; }
+.options { display: grid; grid-template-columns: repeat(3, max-content); align-items: start; gap: 1.25rem 2.5rem; }
+@media (max-width: 640px) { .options { grid-template-columns: minmax(0, 1fr); } }
 .opt { display: grid; justify-items: start; gap: .375rem; min-width: 0; }
 .opt-label { font: 700 11px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
 .opt .seg button { height: 34px; padding: 0 14px; font-size: 14px; }
@@ -612,43 +617,6 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
   .refined.on .spec, .showcase.on .spec { transform: none; animation: none; }
 }
 
-/* ── what an in-depth review covers: the step after the level ── */
-.cover { display: grid; gap: 1.25rem; }
-.cover[hidden] { display: none; }
-.cover-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
-.cover-card { display: grid; gap: .75rem; align-content: start; padding: 1.5rem; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); box-shadow: var(--shadow); text-align: left; cursor: pointer; transition: transform 200ms var(--ease), box-shadow 200ms var(--ease), border-color 200ms var(--ease); }
-.cover-card:hover, .cover-card:focus-visible, .cover-card.picked { transform: translateY(-4px); border-color: var(--brand-line); box-shadow: 0 2px 4px rgba(23,19,32,.05), 0 18px 44px rgba(23,19,32,.12); outline: none; }
-.cover-card b { font-size: 1.5rem; letter-spacing: -.01em; }
-.cover-card .c-aim { color: var(--ink-2); }
-.cover-go { display: inline-flex; align-items: center; gap: .375rem; font-weight: 600; color: var(--ink-2); }
-.cover-card:hover .cover-go, .cover-card:focus-visible .cover-go { color: var(--brand); }
-/* Each card previews what it covers, and plays it on hover or focus. */
-.mini { height: 7.5rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); padding: .875rem; display: grid; align-content: center; gap: 6px; overflow: hidden; }
-.mini .r { display: block; height: 10px; border-radius: 3px; background: var(--line-2); }
-.mini .r:nth-child(2) { width: 82%; margin-left: 14px; }
-.mini .r:nth-child(3) { width: 70%; margin-left: 14px; }
-.mini .r:nth-child(4) { width: 76%; margin-left: 28px; }
-.mini .chain { display: flex; align-items: center; gap: 6px; }
-.mini .c { width: 2.6rem; height: 1.25rem; flex: none; border-radius: 999px; border: 1.5px solid var(--line-2); background: var(--surface); transition: border-color 200ms var(--ease), background 200ms var(--ease); }
-.mini .a { width: .9rem; height: 1.5px; flex: none; background: var(--ink-3); transform-origin: left; }
-.mini.both .r { height: 8px; }
-.cover-card:hover .r, .cover-card:focus-visible .r { animation: stackin 420ms var(--spring) both; }
-.cover-card:hover .r:nth-child(2), .cover-card:focus-visible .r:nth-child(2) { animation-delay: 70ms; }
-.cover-card:hover .r:nth-child(3), .cover-card:focus-visible .r:nth-child(3) { animation-delay: 140ms; }
-.cover-card:hover .r:nth-child(4), .cover-card:focus-visible .r:nth-child(4) { animation-delay: 210ms; }
-@keyframes stackin { from { transform: translateY(-8px); opacity: 0; } }
-.cover-card:hover .a, .cover-card:focus-visible .a { animation: join 260ms var(--ease) both; }
-.cover-card:hover .a:nth-of-type(2), .cover-card:focus-visible .a:nth-of-type(2) { animation-delay: 180ms; }
-.cover-card:hover .a:nth-of-type(3), .cover-card:focus-visible .a:nth-of-type(3) { animation-delay: 360ms; }
-.cover-card:hover .c:last-child, .cover-card:focus-visible .c:last-child { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 16%, var(--surface)); transition-delay: 600ms; }
-@keyframes join { from { transform: scaleX(0); } }
-.cover-back { justify-self: start; height: 2rem; }
-@media (max-width: 720px) {
-  .cover-cards { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
-  .cover-card { padding: 1rem; gap: .5rem; }
-  .cover-card b { font-size: 1.25rem; }
-  .mini { height: 4.5rem; }
-}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
   .refined.on, .showcase.on { transform: none; }
@@ -747,7 +715,7 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 <!-- /vstack:shell topbar -->
 <!-- vstack:shell rail -->
 <nav class="vs-rail" id="vsRail" aria-label="Steps" hidden>
-  <ol><li data-step="0"><i></i><span></span></li><li data-step="1"><i></i><span></span></li><li data-step="2"><i></i><span></span></li><li data-step="3"><i></i><span></span></li><li data-step="4"><i></i><span></span></li></ol>
+  <ol><li data-step="0"><i></i><span></span></li><li data-step="1"><i></i><span></span></li><li data-step="2"><i></i><span></span></li><li data-step="3"><i></i><span></span></li></ol>
 </nav>
 <!-- /vstack:shell rail -->
 
@@ -759,20 +727,9 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
       <h1 id="pickTitle" data-t="pickTitle"></h1>
       <p class="sub" id="pickSub"></p>
       <p class="rec-line" id="recLine" aria-live="polite"></p>
-      <!-- Whether the project has a design guide, and which one the review follows. -->
-      <div class="guide-line" id="guideLine" hidden><span id="guideText"></span><span class="seg sm" role="group" id="guideChoices" aria-labelledby="guideText"></span></div>
-      <input class="field guide-path" id="guidePath" type="text" autocomplete="off" spellcheck="false" hidden>
     </div>
   </header>
   <div class="panels" id="panels" role="group" aria-labelledby="pickTitle"></div>
-  <div class="cover" id="cover" hidden>
-    <div class="cover-cards" role="group" aria-labelledby="pickTitle">
-      <button class="cover-card" type="button" data-cover="pages"><span class="mini" aria-hidden="true"><span class="r"></span><span class="r"></span><span class="r"></span><span class="r"></span></span><b data-t="coverPages"></b><span class="c-aim" data-t="coverPagesAim"></span><span class="cover-go"><span data-t="go"></span> →</span></button>
-      <button class="cover-card" type="button" data-cover="workflows"><span class="mini" aria-hidden="true"><span class="chain"><span class="c"></span><span class="a"></span><span class="c"></span><span class="a"></span><span class="c"></span><span class="a"></span><span class="c"></span></span></span><b data-t="coverFlows"></b><span class="c-aim" data-t="coverFlowsAim"></span><span class="cover-go"><span data-t="go"></span> →</span></button>
-      <button class="cover-card" type="button" data-cover="both"><span class="mini both" aria-hidden="true"><span class="r"></span><span class="r"></span><span class="chain"><span class="c"></span><span class="a"></span><span class="c"></span><span class="a"></span><span class="c"></span></span></span><b data-t="coverBoth"></b><span class="c-aim" data-t="coverBothAim"></span><span class="cover-go"><span data-t="go"></span> →</span></button>
-    </div>
-    <button class="btn cover-back" type="button" id="coverBack"></button>
-  </div>
   <!-- The choices most reviews leave as they are, folded under the panels: one line says what they are set to. -->
   <div class="opt-foot">
     <div class="opt-summary"><span class="opt-label" data-t="optionsLabel"></span><span id="optSummary"></span><button class="btn" type="button" id="optToggle" aria-controls="options" aria-expanded="false"></button></div>
@@ -792,6 +749,13 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
         <div class="agents"><input type="range" id="agentsRange" min="1" max="10" step="1" value="6" aria-labelledby="agentsLabel"><output id="agentsValue" for="agentsRange"></output></div>
         <p class="opt-hint" data-t="agentsHint"></p>
       </div>
+      <!-- Whether the project has a design guide, and which one the review follows. -->
+      <div class="opt" id="guideOpt" hidden>
+        <p class="opt-label" id="guideLabel" data-t="guideLabel"></p>
+        <div class="guide-status"><span class="guide-dot" id="guideDot" aria-hidden="true"></span><span id="guideText"></span><button type="button" class="guide-link" id="guideLink"></button></div>
+        <input class="field guide-path" id="guidePath" type="text" autocomplete="off" spellcheck="false" hidden>
+        <p class="opt-hint" id="guideHint"></p>
+      </div>
       <div class="opt">
         <p class="opt-label" id="checksLabel" data-t="checksLabel"></p>
         <fieldset class="switches" aria-labelledby="checksLabel">
@@ -800,11 +764,18 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
         <p class="opt-hint" data-t="checkFailuresHint"></p>
       </div>
       <div class="opt">
+        <p class="opt-label" id="coverLabel" data-t="coverLabel"></p>
+        <fieldset class="switches" aria-labelledby="coverLabel">
+          <button class="switch" type="button" role="switch" aria-checked="false" data-switch="indepth"><span class="track"><span class="knob"></span></span><span data-t="labIndepth"></span></button>
+        </fieldset>
+        <div class="seg" role="group" id="coverChoices" aria-labelledby="coverLabel" hidden><button type="button" data-cover="pages" data-t="coverPages"></button><button type="button" data-cover="workflows" data-t="coverFlows"></button><button type="button" data-cover="both" data-t="coverBoth"></button></div>
+        <p class="opt-hint" id="coverHint"></p>
+      </div>
+      <div class="opt">
         <p class="opt-label" id="labsLabel" data-t="labsLabel"></p>
         <fieldset class="switches" aria-labelledby="labsLabel">
           <button class="switch" type="button" role="switch" aria-checked="false" data-switch="proofread"><span class="track"><span class="knob"></span></span><span data-t="labProofread"></span></button>
           <button class="switch" type="button" role="switch" aria-checked="false" data-switch="trimCopy"><span class="track"><span class="knob"></span></span><span data-t="labTrim"></span></button>
-          <button class="switch" type="button" role="switch" aria-checked="false" data-switch="indepth"><span class="track"><span class="knob"></span></span><span data-t="labIndepth"></span></button>
         </fieldset>
         <p class="opt-hint" id="labsHint"></p>
       </div>
@@ -1064,9 +1035,9 @@ window.VSShell = (function () {
     if (e && eyebrow != null) e.textContent = eyebrow;
   }
 
-  /* The steps of one Polish run. `step` is 0 to 4, or -1 to hide the rail;
+  /* The steps of one Polish run. `step` is 0 to 3, or -1 to hide the rail;
      `busy` makes the red block run while the agent works on that step. */
-  const RAIL = [['Level', '级别'], ['Cover', '范围'], ['Map', '地图'], ['Review', '评审'], ['Report', '报告']];
+  const RAIL = [['Level', '级别'], ['Map', '地图'], ['Review', '评审'], ['Report', '报告']];
   function rail (step, busy) {
     const el = $('#vsRail');
     if (!el) return;
@@ -1331,10 +1302,18 @@ window.VSScrub = (function () {
     eyebrow: ['Polish', '打磨'],
     pickTitle: ['Pick a polish level', '选择打磨程度'],
     recommended: ['Recommended', '推荐'],
-    guideFound: ['Design guide found:', '找到设计规范：'],
-    guideUse: ['Use it', '使用'],
-    guideProvide: ['Provide one', '提供一份'],
-    guideIgnore: ['Ignore', '忽略'],
+    guideLabel: ['Design guide', '设计规范'],
+    guideFound: ['Found', '已找到'],
+    guideMissing: ['Not found', '未找到'],
+    guideCustom: ['Custom guide', '自定义规范'],
+    guideUseAnother: ['Use another', '换一份'],
+    guideSetPath: ['Set a path', '设置路径'],
+    guideUseFound: ['Use {path}', '使用 {path}'],
+    guideCancel: ['Cancel', '取消'],
+    guideHintOn: ['Polish follows its colours, type and spacing.', '打磨会遵循其中的颜色、字体和间距。'],
+    guideHintOff: ['Polish uses its general rules.', '打磨使用通用规则。'],
+    guideSummary: ['Guide: {path}', '规范：{path}'],
+    guideSummaryNone: ['No design guide', '无设计规范'],
     guidePathPlace: ['Path or link to your design guide', '设计规范的路径或链接'],
     guidePathNeeded: ['Add the path or link to your design guide first.', '请先填写设计规范的路径或链接。'],
     recChecking: ['{agent} is checking the site to recommend a level.', '{agent} 正在检查网站，稍后推荐一个级别。'],
@@ -1362,10 +1341,10 @@ window.VSScrub = (function () {
     labTrimHint: ['Flags text that explains the screen and is not needed.', '标出解释界面、但并不需要的文字。'],
     labIndepth: ['In depth', '深度模式'],
     labIndepthHint: ['Reviews every page or every workflow, each with its own agent.', '逐个评审每个页面或每个流程，各由一个智能体负责。'],
-    coverTitle: ['What should {agent} cover?', '{agent} 要覆盖哪些内容？'],
-    coverPages: ['Pages', '页面'], coverPagesAim: ['Is each page right?', '每个页面都对吗？'],
-    coverFlows: ['Workflows', '流程'], coverFlowsAim: ['Can people finish what they came to do?', '用户能完成想做的事吗？'],
-    coverBoth: ['Both', '两者'], coverBothAim: ['Every page, then every journey.', '先看每个页面，再走每个流程。'],
+    coverLabel: ['Coverage', '覆盖范围'],
+    coverPages: ['Pages', '页面'], coverFlows: ['Workflows', '流程'], coverBoth: ['Both', '两者'],
+    coverHint: ['Maps them first, one agent each.', '先绘制地图，每项由一个智能体负责。'],
+    coverSummary: ['In depth: {cover}', '深度：{cover}'],
     effortSummary: ['{effort} effort', '投入程度：{effort}'],
     agentsLabel: ['Agents at once', '同时运行的智能体'],
     agentsHint: ['More finishes sooner and uses more of your plan.', '越多完成得越快，也会用掉更多额度。'],
@@ -1463,7 +1442,6 @@ window.VSScrub = (function () {
     panel.addEventListener('click', function () {
       /* A tap has no hover to preview with, so the first tap previews and the second starts. */
       if (lastPointer === 'touch' && active !== panel) { setActive(panel); paintGo(); return }
-      if (switchesOf().indepth) { coverFor = panel.dataset.level; render(); $('.cover-card').focus(); return }
       choose(panel.dataset.level)
     })
     panel.addEventListener('keydown', function (event) {
@@ -1492,8 +1470,7 @@ window.VSScrub = (function () {
   document.addEventListener('keydown', function (event) {
     if ($('#choose').hidden || event.metaKey || event.ctrlKey || event.altKey) return
     var index = ['1', '2', '3'].indexOf(event.key)
-    if (index !== -1) { event.preventDefault(); (coverFor ? $$('.cover-card') : panelList)[index].focus() }
-    if (event.key === 'Escape' && coverFor) { coverFor = null; render() }
+    if (index !== -1) { event.preventDefault(); panelList[index].focus() }
   })
 
   var post = function (path, body) {
@@ -1501,24 +1478,22 @@ window.VSScrub = (function () {
       .then(function (response) { if (!response.ok) throw new Error(String(response.status)); return response.json() })
   }
   var choosing = false
-  /* In an in-depth review, the level picked and waiting for what to cover. */
-  var coverFor = null
   var coverOf = function (value) { return value === true ? 'both' : ['pages', 'workflows', 'both'].indexOf(value) !== -1 ? value : null }
-  var choose = function (id, cover) {
+  var choose = function (id) {
     if (!BRIDGE) { window.VSShell.toast(t('offline'), 3200); return }
     if (choosing) return
     var guide = guideOf()
     if (guide.source === 'provided' && !guide.path) {
+      optionsOpen = true
+      paintSummary()
       $('#guidePath').classList.add('missing')
       $('#guidePath').focus()
       window.VSShell.toast(t('guidePathNeeded'), 3200)
-      coverFor = null
-      render()
       return
     }
     choosing = true
     var switches = switchesOf()
-    var next = { ...doc, level: id, lang: lang(), guide: guide, delivery: deliveryOf(), effort: effortOf(), agents: agentsOf(), proofread: switches.proofread, trimCopy: switches.trimCopy, failures: switches.failures, indepth: switches.indepth ? cover || 'both' : false }
+    var next = { ...doc, level: id, lang: lang(), guide: guide, delivery: deliveryOf(), effort: effortOf(), agents: agentsOf(), proofread: switches.proofread, trimCopy: switches.trimCopy, failures: switches.failures, indepth: switches.indepth ? coverChoice() : false }
     post(BRIDGE.save, next).then(function () {
       doc = next
       render()
@@ -1588,11 +1563,12 @@ window.VSScrub = (function () {
     if (rec) line.innerHTML = '<b>' + esc(t('recommended') + ': ' + pick(levelOf(rec.level).name) + '.') + '</b> ' + esc(textOf(rec.reason))
     else line.innerHTML = BRIDGE && doc.recommend === undefined ? '<span class="spin" aria-hidden="true"></span>' + esc(t('recChecking')) : ''
   }
-  /* The design guide. The agent writes `guideDetected` (a path, or "" when it found none). When there is one,
-     the owner keeps it, points at another one or ignores it. Saved as `guide` with the pick. */
+  /* The design guide. The agent writes `guideDetected`: a path, or "" when it found none. The option says which,
+     and its link swaps to a path of the owner's own and back. Saved as `guide` with the pick. */
   var chosenGuide = null
+  var guideFound = function () { return typeof doc.guideDetected === 'string' ? doc.guideDetected : null }
   var guideDefault = function () {
-    if (doc.guide && ['project', 'provided', 'none'].indexOf(doc.guide.source) !== -1) return doc.guide
+    if (doc.guide && doc.guide.source === 'provided') return doc.guide
     return doc.guideDetected ? { source: 'project', path: doc.guideDetected } : { source: 'none' }
   }
   var guideOf = function () {
@@ -1601,29 +1577,48 @@ window.VSScrub = (function () {
     return { source: 'provided', path: $('#guidePath').value.trim() }
   }
   var paintGuide = function () {
-    var line = $('#guideLine'), input = $('#guidePath')
-    line.hidden = !doc.guideDetected || typeof doc.guideDetected !== 'string' || !!coverFor
-    if (line.hidden) { input.hidden = true; return }
-    var guide = chosenGuide || guideDefault()
-    $('#guideText').innerHTML = '<b>' + esc(t('guideFound')) + '</b> <code>' + esc(doc.guideDetected) + '</code>'
-    var choices = [['project', 'guideUse'], ['provided', 'guideProvide'], ['none', 'guideIgnore']]
-    $('#guideChoices').innerHTML = choices.map(function (choice) {
-      return '<button type="button" data-guide="' + choice[0] + '" aria-pressed="' + (guide.source === choice[0]) + '">' + esc(t(choice[1])) + '</button>'
-    }).join('')
-    input.hidden = guide.source !== 'provided'
+    var found = guideFound(), input = $('#guidePath')
+    $('#guideOpt').hidden = found === null
+    if (found === null) return
+    var guide = chosenGuide || guideDefault(), custom = guide.source === 'provided', following = custom || guide.source === 'project'
+    $('#guideDot').classList.toggle('off', !following)
+    $('#guideText').innerHTML = custom ? '<b>' + esc(t('guideCustom')) + '</b>'
+      : guide.source === 'project' ? '<b>' + esc(t('guideFound')) + '</b> <code>' + esc(found) + '</code>'
+      : '<b>' + esc(t('guideMissing')) + '</b>'
+    $('#guideLink').textContent = custom ? (found ? t('guideUseFound').replace('{path}', found) : t('guideCancel')) : found ? t('guideUseAnother') : t('guideSetPath')
+    $('#guideHint').textContent = following ? t('guideHintOn') : t('guideHintOff')
+    input.hidden = !custom
     input.placeholder = t('guidePathPlace')
     input.setAttribute('aria-label', t('guidePathPlace'))
-    if (guide.source === 'provided' && !input.value && guide.path) input.value = guide.path
+    if (custom && !input.value && guide.path) input.value = guide.path
   }
-  $('#guideChoices').addEventListener('click', function (event) {
-    var button = event.target.closest('[data-guide]')
-    if (!button) return
-    var source = button.dataset.guide
-    chosenGuide = source === 'project' ? { source: source, path: doc.guideDetected } : { source: source }
+  var guideSummary = function () {
+    if (guideFound() === null) return null
+    var guide = guideOf()
+    if (guide.source === 'none') return t('guideSummaryNone')
+    return guide.path ? t('guideSummary').replace('{path}', guide.path) : t('guideCustom')
+  }
+  $('#guideLink').addEventListener('click', function () {
+    var found = guideFound(), guide = chosenGuide || guideDefault()
+    chosenGuide = guide.source !== 'provided' ? { source: 'provided' } : found ? { source: 'project', path: found } : { source: 'none' }
     paintGuide()
-    if (source === 'provided') $('#guidePath').focus()
+    paintSummary()
+    if (chosenGuide.source === 'provided') $('#guidePath').focus()
   })
-  $('#guidePath').addEventListener('input', function () { this.classList.remove('missing') })
+  $('#guidePath').addEventListener('input', function () { this.classList.remove('missing'); paintSummary() })
+
+  /* What an in-depth review covers, chosen beside the switch that turns it on. */
+  var chosenCover = null
+  var coverChoice = function () { return chosenCover || coverOf(doc.indepth) || 'both' }
+  var paintCover = function () {
+    var on = switchesOf().indepth
+    $('#coverChoices').hidden = !on
+    $$('[data-cover]').forEach(function (button) { button.setAttribute('aria-pressed', String(button.dataset.cover === coverChoice())) })
+    $('#coverHint').textContent = on ? t('coverHint') : t('labIndepthHint')
+  }
+  $$('[data-cover]').forEach(function (button) {
+    button.addEventListener('click', function () { chosenCover = button.dataset.cover; paintCover(); paintSummary() })
+  })
   /* Build in this repo, or report only. The agent sets the default; the owner may change it before picking. */
   var chosenDelivery = null
   var deliveryOf = function () {
@@ -1682,12 +1677,11 @@ window.VSScrub = (function () {
     $$('[data-switch]').forEach(function (button) { button.setAttribute('aria-checked', String(!!switches[button.dataset.switch])) })
     $('[data-switch="proofread"]').title = t('labProofreadHint')
     $('[data-switch="trimCopy"]').title = t('labTrimHint')
-    $('[data-switch="indepth"]').title = t('labIndepthHint')
     var hints = []
     if (switches.proofread) hints.push(t('labProofreadHint'))
-    if (switches.indepth) hints.push(t('labIndepthHint'))
     $('#labsHint').textContent = hints.join(' ')
     $('#labsHint').hidden = !hints.length
+    paintCover()
     paintSummary()
   }
   /* On a phone the settings fold into one line, so the levels stay on the first screen. */
@@ -1696,8 +1690,11 @@ window.VSScrub = (function () {
     var switches = switchesOf()
     var parts = [t(deliveryOf() === 'report' ? 'deliveryReport' : 'deliveryBuild'), t('effortSummary').replace('{effort}', t(effortKey(effortOf())))]
     if (hasSubagents) parts.push(t('agentsSummary').replace('{n}', agentsOf()))
+    var guide = guideSummary()
+    if (guide) parts.push(guide)
     if (switches.failures) parts.push(t('failuresOn'))
-    if (switches.proofread || switches.trimCopy || switches.indepth) parts.push(t('labsOn'))
+    if (switches.indepth) parts.push(t('coverSummary').replace('{cover}', t({ pages: 'coverPages', workflows: 'coverFlows', both: 'coverBoth' }[coverChoice()])))
+    if (switches.proofread || switches.trimCopy) parts.push(t('labsOn'))
     $('#optSummary').textContent = parts.join(' · ')
     $('#optToggle').textContent = optionsOpen ? t('done') : t('change')
     $('#optToggle').setAttribute('aria-expanded', String(optionsOpen))
@@ -1714,17 +1711,7 @@ window.VSScrub = (function () {
     })
   })
   var paintChooser = function () {
-    var covering = !!coverFor
-    $('#panels').hidden = covering
-    $('.opt-foot').hidden = covering
-    $('#pickSub').hidden = covering
-    $('#recLine').hidden = covering
-    $('#cover').hidden = !covering
-    $('#pickTitle').textContent = covering ? t('coverTitle') : t('pickTitle')
-    if (covering) {
-      $('#coverBack').textContent = '← ' + pick(levelOf(coverFor).name)
-      $$('.cover-card').forEach(function (card) { card.classList.toggle('picked', card.dataset.cover === coverOf(doc.indepth)) })
-    }
+    $('#pickTitle').textContent = t('pickTitle')
     $('#pickSub').textContent = touchUI ? t('pickSubTouch') : t('pickSub')
     paintRecommendation()
     paintGuide()
@@ -1749,14 +1736,10 @@ window.VSScrub = (function () {
     $('#progress').hidden = choosingView
     if (choosingView) paintChooser()
     else paintProgress()
-    /* An in-depth review shows the steps of the whole run: the level, what to cover, then the map. */
+    /* An in-depth review shows the steps of the whole run: the level, then the map. */
     var indepth = choosingView ? switchesOf().indepth : !!coverOf(doc.indepth)
-    window.VSShell.rail(!indepth ? -1 : choosingView ? (coverFor ? 1 : 0) : 2, !choosingView && doc.stage !== 'report')
+    window.VSShell.rail(!indepth ? -1 : choosingView ? 0 : 1, !choosingView && doc.stage !== 'report')
   }
-  $$('.cover-card').forEach(function (card) {
-    card.addEventListener('click', function () { if (coverFor) choose(coverFor, card.dataset.cover) })
-  })
-  $('#coverBack').addEventListener('click', function () { coverFor = null; render() })
 
   $('#openReport').addEventListener('click', function () { location.reload() })
   /* Retry hands the problem back to the agent: it clears the problem and asks for another attempt. */

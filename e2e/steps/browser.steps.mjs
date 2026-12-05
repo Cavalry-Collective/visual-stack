@@ -623,25 +623,26 @@ async function patchAnswers (world, id, sets) {
   }
 }
 
-When('the reviewer turns on In depth and picks the level {string}', async function (level) {
+When('the reviewer turns on In depth and chooses to cover {string}', async function (cover) {
   const page = this.browserPage
   await page.locator('#optToggle').click()
+  assert.equal(await page.locator('#coverChoices').isVisible(), false, 'the scope waits for In depth')
   await page.locator('[data-switch="indepth"]').click()
   assert.equal(await page.locator('[data-switch="indepth"]').getAttribute('aria-checked'), 'true')
-  await page.locator(`.panel[data-level="${level}"]`).click()
+  assert.equal(await page.locator('[data-cover="both"]').getAttribute('aria-pressed'), 'true', 'Both is the default scope')
+  await page.locator(`[data-cover="${cover}"]`).click()
 })
 
-Then('the review asks what to cover, with the rail on {string}', async function (step) {
+Then('the options summary says In depth covers {string}, with the rail on {string}', async function (scope, step) {
   const page = this.browserPage
-  await page.locator('#cover').waitFor()
-  assert.equal(await page.locator('#panels').isVisible(), false, 'the levels give way to the cover cards')
-  assert.match(await page.locator('#pickTitle').innerText(), /What should .+ cover\?/)
-  assert.equal(this.answers().level, undefined, 'nothing is saved before the cover is chosen')
+  assert.ok((await page.locator('#optSummary').innerText()).includes(`In depth: ${scope}`), 'the summary names the scope')
   await railOn(page, step)
 })
 
-When('the reviewer chooses to cover {string}', async function (cover) {
-  await this.browserPage.locator(`.cover-card[data-cover="${cover}"]`).click()
+When('the reviewer chooses to cover {string} and picks the level {string}', async function (cover, level) {
+  const page = this.browserPage
+  await page.locator(`[data-cover="${cover}"]`).click()
+  await page.locator(`.panel[data-level="${level}"]`).click()
 })
 
 Then('the answers file covers {string} at the level {string}', async function (cover, level) {
@@ -1174,11 +1175,14 @@ When('the agent finds no design guide', async function () {
   fs.renameSync(this.answersFile + '.tmp', this.answersFile)
 })
 
-Then('the review says nothing about a design guide', async function () {
-  await eventually(() => { assert.equal(this.answers().guideDetected, '') }, 'the agent wrote that it found none')
-  await this.browserPage.waitForTimeout(300)
-  assert.equal(await this.browserPage.locator('#guideLine').isVisible(), false, 'no guide line')
-  assert.equal(await this.browserPage.locator('#guidePath').isVisible(), false, 'no guide field')
+Then('the Design guide option reads {string} and offers {string}', async function (status, action) {
+  const page = this.browserPage
+  await eventually(async () => {
+    assert.equal(await page.locator('#guideOpt').getAttribute('hidden'), null, 'the option shows once the agent has looked')
+    assert.equal((await page.locator('#guideText').textContent()).replace(/\s+/g, ' ').trim(), status)
+  }, `the option reads ${status}`)
+  assert.equal(await page.locator('#guideLink').textContent(), action)
+  assert.equal(await page.locator('#options').isVisible(), false, 'the options start folded')
 })
 
 When('the agent finds the design guide {string}', async function (folder) {
@@ -1188,22 +1192,20 @@ When('the agent finds the design guide {string}', async function (folder) {
   fs.renameSync(this.answersFile + '.tmp', this.answersFile)
 })
 
-Then('the review shows the design guide {string} in use', async function (folder) {
-  const line = this.browserPage.locator('#guideLine')
-  await line.waitFor({ timeout: 5000 })
-  assert.match(await line.innerText(), new RegExp('找到设计规范：\\s*' + folder))
-  assert.equal(await this.browserPage.locator('[data-guide="project"]').getAttribute('aria-pressed'), 'true', 'a guide that was found is used by default')
-})
-
-When('the reviewer provides the design guide {string} and picks a level before typing it', async function (guidePath) {
+When('the reviewer sets the design guide path {string} and picks a level before typing it', async function (guidePath) {
   this.providedGuide = guidePath
-  await this.browserPage.locator('[data-guide="provided"]').click()
-  await this.browserPage.locator('.panel[data-level="clean"]').click()
+  const page = this.browserPage
+  await page.locator('#optToggle').click()
+  await page.locator('#guideLink').click()
+  assert.equal(await page.locator('#guideLink').textContent(), '使用 design/', 'the link goes back to the guide that was found')
+  await page.locator('#optToggle').click()
+  await page.locator('.panel[data-level="clean"]').click()
 })
 
-Then('the review asks for the design guide\'s path before the level is picked', async function () {
+Then('the review opens the options and asks for the design guide\'s path before the level is picked', async function () {
   const page = this.browserPage
   await page.locator('#guidePath.missing').waitFor({ timeout: 5000 })
+  assert.equal(await page.locator('#options').isVisible(), true, 'the options open to show the empty path')
   assert.equal(this.answers().level, undefined, 'no level is saved without the path')
   await page.locator('#guidePath').fill(this.providedGuide)
 })
@@ -1219,9 +1221,7 @@ Then('the panel {string} shows as recommended', async function (level) {
 })
 
 When('the reviewer chooses Report only', async function () {
-  // The options sit folded under the panels until Change opens them.
-  assert.equal(await this.browserPage.locator('#options').isVisible(), false, 'the options start folded')
-  await this.browserPage.locator('#optToggle').click()
+  if (!await this.browserPage.locator('#options').isVisible()) await this.browserPage.locator('#optToggle').click()
   await this.browserPage.locator('[data-delivery="report"]').click()
 })
 
@@ -1249,7 +1249,7 @@ Then('Done folds the options into one line under the panels, on a phone as well'
   await page.locator('#optToggle').click()
   assert.equal(await page.locator('#options').isVisible(), false, 'Done folds the options')
   const agents = hostProfile(this.hostId).capabilities.subagents ? ' · 4 个智能体' : ''
-  assert.equal(await page.locator('#optSummary').innerText(), `只出报告 · 投入程度：高${agents} · 已开故障检查 · 已开实验功能`)
+  assert.equal(await page.locator('#optSummary').innerText(), `只出报告 · 投入程度：高${agents} · 规范：docs/brand.html · 已开故障检查 · 已开实验功能`)
   const size = page.viewportSize()
   await page.setViewportSize({ width: 375, height: 667 })
   const panel = await page.locator('.panel').first().boundingBox()

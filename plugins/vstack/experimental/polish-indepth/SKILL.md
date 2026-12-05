@@ -12,7 +12,7 @@ A normal Polish round audits a product in one pass. On a whole site or a large w
 | **Screens** | Is each screen right? | Reviews one screen against the level's checks. |
 | **Workflows** | Can people finish what they came to do? | Walks one journey from where it starts to where it should end, and finds the step where people drop out. |
 
-The owner picks Pages, Workflows or Both on the start page, right after the level, and the map covers only that. Every page in the run shows the same rail of steps: Level, Cover, Map, Review and Report.
+The owner picks Pages, Workflows or Both on the start page, beside the In depth switch, and the map covers only that. Every page in the run shows the same rail of steps: Level, Map, Review and Report.
 
 Polish reads this file when the answers file's `indepth` is `"pages"`, `"workflows"` or `"both"`. `true`, written when the owner asks in chat, means `"both"`. Follow `../../skills/polish/SKILL.md` as usual, with these changes:
 
