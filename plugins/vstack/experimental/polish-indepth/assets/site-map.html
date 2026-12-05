@@ -300,13 +300,13 @@
 }
 /* /vstack:shell css */
 /* vstack:shell rail-css */
-/* The steps of one Polish run, under the top bar: Level, Cover, Map, Review,
+/* The steps of one Polish run, under the top bar: Level, Map, Review,
    Report. The bars are the Visual Stack mark laid flat, and the red block
    sits on the step the run is at. A page opts in by carrying the marker, and
    shows it with VSShell.rail(step, busy). */
 .vs-rail{background:var(--surface);border-bottom:1px solid var(--line)}
 .vs-rail[hidden]{display:none}
-.vs-rail ol{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-width:78rem;margin:0 auto;
+.vs-rail ol{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:78rem;margin:0 auto;
   padding:10px clamp(1rem,3vw,2rem) 9px;list-style:none}
 .vs-rail li{display:grid;gap:6px;min-width:0;font:600 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;
   color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -648,7 +648,7 @@ h1 { margin-top: .75rem; font-size: 1.75rem; line-height: 1.2; letter-spacing: -
 <!-- /vstack:shell topbar -->
 <!-- vstack:shell rail -->
 <nav class="vs-rail" id="vsRail" aria-label="Steps" hidden>
-  <ol><li data-step="0"><i></i><span></span></li><li data-step="1"><i></i><span></span></li><li data-step="2"><i></i><span></span></li><li data-step="3"><i></i><span></span></li><li data-step="4"><i></i><span></span></li></ol>
+  <ol><li data-step="0"><i></i><span></span></li><li data-step="1"><i></i><span></span></li><li data-step="2"><i></i><span></span></li><li data-step="3"><i></i><span></span></li></ol>
 </nav>
 <!-- /vstack:shell rail -->
 
@@ -901,9 +901,9 @@ window.VSShell = (function () {
     if (e && eyebrow != null) e.textContent = eyebrow;
   }
 
-  /* The steps of one Polish run. `step` is 0 to 4, or -1 to hide the rail;
+  /* The steps of one Polish run. `step` is 0 to 3, or -1 to hide the rail;
      `busy` makes the red block run while the agent works on that step. */
-  const RAIL = [['Level', '级别'], ['Cover', '范围'], ['Map', '地图'], ['Review', '评审'], ['Report', '报告']];
+  const RAIL = [['Level', '级别'], ['Map', '地图'], ['Review', '评审'], ['Report', '报告']];
   function rail (step, busy) {
     const el = $('#vsRail');
     if (!el) return;
@@ -1490,7 +1490,7 @@ window.VSScrub = (function () {
     paintLists()
     paintPlan()
     paintDock()
-    window.VSShell.rail(started() ? 3 : 2, started() && $('#alldone').hidden)
+    window.VSShell.rail(started() ? 2 : 1, started() && $('#alldone').hidden)
   }
 
   /* Switching a page switches everything under it; a modal or panel can then be switched on its own. */

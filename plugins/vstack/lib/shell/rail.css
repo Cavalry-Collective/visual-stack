@@ -1,10 +1,10 @@
-/* The steps of one Polish run, under the top bar: Level, Cover, Map, Review,
+/* The steps of one Polish run, under the top bar: Level, Map, Review,
    Report. The bars are the Visual Stack mark laid flat, and the red block
    sits on the step the run is at. A page opts in by carrying the marker, and
    shows it with VSShell.rail(step, busy). */
 .vs-rail{background:var(--surface);border-bottom:1px solid var(--line)}
 .vs-rail[hidden]{display:none}
-.vs-rail ol{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-width:78rem;margin:0 auto;
+.vs-rail ol{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:78rem;margin:0 auto;
   padding:10px clamp(1rem,3vw,2rem) 9px;list-style:none}
 .vs-rail li{display:grid;gap:6px;min-width:0;font:600 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;
   color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

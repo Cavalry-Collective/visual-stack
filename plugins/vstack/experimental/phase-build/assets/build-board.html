@@ -769,9 +769,9 @@ window.VSShell = (function () {
     if (e && eyebrow != null) e.textContent = eyebrow;
   }
 
-  /* The steps of one Polish run. `step` is 0 to 4, or -1 to hide the rail;
+  /* The steps of one Polish run. `step` is 0 to 3, or -1 to hide the rail;
      `busy` makes the red block run while the agent works on that step. */
-  const RAIL = [['Level', '级别'], ['Cover', '范围'], ['Map', '地图'], ['Review', '评审'], ['Report', '报告']];
+  const RAIL = [['Level', '级别'], ['Map', '地图'], ['Review', '评审'], ['Report', '报告']];
   function rail (step, busy) {
     const el = $('#vsRail');
     if (!el) return;
