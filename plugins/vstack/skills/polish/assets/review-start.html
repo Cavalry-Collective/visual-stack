@@ -364,6 +364,9 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .opt .switch { height: 36px; font-size: 14px; }
 .switches { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0; padding: 0; border: 0; min-width: 0; }
 .delivery .seg button[disabled] { opacity: .45; cursor: default; }
+.agents { display: flex; align-items: center; gap: .75rem; height: 34px; }
+.agents input { width: 10rem; accent-color: var(--ink-2); }
+.agents output { min-width: 2ch; font: 650 14px/1 var(--font); color: var(--ink); font-variant-numeric: tabular-nums; }
 .opt-hint { max-width: 40ch; font-size: 12px; color: var(--ink-3); }
 .opt-hint[hidden] { display: none; }
 .opt-foot { display: grid; justify-items: start; gap: .75rem; }
@@ -786,7 +789,7 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
       </div>
       <div class="opt" id="agentsOpt">
         <p class="opt-label" id="agentsLabel" data-t="agentsLabel"></p>
-        <div class="seg" role="group" aria-labelledby="agentsLabel"><button type="button" data-agents="2">2</button><button type="button" data-agents="4">4</button><button type="button" data-agents="6">6</button><button type="button" data-agents="10">10</button></div>
+        <div class="agents"><input type="range" id="agentsRange" min="1" max="10" step="1" value="6" aria-labelledby="agentsLabel"><output id="agentsValue" for="agentsRange"></output></div>
         <p class="opt-hint" data-t="agentsHint"></p>
       </div>
       <div class="opt">
@@ -1329,10 +1332,8 @@ window.VSScrub = (function () {
     pickTitle: ['Pick a polish level', '选择打磨程度'],
     recommended: ['Recommended', '推荐'],
     guideFound: ['Design guide found:', '找到设计规范：'],
-    guideNone: ['No design guide found.', '没有找到设计规范。'],
     guideUse: ['Use it', '使用'],
     guideProvide: ['Provide one', '提供一份'],
-    guideTemplate: ['Use the base template', '使用基础模板'],
     guideIgnore: ['Ignore', '忽略'],
     guidePathPlace: ['Path or link to your design guide', '设计规范的路径或链接'],
     guidePathNeeded: ['Add the path or link to your design guide first.', '请先填写设计规范的路径或链接。'],
@@ -1587,11 +1588,11 @@ window.VSScrub = (function () {
     if (rec) line.innerHTML = '<b>' + esc(t('recommended') + ': ' + pick(levelOf(rec.level).name) + '.') + '</b> ' + esc(textOf(rec.reason))
     else line.innerHTML = BRIDGE && doc.recommend === undefined ? '<span class="spin" aria-hidden="true"></span>' + esc(t('recChecking')) : ''
   }
-  /* The design guide. The agent writes `guideDetected` (a path, or "" when it found none); the owner keeps it,
-     points at another one, falls back to the base template, or ignores it. Saved as `guide` with the pick. */
+  /* The design guide. The agent writes `guideDetected` (a path, or "" when it found none). When there is one,
+     the owner keeps it, points at another one or ignores it. Saved as `guide` with the pick. */
   var chosenGuide = null
   var guideDefault = function () {
-    if (doc.guide && ['project', 'provided', 'template', 'none'].indexOf(doc.guide.source) !== -1) return doc.guide
+    if (doc.guide && ['project', 'provided', 'none'].indexOf(doc.guide.source) !== -1) return doc.guide
     return doc.guideDetected ? { source: 'project', path: doc.guideDetected } : { source: 'none' }
   }
   var guideOf = function () {
@@ -1601,11 +1602,11 @@ window.VSScrub = (function () {
   }
   var paintGuide = function () {
     var line = $('#guideLine'), input = $('#guidePath')
-    line.hidden = typeof doc.guideDetected !== 'string' || !!coverFor
+    line.hidden = !doc.guideDetected || typeof doc.guideDetected !== 'string' || !!coverFor
     if (line.hidden) { input.hidden = true; return }
-    var found = !!doc.guideDetected, guide = chosenGuide || guideDefault()
-    $('#guideText').innerHTML = found ? '<b>' + esc(t('guideFound')) + '</b> <code>' + esc(doc.guideDetected) + '</code>' : '<b>' + esc(t('guideNone')) + '</b>'
-    var choices = found ? [['project', 'guideUse'], ['provided', 'guideProvide'], ['none', 'guideIgnore']] : [['provided', 'guideProvide'], ['template', 'guideTemplate'], ['none', 'guideIgnore']]
+    var guide = chosenGuide || guideDefault()
+    $('#guideText').innerHTML = '<b>' + esc(t('guideFound')) + '</b> <code>' + esc(doc.guideDetected) + '</code>'
+    var choices = [['project', 'guideUse'], ['provided', 'guideProvide'], ['none', 'guideIgnore']]
     $('#guideChoices').innerHTML = choices.map(function (choice) {
       return '<button type="button" data-guide="' + choice[0] + '" aria-pressed="' + (guide.source === choice[0]) + '">' + esc(t(choice[1])) + '</button>'
     }).join('')
@@ -1644,18 +1645,18 @@ window.VSScrub = (function () {
     button.addEventListener('click', function () { chosenDelivery = button.dataset.delivery; paintDelivery(); paintSummary() })
   })
   /* How many workers run at once. A host without subagents does every step itself, so it has nothing to set. */
-  var AGENTS = [2, 4, 6, 10]
+  var AGENTS_MIN = 1, AGENTS_MAX = 10
+  var validAgents = function (value) { return Number.isInteger(value) && value >= AGENTS_MIN && value <= AGENTS_MAX }
   var hasSubagents = !(window.__VSTACK_HOST__ && window.__VSTACK_HOST__.capabilities && window.__VSTACK_HOST__.capabilities.subagents === false)
   var chosenAgents = null
-  var agentsOf = function () { return chosenAgents || (AGENTS.indexOf(doc.agents) !== -1 ? doc.agents : 6) }
+  var agentsOf = function () { return chosenAgents || (validAgents(doc.agents) ? doc.agents : 6) }
   var paintAgents = function () {
     $('#agentsOpt').hidden = !hasSubagents
-    $$('[data-agents]').forEach(function (button) { button.setAttribute('aria-pressed', String(Number(button.dataset.agents) === agentsOf())) })
+    $('#agentsRange').value = String(agentsOf())
+    $('#agentsValue').textContent = String(agentsOf())
     paintSummary()
   }
-  $$('[data-agents]').forEach(function (button) {
-    button.addEventListener('click', function () { chosenAgents = Number(button.dataset.agents); paintAgents() })
-  })
+  $('#agentsRange').addEventListener('input', function () { chosenAgents = Number(this.value); paintAgents() })
   /* Effort picks the model and reasoning effort the review runs at, from the host profile. */
   var EFFORTS = ['low', 'medium', 'high']
   var chosenEffort = null

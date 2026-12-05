@@ -36,10 +36,9 @@ compares against to decide an update is available. See the release checklist in
 
 **Added**
 
-- **Polish follows your design guide.** The start page says whether it found a
-  design guide in your project, such as a `design/` folder with `tokens.css`.
-  You can keep it, point to another guide by path or link, use the Visual
-  Stack base template, or ignore it. The checks then use the guide's own
+- **Polish follows your design guide.** When your project has a design guide,
+  such as a `design/` folder with `tokens.css`, the start page shows it. You
+  can keep it, point to another guide by path or link, or ignore it. The checks then use the guide's own
   colours, type, spacing and components, and every proposed change is written
   in its tokens. The report names the guide it followed, and every page and
   workflow agent in an in-depth review reads the same guide.
@@ -48,8 +47,8 @@ compares against to decide an update is available. See the release checklist in
 
 **Added**
 
-- **Agents at once.** Polish's options let you pick how many agents work at
-  the same time: 2, 4, 6 or 10. Six is the default. More finishes sooner and
+- **Agents at once.** A slider in Polish's options sets how many agents work at
+  the same time, from 1 to 10. Six is the default. More finishes sooner and
   uses more of your plan.
 
 **Changed**

@@ -1214,6 +1214,20 @@ When('the agent recommends the level {string}', async function (level) {
   fs.renameSync(this.answersFile + '.tmp', this.answersFile)
 })
 
+When('the agent finds no design guide', async function () {
+  const doc = this.answers()
+  doc.guideDetected = ''
+  fs.writeFileSync(this.answersFile + '.tmp', JSON.stringify(doc))
+  fs.renameSync(this.answersFile + '.tmp', this.answersFile)
+})
+
+Then('the review says nothing about a design guide', async function () {
+  await eventually(() => { assert.equal(this.answers().guideDetected, '') }, 'the agent wrote that it found none')
+  await this.browserPage.waitForTimeout(300)
+  assert.equal(await this.browserPage.locator('#guideLine').isVisible(), false, 'no guide line')
+  assert.equal(await this.browserPage.locator('#guidePath').isVisible(), false, 'no guide field')
+})
+
 When('the agent finds the design guide {string}', async function (folder) {
   const doc = this.answers()
   doc.guideDetected = folder
@@ -1264,8 +1278,10 @@ When('the reviewer sets the effort to {string}, runs {int} agents at once and tu
   const page = this.browserPage
   assert.equal(await page.locator('[data-effort="medium"]').getAttribute('aria-pressed'), 'true', 'Medium is the default')
   if (hostProfile(this.hostId).capabilities.subagents) {
-    assert.equal(await page.locator('[data-agents="6"]').getAttribute('aria-pressed'), 'true', 'six agents at once is the default')
-    await page.locator(`[data-agents="${agents}"]`).click()
+    assert.equal(await page.locator('#agentsRange').inputValue(), '6', 'six agents at once is the default')
+    await page.locator('#agentsRange').focus()
+    for (let value = 6; value > agents; value--) await page.keyboard.press('ArrowLeft')
+    assert.equal(await page.locator('#agentsValue').innerText(), String(agents))
   } else {
     assert.equal(await page.locator('#agentsOpt').isVisible(), false, 'a host without subagents has no agents to set')
   }
