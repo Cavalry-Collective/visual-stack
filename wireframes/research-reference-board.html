@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Research reference board · Lo-fi concepts</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --ground: #efecf4; --surface: #fff; --quiet: #f6f4f8;
+      --ink: #171320; --muted: #665e72; --line: #e6e2ec; --strong: #cfc9d8;
+      --brand: #e02b20; --brand-ink: #fff; --active: #fff1ef;
+      --small: .8125rem; --gap: 1rem; --radius: .5rem;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --ground: #0e0c13; --surface: #171320; --quiet: #1e1a28;
+        --ink: #f3f1f7; --muted: #bdb7c8; --line: #2a2534; --strong: #372f45;
+        --brand: #ff6b60; --brand-ink: #171320; --active: #332029;
+      }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; color: var(--ink); background: var(--ground); font: 400 .9375rem/1.5 system-ui, sans-serif; }
+    h1, h2, h3, p { margin: 0; }
+    h1, h2, h3 { line-height: 1.2; letter-spacing: -.02em; }
+    h1 { font-size: clamp(1.75rem,4vw,2.5rem); }
+    h2 { font-size: 1.25rem; }
+    h3 { font-size: 1rem; }
+    small, .muted { color: var(--muted); font-size: var(--small); }
+    a { color: var(--brand); text-underline-offset: .2em; }
+    button, select, input, textarea { font: inherit; color: inherit; }
+    button, select {
+      min-height: 2.25rem; padding: .375rem .75rem; border: 1px solid var(--strong);
+      border-radius: var(--radius); background: var(--surface); cursor: pointer;
+    }
+    textarea { display: block; width: 100%; padding: .5rem; border: 1px solid var(--strong); border-radius: var(--radius); background: var(--surface); }
+    button:hover, select:hover { background: var(--quiet); }
+    :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+    button[aria-pressed="true"] { border-color: var(--brand); background: var(--active); }
+    button:disabled { opacity: .6; cursor: default; }
+    .primary { color: var(--brand-ink); border-color: var(--brand); background: var(--brand); font-weight: 650; }
+    .primary:hover { background: var(--brand); }
+    .chrome { border-bottom: 1px solid var(--line); background: var(--surface); }
+    .frame { max-width: 90rem; margin: auto; padding-inline: clamp(1rem,4vw,3rem); }
+    .topbar, .project, .toolbar, .cluster { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; }
+    .topbar { min-height: 3.5rem; padding-block: .5rem; }
+    .mark { display: inline-grid; width: 1.5rem; height: 1.5rem; place-items: center; margin-right: .5rem; border: 1px solid var(--strong); border-radius: .25rem; vertical-align: middle; }
+    .project { padding-block: 1.5rem; }
+    .project p { margin-top: .375rem; max-width: 60ch; overflow-wrap: anywhere; }
+    .label { font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+    .views { display: grid; grid-template-columns: repeat(6,1fr); gap: .5rem; margin-bottom: 1rem; }
+    .views button { text-align: left; padding: .625rem .75rem; }
+    .views small { display: block; }
+    .workbench { display: grid; grid-template-columns: minmax(0,1fr) minmax(15rem,19rem); gap: var(--gap); align-items: start; padding-bottom: 2rem; }
+    .workbench.overview { grid-template-columns: 1fr; }
+    .panel { min-width: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+    .toolbar { min-height: 4.5rem; padding: .75rem 1rem; border-bottom: 1px solid var(--line); }
+    .toolbar p { margin-top: .25rem; }
+    .toolbar label { display: flex; align-items: center; gap: .5rem; }
+    .rail, .content { padding: 1rem; }
+    .rail > * + *, .stack > * + * { margin-top: 1rem; }
+    .rail section + section { padding-top: 1rem; border-top: 1px solid var(--line); }
+    .rail .cluster { justify-content: start; gap: .375rem; }
+    .rail .primary { width: 100%; }
+    .thumb {
+      display: flex; flex-direction: column; justify-content: center; gap: .375rem; min-height: 4rem; height: 4rem;
+      padding: .625rem 12%; border: 1px solid var(--line); border-radius: .25rem; background: var(--quiet);
+    }
+    .thumb i { display: block; width: 75%; height: .25rem; border-radius: .125rem; background: var(--strong); }
+    .thumb i:first-child { width: 45%; background: var(--muted); }
+    .thumb.sequence i:nth-child(2) { border: 1px dashed var(--muted); height: 1rem; background: transparent; }
+    .thumb.tiles { flex-direction: row; flex-wrap: wrap; align-content: center; }
+    .thumb.tiles i { width: 42%; height: .75rem; }
+    .thumb.feed i:nth-child(2) { margin-left: 20%; }
+    .thumb.split { background: linear-gradient(90deg,var(--quiet) 32%,var(--line) 32%,var(--line) 33%,var(--surface) 33%); padding-left: 40%; }
+    .thumb.story i:nth-child(2) { height: 1.375rem; }
+    .thumb.form i:last-child { width: 40%; height: .625rem; background: var(--muted); }
+    .card { display: grid; min-width: 0; gap: .375rem; text-align: left; line-height: 1.25; padding: .5rem; }
+    .card strong { font-size: .875rem; }
+    .card small { font-size: .75rem; }
+    .map { display: grid; grid-template-columns: 2.5rem minmax(0,1fr); grid-template-rows: 1fr auto; padding: 1rem; }
+    .axis { display: flex; justify-content: space-between; color: var(--muted); font-size: .75rem; font-weight: 700; gap: .5rem; }
+    .axis-y { grid-column: 1; grid-row: 1; writing-mode: vertical-rl; transform: rotate(180deg); flex-direction: row-reverse; align-items: center; }
+    .axis-x { grid-column: 2; grid-row: 2; margin-top: .5rem; }
+    .plot {
+      grid-column: 2; grid-row: 1; min-height: 25rem; display: grid;
+      grid-template-columns: repeat(4,minmax(0,1fr)); grid-template-rows: repeat(4,1fr);
+      gap: .5rem; align-items: center; padding: .75rem; border: 1px solid var(--line); border-radius: var(--radius);
+      background: linear-gradient(90deg,transparent calc(50% - .5px),var(--strong) calc(50% - .5px),var(--strong) calc(50% + .5px),transparent calc(50% + .5px)),
+        linear-gradient(transparent calc(50% - .5px),var(--strong) calc(50% - .5px),var(--strong) calc(50% + .5px),transparent calc(50% + .5px)),
+        radial-gradient(circle,var(--strong) 1px,transparent 1px) 0 0/16px 16px var(--quiet);
+    }
+    .plot .card { grid-column: var(--column); grid-row: var(--row); }
+    .gallery { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: var(--gap); }
+    .overview-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: var(--gap); }
+    .overview-grid .candidate { display: grid; align-content: start; }
+    .overview-grid button { justify-self: start; }
+    .overview-grid .pill { justify-self: start; }
+    .gallery .thumb, .compare .thumb { height: 7rem; }
+    .compare { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--gap); }
+    .candidate { padding: .75rem; border: 1px solid var(--line); border-radius: var(--radius); }
+    .candidate > * + * { margin-top: .75rem; }
+    .compare-controls { margin-top: 1rem; }
+    .evidence { width: 100%; border-collapse: collapse; text-align: left; }
+    .evidence th, .evidence td { padding: .75rem .5rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+    .evidence th { color: var(--muted); font-size: var(--small); }
+    .scroll-table { overflow-x: auto; }
+    .round { padding: .75rem; border: 1px solid var(--line); border-radius: var(--radius); }
+    .round[aria-current="true"] { border-color: var(--brand); }
+    .round ul { margin-bottom: 0; padding-left: 1.25rem; }
+    .pill { display: inline-block; padding: .125rem .5rem; border-radius: 9999px; border: 1px solid var(--line); font-size: .75rem; font-weight: 600; }
+    .notice { padding: .75rem; border: 1px dashed var(--strong); border-radius: var(--radius); background: var(--quiet); }
+    dialog { width: min(32rem,calc(100% - 2rem)); padding: 1rem; border: 1px solid var(--strong); border-radius: .75rem; color: var(--ink); background: var(--surface); }
+    dialog::backdrop { background: rgb(23 19 32 / 50%); }
+    .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    @media (max-width: 60rem) { .workbench { grid-template-columns: minmax(0,1fr) minmax(13rem,15rem); } }
+    @media (max-width: 49rem) {
+      .workbench { grid-template-columns: 1fr; }
+      .views { grid-template-columns: repeat(auto-fit,minmax(7rem,1fr)); }
+      .overview-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 34rem) {
+      .views small { display: none; }
+      .gallery { grid-template-columns: repeat(2,minmax(0,1fr)); gap: .5rem; }
+      .map { grid-template-columns: 1.5rem minmax(0,1fr); padding: .5rem; }
+      .plot { min-height: 26rem; padding: .375rem; gap: .25rem; }
+      .plot .card { padding: .25rem; overflow-wrap: anywhere; }
+      .plot .card strong { font-size: .6875rem; }
+      .plot .card small { font-size: .625rem; }
+      .plot .thumb { min-height: 2.25rem; height: 2.25rem; padding-block: .25rem; }
+      .plot .thumb i:nth-child(2) { max-height: .75rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="chrome">
+    <div class="topbar frame">
+      <strong><span class="mark" aria-hidden="true">⌗</span>Research reference board</strong>
+      <small>Lo-fi prototype · sample data</small>
+    </div>
+  </header>
+  <main class="frame">
+    <div class="project">
+      <div>
+        <div class="label">Research brief</div>
+        <h1 id="project-title">Client portal for a design studio</h1>
+        <p class="muted" id="project-brief">Give clients one place to see progress, review designs, and approve work.</p>
+      </div>
+      <button type="button" id="edit-brief">Edit brief</button>
+    </div>
+    <nav class="views" id="views" aria-label="Prototype variations">
+      <button type="button" data-view="overview" aria-pressed="true"><strong>Overview</strong><small>Compare competitors</small></button>
+      <button type="button" data-view="evidence" aria-pressed="false"><strong>Evidence</strong><small>Inspect the research</small></button>
+      <button type="button" data-view="map" aria-pressed="false"><strong>Canvas</strong><small>Explore by axes</small></button>
+      <button type="button" data-view="gallery" aria-pressed="false"><strong>Gallery</strong><small>Scan and shortlist</small></button>
+      <button type="button" data-view="compare" aria-pressed="false"><strong>Compare</strong><small>Pick between two</small></button>
+      <button type="button" data-view="rounds" aria-pressed="false"><strong>Rounds</strong><small>Follow the refinements</small></button>
+    </nav>
+    <div class="workbench">
+      <section class="panel" id="workspace" aria-label="Selected variation"></section>
+      <aside class="panel rail" id="inspector" aria-label="Idea and feedback"></aside>
+    </div>
+    <div class="visually-hidden" id="announcement" role="status"></div>
+  </main>
+  <dialog id="brief-dialog" aria-labelledby="brief-heading">
+    <form method="dialog" class="stack" id="brief-form">
+      <h2 id="brief-heading">What are you exploring?</h2>
+      <label for="brief-input">Product idea or UX question</label>
+      <textarea id="brief-input" required maxlength="300" rows="4"></textarea>
+      <p class="muted">This prototype previews research with the same three sample sources for every brief.</p>
+      <div class="cluster">
+        <button type="submit" value="cancel" formnovalidate>Cancel</button>
+        <button type="submit" value="research" class="primary">Preview research</button>
+      </div>
+    </form>
+  </dialog>
+  <script>
+    const sources = {
+      basecamp: {
+        name: "Basecamp", url: "https://5.basecamp-help.com/article/1081-working-with-clients",
+        approach: "A shared project space", tradeoff: "Good for ongoing collaboration. The team decides what each client can see.",
+        finding: "Project work is private to the team by default. Teams can turn on client access for selected items.",
+        takeaway: "Give the team a client-view preview and put the next milestone on that screen.",
+        access: "Public help guide", next: "Test the client invitation and visibility controls."
+      },
+      honeybook: {
+        name: "HoneyBook", url: "https://www.honeybook.com/client-relationships",
+        approach: "A guided client workflow", tradeoff: "Good for getting a decision or payment. The experience follows a prescribed sequence.",
+        finding: "Interactive files let clients select services, sign contracts, and pay online.",
+        takeaway: "Place the design, decision, and next action together in one review step.",
+        access: "Public overview · trial available", next: "Try the client-side preview with a sample project.",
+        trial: "https://www.honeybook.com/signup",
+        terms: "https://help.honeybook.com/en/articles/7020217-top-questions-answered-about-honeybook-billing-and-membership"
+      },
+      notion: {
+        name: "Notion", url: "https://www.notion.com/help/share-your-work",
+        approach: "A browsable handbook", tradeoff: "Good for self-serve context. The team needs to structure the information clients should see first.",
+        finding: "A page can be shared with invited guests or anyone with the link. Access can be set per page.",
+        takeaway: "Offer a short index of project context, with an obvious way to find outstanding actions.",
+        access: "Public help guide", next: "Compare link access with a guest invitation."
+      }
+    };
+    const ideas = [
+      {id:"dashboard", name:"Status dashboard", source:"basecamp", shape:"split", description:"Give clients a compact home with milestones, owners, and the next approval.", tone:[1,1], flow:[2,2]},
+      {id:"review", name:"Review studio", source:"honeybook", shape:"sequence", description:"Put each design next to its feedback and approval action.", tone:[3,1], flow:[4,2]},
+      {id:"checklist", name:"Approval checklist", source:"honeybook", shape:"form", description:"Guide clients through a short queue of decisions and due dates.", tone:[2,2], flow:[4,1]},
+      {id:"updates", name:"Weekly digest", source:"basecamp", shape:"feed", description:"Summarize progress in a compact feed of weekly check-ins.", tone:[1,3], flow:[1,2]},
+      {id:"wiki", name:"Project wiki", source:"notion", shape:"tiles", description:"Let clients browse a few pages for briefs, files, and project dates.", tone:[2,4], flow:[1,4]},
+      {id:"story", name:"Project story", source:"notion", shape:"story", description:"Walk through the work with a visual narrative and decisions in context.", tone:[4,4], flow:[3,4]}
+    ];
+    const refinements = {
+      dashboard: {like:["Dashboard with next action","Feature the next due approval above the milestones.","split"], dislike:["One-screen progress card","Replace the dashboard with a status card, one due date, and one action.","form"]},
+      review: {like:["Review with version history","Show the current design beside the prior revision and one approval action.","sequence"], dislike:["Approval inbox","Collect pending decisions in one list and open the design only on demand.","feed"]},
+      checklist: {like:["Milestone approval checklist","Group decisions by milestone and explain what each approval unlocks.","form"], dislike:["One decision at a time","Present only the next unresolved decision, with its design and due date.","sequence"]},
+      updates: {like:["Digest with decisions","End each weekly update with decisions and a link to the relevant work.","feed"], dislike:["Live milestone card","Replace recurring posts with one current status and its last update.","form"]},
+      wiki: {like:["Searchable project handbook","Add a searchable index, recent changes, and a prominent approvals page.","tiles"], dislike:["Pinned project links","Replace the wiki with three shortcuts on the progress screen.","split"]},
+      story: {like:["Project story with checkpoints","Place an approval at each chapter break and show what follows.","story"], dislike:["Design summary","Lead with the current design and put the background in a short expandable note.","sequence"]}
+    };
+    const lenses = {
+      tone: ["Conventional","Experimental","Professional","Casual"],
+      flow: ["Self-directed","Guided","Action-first","Context-first"]
+    };
+    const workspace = document.querySelector("#workspace");
+    const workbench = workspace.parentElement;
+    const inspector = document.querySelector("#inspector");
+    const announcement = document.querySelector("#announcement");
+    const dialog = document.querySelector("#brief-dialog");
+    const brief = document.querySelector("#project-brief");
+    const originalBrief = brief.textContent;
+    const input = document.querySelector("#brief-input");
+    const rounds = [{ideas, title:"Initial directions", basedOn:[]}];
+    const feedback = new Map();
+    let view = "overview";
+    let evidenceSource = "all";
+    let lens = "tone";
+    let filter = "all";
+    let selected = ideas[0].id;
+    let roundIndex = 0;
+    let pairIndex = 0;
+    let researchStatus = "3 public sources reviewed";
+    let researchTimer;
+
+    const currentRound = () => rounds[roundIndex];
+    const reaction = id => feedback.get(id)?.reaction || "";
+    const caption = idea => reaction(idea.id) || (idea.parent ? "Generated idea" : sources[idea.source].name);
+    const escapeHtml = value => value.replace(/[&<>"']/g, character => (
+      {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[character]
+    ));
+    const thumb = idea => `<span class="thumb ${idea.shape}" aria-hidden="true"><i></i><i></i><i></i></span>`;
+    const card = idea => {
+      const [column, row] = idea[lens];
+      return `<button type="button" class="card" id="idea-${idea.id}" data-select="${idea.id}" aria-pressed="${selected === idea.id}" style="--column:${column};--row:${row}">
+        ${thumb(idea)}<strong>${idea.name}</strong><small>${caption(idea)}</small>
+      </button>`;
+    };
+    const heading = (title, description, control = "") => `<header class="toolbar"><div><h2>${title}</h2><p class="muted">${description}</p></div>${control}</header>`;
+
+    function overviewView() {
+      return heading("Competitor overview", "Three ways clients can get oriented and take action.", '<button type="button" class="primary" id="open-canvas">Explore the canvas →</button>')
+        + `<div class="content stack">
+          <div class="overview-grid">${Object.entries(sources).map(([key, source]) => `<article class="candidate" id="overview-${key}">
+            <span class="pill">${source.name}</span>
+            <h3>${source.approach}</h3>
+            <p class="muted">${source.tradeoff}</p>
+            <button type="button" data-evidence="${key}">View ${source.name} evidence →</button>
+          </article>`).join("")}</div>
+          <section class="notice stack">
+            <h3>What to explore</h3>
+            <p>Test how much project context a client needs before taking the next action. The canvas includes a progress dashboard, a guided review, and a self-serve project wiki.</p>
+          </section>
+        </div>`;
+    }
+
+    function mapView() {
+      const [left, right, top, bottom] = lenses[lens];
+      return heading("Positioning canvas", `Round ${roundIndex + 1} · Select an idea to react.`, `<label>Axes
+        <select id="lens"><option value="tone" ${lens === "tone" ? "selected" : ""}>Visual tone</option><option value="flow" ${lens === "flow" ? "selected" : ""}>Workflow</option></select>
+      </label>`) + `<div class="map">
+        <div class="axis axis-y"><span>${top}</span><span>${bottom}</span></div>
+        <div class="plot">${currentRound().ideas.map(card).join("")}</div>
+        <div class="axis axis-x"><span>${left}</span><span>${right}</span></div>
+      </div>`;
+    }
+
+    function galleryView() {
+      const matching = currentRound().ideas.filter(idea => filter === "all" || (reaction(idea.id) || "Unrated") === filter);
+      return heading("Reference gallery", `Round ${roundIndex + 1} · ${matching.length} of ${currentRound().ideas.length} ideas`, `<label>Show
+        <select id="gallery-filter">${["all","Like","Dislike","Unrated"].map(value => `<option value="${value}" ${filter === value ? "selected" : ""}>${value === "all" ? "All ideas" : value}</option>`).join("")}</select>
+      </label>`) + `<div class="content gallery">${matching.map(card).join("") || '<p class="muted">No ideas match this filter.</p>'}</div>`;
+    }
+
+    function compareView() {
+      const candidates = currentRound().ideas;
+      const first = pairIndex % candidates.length;
+      const second = (first + 1 + Math.floor(pairIndex / candidates.length) % (candidates.length - 1)) % candidates.length;
+      return heading("Side-by-side comparison", "Choose one way to handle the same client task.")
+        + `<div class="content"><div class="compare">${[candidates[first], candidates[second]].map(idea => `
+          <article class="candidate" id="candidate-${idea.id}">
+            ${thumb(idea)}<h3>${idea.name}</h3><p class="muted">${idea.description}</p>
+            <p><span class="pill">${caption(idea)}</span></p>
+            <button type="button" data-prefer="${idea.id}">Prefer this</button>
+          </article>`).join("")}</div>
+          <div class="compare-controls"><button type="button" id="skip-pair">Skip this pair</button></div>
+        </div>`;
+    }
+
+    function evidenceView() {
+      const activeSources = Object.entries(sources).filter(([key]) => evidenceSource === "all" || key === evidenceSource);
+      const control = `<label>Product <select id="evidence-source"><option value="all">All products</option>${Object.entries(sources).map(([key, source]) =>
+        `<option value="${key}" ${evidenceSource === key ? "selected" : ""}>${source.name}</option>`
+      ).join("")}</select></label>`;
+      return heading("Competitor evidence", researchStatus, control)
+        + `<div class="content stack">
+          <p class="notice muted">The findings below come from public product pages. The signed-in checks are research tasks.</p>
+          <div class="scroll-table" role="region" aria-label="Competitor findings" tabindex="0">
+            <table class="evidence">
+              <thead><tr><th scope="col">Product and access</th><th scope="col">What we found</th><th scope="col">What to check hands-on</th></tr></thead>
+              <tbody>${activeSources.map(([, source]) => `<tr>
+                <th scope="row"><a href="${source.url}" target="_blank" rel="noopener">${source.name} ↗</a><br>${source.access}</th>
+                <td>${source.finding}</td>
+                <td>${source.next}${source.trial ? ` <a href="${source.trial}" target="_blank" rel="noopener">Trial sign-up ↗</a> · <a href="${source.terms}" target="_blank" rel="noopener">Terms ↗</a>` : ""}</td>
+              </tr>`).join("")}</tbody>
+            </table>
+          </div>
+          ${evidenceSource === "all" ? "" : `<section class="notice stack">
+            <h3>How this could inform the portal</h3>
+            <p>${sources[evidenceSource].takeaway}</p>
+            <div class="cluster">${currentRound().ideas.filter(idea => idea.source === evidenceSource).map(idea =>
+              `<button type="button" data-open-idea="${idea.id}">${idea.name} →</button>`
+            ).join("")}</div>
+          </section>`}
+          <details>
+            <summary>References for the board itself</summary>
+            <ul>
+              <li>Use two axes for positioning and capture votes beside the ideas. <a href="https://miro.com/templates/2x2-prioritization-matrix/" target="_blank" rel="noopener">Miro matrix ↗</a> · <a href="https://help.miro.com/hc/en-us/articles/360017572274-Voting" target="_blank" rel="noopener">Miro voting ↗</a></li>
+              <li>Link each pattern to its source and give the reviewer a way to scan related screens. <a href="https://mobbin.com/" target="_blank" rel="noopener">Mobbin reference library ↗</a></li>
+              <li>Keep references available for later rounds. <a href="https://www.are.na/about" target="_blank" rel="noopener">Are.na channels ↗</a></li>
+            </ul>
+          </details>
+        </div>`;
+    }
+
+    function roundsView() {
+      return heading("Research rounds", "Review the feedback that shaped each set of ideas.")
+        + `<div class="content stack">${rounds.map((round, index) => `<article class="round" aria-current="${index === roundIndex}">
+          <div class="cluster"><h3>Round ${index + 1} · ${round.title}</h3><button type="button" data-round="${index}">Open canvas</button></div>
+          <p class="muted">${round.ideas.length} ideas · ${round.ideas.filter(idea => reaction(idea.id) === "Like").length} liked</p>
+          ${round.basedOn.length ? `<ul>${round.basedOn.map(item => `<li>${item.reaction === "Like" ? "Build on" : "Move away from"} ${item.name}${item.reason ? ` <span class="muted">(${escapeHtml(item.reason)})</span>` : ""}</li>`).join("")}</ul>` : ""}
+        </article>`).join("")}</div>`;
+    }
+
+    function renderInspector() {
+      const idea = currentRound().ideas.find(item => item.id === selected);
+      const source = sources[idea.source];
+      const liked = currentRound().ideas.filter(item => reaction(item.id) === "Like").length;
+      const disliked = currentRound().ideas.filter(item => reaction(item.id) === "Dislike").length;
+      inspector.innerHTML = `<section class="stack">
+        <p class="label muted">${idea.parent ? "Generated idea" : "Reference idea"}</p>
+        ${thumb(idea)}<h3>${idea.name}</h3><p class="muted">${idea.description}</p>
+        <p class="muted">${idea.parent ? `Based on ${idea.parent} · ` : "Pattern source · "}<a href="${source.url}" target="_blank" rel="noopener">${source.name} ↗</a></p>
+        <div class="cluster" aria-label="Feedback for ${idea.name}">
+          ${["Like","Dislike"].map(value => `<button type="button" data-react="${value}" aria-pressed="${reaction(idea.id) === value}">${value}</button>`).join("")}
+        </div>
+        ${view === "map" || view === "gallery" ? '<button type="button" id="compare-idea">Compare this idea →</button>' : ""}
+        ${reaction(idea.id) ? `<div><label class="muted" for="reason">Reason (optional)</label><textarea id="reason" rows="2" maxlength="160">${escapeHtml(feedback.get(idea.id).reason)}</textarea></div>` : ""}
+      </section>
+      <section class="stack">
+        <h3>Round ${roundIndex + 1} feedback</h3>
+        <p class="muted">${liked} liked · ${disliked} disliked</p>
+        <button type="button" class="primary" id="generate" ${liked + disliked === 0 ? "disabled" : ""}>Preview next round</button>
+        ${liked + disliked === 0 ? '<p class="muted">React to an idea to start a refinement.</p>' : '<p class="muted">Uses your reactions to show sample refinements.</p>'}
+      </section>`;
+    }
+
+    function render(focusSelector) {
+      const views = {overview: overviewView, map: mapView, gallery: galleryView, compare: compareView, evidence: evidenceView, rounds: roundsView};
+      document.querySelectorAll("[data-view]").forEach(button => {
+        button.setAttribute("aria-pressed", button.dataset.view === view);
+      });
+      workspace.innerHTML = views[view]();
+      inspector.hidden = view === "overview" || view === "evidence";
+      workbench.classList.toggle("overview", inspector.hidden);
+      if (!inspector.hidden) renderInspector();
+      if (focusSelector) document.querySelector(focusSelector)?.focus();
+    }
+
+    function saveReaction(id, value) {
+      if (value) feedback.set(id, {reaction:value, reason:feedback.get(id)?.reason || ""});
+      else feedback.delete(id);
+      announcement.textContent = value ? `${value} recorded.` : "Reaction cleared.";
+    }
+
+    function previewRound() {
+      const previous = currentRound().ideas;
+      const rated = previous.filter(idea => reaction(idea.id));
+      if (!rated.length) return;
+      const next = rounds.length;
+      const generated = previous.map(idea => {
+        const vote = reaction(idea.id).toLowerCase();
+        const root = idea.root || idea.id;
+        const [name, description, shape] = refinements[root][vote] || [idea.name, idea.description, idea.shape];
+        return {...idea, root, id:`round-${next}-${root}`, name, parent:idea.name, description, shape};
+      });
+      rounds.push({ideas: generated, title:"Refined directions", basedOn:rated.map(idea => ({
+        name:idea.name, ...feedback.get(idea.id)
+      }))});
+      roundIndex = next;
+      selected = generated.find((idea, index) => reaction(previous[index].id) === "Like")?.id || generated[0].id;
+      pairIndex = 0;
+      filter = "all";
+      view = "rounds";
+      announcement.textContent = `Round ${roundIndex + 1} is ready with ${generated.length} ideas.`;
+      render('[data-view="rounds"]');
+    }
+
+    document.querySelector("#views").addEventListener("click", event => {
+      const button = event.target.closest("[data-view]");
+      if (!button) return;
+      view = button.dataset.view;
+      render();
+    });
+    workspace.addEventListener("change", event => {
+      if (event.target.id === "lens") lens = event.target.value;
+      if (event.target.id === "gallery-filter") filter = event.target.value;
+      if (event.target.id === "evidence-source") evidenceSource = event.target.value;
+      render(`#${event.target.id}`);
+    });
+    workspace.addEventListener("click", event => {
+      const button = event.target.closest("button");
+      if (!button) return;
+      if (button.dataset.evidence) {
+        evidenceSource = button.dataset.evidence;
+        view = "evidence";
+        render("#evidence-source");
+      }
+      if (button.dataset.openIdea || button.id === "open-canvas") {
+        if (button.dataset.openIdea) selected = button.dataset.openIdea;
+        view = "map";
+        render(`#idea-${selected}`);
+      }
+      if (button.dataset.select) {
+        selected = button.dataset.select;
+        render(`#idea-${selected}`);
+      }
+      if (button.dataset.prefer) {
+        selected = button.dataset.prefer;
+        saveReaction(selected, "Like");
+        pairIndex++;
+        render("#skip-pair");
+      }
+      if (button.id === "skip-pair") {
+        pairIndex++;
+        render("#skip-pair");
+      }
+      if (button.dataset.round !== undefined) {
+        roundIndex = Number(button.dataset.round);
+        selected = currentRound().ideas[0].id;
+        pairIndex = 0;
+        view = "map";
+        render('[data-view="map"]');
+      }
+    });
+    inspector.addEventListener("click", event => {
+      const button = event.target.closest("button");
+      if (!button) return;
+      if (button.dataset.react) {
+        const value = button.dataset.react;
+        saveReaction(selected, reaction(selected) === value ? "" : value);
+        render(`[data-react="${value}"]`);
+      }
+      if (button.id === "generate") previewRound();
+      if (button.id === "compare-idea") {
+        pairIndex = currentRound().ideas.findIndex(idea => idea.id === selected);
+        view = "compare";
+        render(`[data-prefer="${selected}"]`);
+      }
+    });
+    inspector.addEventListener("input", event => {
+      if (event.target.id === "reason") feedback.get(selected).reason = event.target.value;
+    });
+    document.querySelector("#edit-brief").addEventListener("click", () => {
+      input.value = brief.textContent;
+      dialog.showModal();
+    });
+    document.querySelector("#brief-form").addEventListener("submit", event => {
+      if (event.submitter.value !== "research") return;
+      if (!input.value.trim()) {
+        event.preventDefault();
+        input.setCustomValidity("Enter an idea or research question.");
+        input.reportValidity();
+        return;
+      }
+      brief.textContent = input.value.trim();
+      document.querySelector("#project-title").textContent = brief.textContent === originalBrief
+        ? "Client portal for a design studio" : "Custom research brief";
+      clearTimeout(researchTimer);
+      evidenceSource = "all";
+      view = "evidence";
+      researchStatus = "Previewing source discovery…";
+      render();
+      researchTimer = setTimeout(() => {
+        researchStatus = "Research preview ready · 3 sample sources";
+        announcement.textContent = researchStatus;
+        if (view === "evidence") workspace.querySelector(".toolbar p").textContent = researchStatus;
+      }, 650);
+    });
+    input.addEventListener("input", () => input.setCustomValidity(""));
+    render();
+  </script>
+</body>
+</html>
