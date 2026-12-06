@@ -463,7 +463,7 @@
       border-bottom: 3px solid #bac8b6;
     }
     .work .active {
-      border-color: #314933;
+      border-color: var(--brand);
       font-weight: bold;
     }
     iframe {
@@ -550,6 +550,7 @@
     header b small {
       font-weight: 500;
     }
+    .primary { color:var(--surface); }
     .primary,
     .orb {
       background: var(--brand);
@@ -979,7 +980,7 @@
         link.href = URL.createObjectURL(
           new Blob([output], { type: "text/html" }),
         );
-        link.download = "fieldnotes-mockup.html";
+        link.download = "vstack-research-mockup.html";
         link.click();
         setTimeout(() => URL.revokeObjectURL(link.href), 1000);
       }
@@ -1002,8 +1003,8 @@
       const shell = await new Response(stream).text();
       const bundle = {
         mode: "artifact",
-        name: "Fieldnotes mockup",
-        fileName: "fieldnotes-mockup.html",
+        name: "Visual Stack Research mockup",
+        fileName: "vstack-research-mockup.html",
         currentVersion: 1,
         html: output,
         versions: [],
