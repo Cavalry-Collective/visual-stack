@@ -701,6 +701,33 @@
       @keyframes gather {from{opacity:0;transform:translateY(12px) scale(.92)}}
       .choice-context { animation:show-detail .2s ease-out; }
     }
+    #top #pageEyebrow[hidden]{display:none}
+    .attachment{position:relative;display:inline-flex}.attachment button{position:absolute;top:-5px;right:-5px;border-radius:50%;width:26px;height:26px;padding:0;background:var(--surface);box-shadow:var(--shadow)}
+    .plane .tile .info{display:none}
+    .plane #detail:not(:empty){position:fixed;inset:46px 0 0;width:auto;max-height:none;border-radius:0;display:grid;place-items:center;padding:clamp(14px,4vw,52px);background:color-mix(in srgb,var(--paper) 78%,transparent);backdrop-filter:blur(5px);z-index:10;box-shadow:none}
+    #detail .detail{border:1px solid var(--line-2);background:var(--surface);padding:clamp(18px,3vw,38px);width:min(920px,100%);max-height:100%;overflow:auto;border-radius:12px;box-shadow:var(--shadow-pop);animation:fan-open .24s ease-out}
+    @keyframes fan-open{from{transform:translateY(18px) rotate(-2deg) scale(.9);opacity:.25}}
+    .detail-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}.detail-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(16px,3vw,40px);align-items:start}
+    .detail-grid .study{height:clamp(140px,25vh,240px);margin:0 0 8px}.detail-grid .mini-page,.detail-grid .sticky{zoom:1.55}.detail-grid h3{margin:0;font:400 clamp(26px,3vw,44px)/1.06 Georgia,serif}.detail label{display:block;font-weight:600;margin-top:18px}.detail textarea{width:100%;min-height:84px;margin:6px 0 10px;resize:vertical;padding:10px;border:1px solid var(--line-2);border-radius:5px;background:var(--surface);color:var(--ink);font:inherit}
+    .plane .card-actions{grid-template-columns:1fr auto}.score-pad{position:relative;display:grid;place-items:center;min-height:44px;background:var(--surface-2);border:1px solid var(--line);border-radius:5px;cursor:ns-resize;touch-action:none;user-select:none;overflow:hidden;font:600 12px var(--font)}
+    .score-pad::before{content:"";position:absolute;inset:0;background:var(--brand-soft);transform-origin:bottom;transform:scaleY(var(--fill,0))}.score-pad span{z-index:1}.score-pad:focus-visible{outline:2px solid var(--brand)}
+    main:has(.conversation){padding:clamp(16px,3vw,40px)}.conversation{width:min(720px,100%);margin:0 auto}.conversation>[data-back]{margin:0 0 20px}.conversation .muted{margin:0}.conversation .paper{padding:clamp(18px,3vw,32px)}.conversation .choice-context{margin-bottom:20px}
+    #app:has(.result-view){padding:0;margin:0;max-width:none}.result-view{height:calc(100dvh - 46px);display:flex;flex-direction:column}.result-view>.row{flex:none;justify-content:flex-start;margin:0;gap:12px;padding:8px 16px;border-bottom:1px solid var(--line)}.result-view h2{margin:0;font-size:20px}.result-view .actions{margin-left:auto;align-items:center}.result-view>iframe{display:block;width:100%;height:auto;flex:1;min-height:0;margin:0;border:0;border-radius:0}.handoff-split{display:inline-flex;position:relative}.handoff-split>.primary:first-child{border-radius:6px 0 0 6px}.handoff-split>.primary:nth-child(2){border-radius:0 6px 6px 0;border-left:1px solid var(--surface);padding-inline:9px}.handoff-menu{position:absolute;right:0;top:calc(100% + 4px);z-index:4;min-width:max-content}.polish-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;background:var(--surface-2);border-bottom:1px solid var(--line)}.polish-tools label{display:flex;align-items:center;gap:4px}
+    @media(max-width:650px){.detail-grid{grid-template-columns:1fr}.detail-grid .study{height:110px}.detail-head{margin-bottom:8px}.plane #detail:not(:empty){padding:8px}.result-view>.row{padding:7px;gap:6px}.result-view .actions{width:100%;gap:4px}.result-view .actions button{font-size:12px;padding:8px}.result-view h2{font-size:18px}}
+    .tile:has(.scoring){z-index:4}.score-pad.scoring{position:absolute;inset:0;z-index:4;display:grid;place-content:center;border:2px solid var(--brand);background:color-mix(in srgb,var(--surface) 88%,transparent);font-size:24px}.score-pad.scoring::after{content:"Click or drag to set";z-index:1;font:500 12px var(--font)}.score-pad.scoring::before{background:color-mix(in srgb,var(--brand) 22%,transparent)}
+    .variant-comparison{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:8px;overflow:auto}.variant-comparison article{display:flex;flex-direction:column;min-width:0}.variant-comparison iframe{width:100%;height:100%;flex:1;pointer-events:none}.result-view iframe[hidden]{display:none}@media(max-width:700px){.variant-comparison{grid-template-columns:repeat(3,minmax(245px,1fr))}}
+    #app:has(.conversation),#app:has(.scene){width:100%;max-width:none;margin:0;padding:0;background:var(--surface-2);min-height:calc(100dvh - 46px)}
+    #app .conversation{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);grid-template-rows:auto 1fr;min-height:calc(100dvh - 46px);width:100%;max-width:none;margin:0}
+    .workspace-row{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:8px clamp(12px,2vw,28px);border-bottom:1px solid var(--line);background:var(--surface);min-height:62px}
+    .workspace-row h2{margin:0;font:500 28px Georgia,serif;letter-spacing:-.035em}
+    .direction-board{padding:clamp(18px,4vw,60px);background:radial-gradient(var(--line-2) .8px,transparent 1px) 0 0/17px 17px;min-width:0}
+    .direction-board h3{font:400 clamp(26px,3vw,42px) Georgia,serif;margin:0 0 18px}.direction-board figure{margin:0;padding:9px;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow)}.direction-board figcaption{font-size:12px;margin-top:5px}
+    .direction-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(168px,100%),1fr));gap:14px}.direction-board .study{height:105px}
+    .questions{padding:clamp(18px,4vw,60px);background:var(--surface);border-left:1px solid var(--line);min-width:0}.questions #chat{border:0;box-shadow:none;padding:16px 0;background:transparent}
+    #app:has(.scene)>.scene{min-height:calc(100dvh - 112px);margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px}
+    .variant-bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:7px 16px;background:var(--surface);border-bottom:1px solid var(--line)}
+    .variant-bar label,.variant-bar [role=group]{display:flex;align-items:center;gap:5px}.variant-bar button,.variant-bar select{padding:6px 8px;border-radius:5px;font:500 12px var(--font)}.variant-bar button i{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:4px}.variant-bar [aria-pressed=true]{border-color:var(--brand);background:var(--brand-soft)}#branch{margin-inline-start:auto}
+    @media(max-width:740px){#app .conversation{display:flex;flex-direction:column}.direction-board{padding:12px 16px}.direction-board h3{font-size:18px;margin-bottom:8px}.direction-cards{display:flex;overflow-x:auto}.direction-cards figure{min-width:114px}.direction-cards .study{height:46px}.questions{padding:16px;border-left:0;flex:1}.workspace-row{min-height:50px}.workspace-row h2{font-size:23px}.variant-bar{padding:6px;gap:4px}.variant-bar [role=group]{order:3;overflow-x:auto;width:100%}.variant-bar [role=group] button{white-space:nowrap}}
   </style>
   <style>
     /* vstack:shell css */
@@ -1559,6 +1586,8 @@ window.VSScrub = (function () {
     let brief = "",
       photos = [],
       votes = {},
+      scores = {},
+      rounds = [], roundIndex = 0, polishPrefs = {spacing:true,readable:true},
       notes = {},
       answers = [],
       active = null,
@@ -1572,7 +1601,7 @@ window.VSScrub = (function () {
       const tx = draftDB.transaction("drafts", "readwrite");
       const store = tx.objectStore("drafts");
       if (brief.trim() || photos.length) {
-        store.put({brief, photos, votes, notes, answers, replyDrafts, active, stage:stage.textContent}, "current");
+        store.put({brief, photos, votes, scores, rounds, roundIndex, polishPrefs, notes, answers, replyDrafts, active, stage:stage.textContent}, "current");
       } else store.delete("current");
       // Dispatch the write before a reload can close this document.
       tx.commit?.();
@@ -1593,7 +1622,9 @@ window.VSScrub = (function () {
           screen("Saved draft", `<section class="sheet"><h1>Resume your draft?</h1><p>${esc(draft.brief.slice(0,100) || "Image references")}</p><div class="actions"><button class="primary" id="resume">Resume draft →</button><button id="restart">Start over</button></div></section>`);
           document.querySelector("#resume").onclick = () => {
             ({brief,photos,votes,notes,answers,replyDrafts,active} = draft);
+            scores=draft.scores || {}; rounds=draft.rounds || []; roundIndex=draft.roundIndex || 0; polishPrefs=draft.polishPrefs || polishPrefs;
             switch(draft.stage) {
+              case "Mockup polish": polishScreen(); break;
               case "HTML mockup": case "Execution preview": result(); break;
               case "Refinement": chat(); break;
               case "Research preview": case "Reference plane": plane(); break;
@@ -1605,6 +1636,7 @@ window.VSScrub = (function () {
     }
     function screen(name, html) {
       stage.textContent = name;
+      stage.hidden = name === "Research scratchpad";
       app.innerHTML = html;
       window.scrollTo(0, 0);
       saveDraft();
@@ -1619,11 +1651,17 @@ window.VSScrub = (function () {
       photos.forEach(appendPhoto);
       ready();
     }
-    function appendPhoto({ url, name }) {
+    function appendPhoto(photo) {
+      const {url,name} = photo;
       const img = new Image();
       img.src = url;
       img.alt = name;
-      document.querySelector("#attachments")?.append(img);
+      const wrap=document.createElement("span");
+      wrap.className="attachment";
+      const remove=document.createElement("button");
+      remove.type="button";remove.textContent="×";remove.setAttribute("aria-label","Remove "+name);
+      remove.onclick=()=>{photos=photos.filter(item=>item!==photo);wrap.remove();ready();saveDraft();};
+      wrap.append(img,remove);document.querySelector("#attachments")?.append(wrap);
     }
     function ready() {
       if (!document.querySelector("#begin")) return;
@@ -1633,7 +1671,7 @@ window.VSScrub = (function () {
     function transition(execution) {
       screen(
         execution ? "Execution preview" : "Research preview",
-        `${backButton}<section class="scene" role="status"><div class="stage-art" aria-hidden="true">${(execution ? ["Layout", "Components", "Preview"] : ["Sources", "Patterns", "Position"]).map(label => `<span>${label}</span>`).join("")}</div><h2>${execution ? "Building your mockup" : "Exploring references"}</h2><div class="work">${(execution ? ["Plan layout", "Compose HTML", "Prepare preview"] : ["Explore domain", "Compare solutions", "Map patterns"]).map((s) => "<span>" + s + "</span>").join("")}</div><p class="muted">${execution ? "Local HTML generation" : "Prototype walkthrough using six curated public sources"}</p></section>`,
+        `<div class="workspace-row">${backButton}<h2>${execution ? "Generate mockups" : "Research"}</h2></div><section class="scene" role="status"><div class="stage-art" aria-hidden="true">${(execution ? ["Layout", "Components", "Preview"] : ["Sources", "Patterns", "Position"]).map(label => `<span>${label}</span>`).join("")}</div><h2>${execution ? "Building your mockup" : "Exploring references"}</h2><div class="work">${(execution ? ["Plan layout", "Compose HTML", "Prepare preview"] : ["Explore domain", "Compare solutions", "Map patterns"]).map((s) => "<span>" + s + "</span>").join("")}</div><p class="muted">${execution ? "Local HTML generation" : "Prototype walkthrough using six curated public sources"}</p></section>`,
       );
       const steps = [...document.querySelectorAll(".work span")];
       steps[0].className = "active";
@@ -1647,14 +1685,10 @@ window.VSScrub = (function () {
         } else steps[i].className = "active";
       }, 700);
     }
-    const reactions = ["More like this", "Less like this", "Steer"];
     function cardActions(index) {
-      return reactions
-        .map(
-          (label) =>
-            `<button type="button" data-index="${index}" data-vote="${label}" aria-pressed="${votes[index] === label}">${label}</button>`,
-        )
-        .join("");
+      const value=scoreValue(index);
+      const scored=scores[index]!==undefined || (votes[index] && votes[index]!=="Steer");
+      return `<div class="score-pad" role="slider" tabindex="0" data-score="${index}" aria-label="Fit score for ${refs[index][0]}" aria-valuemin="0" aria-valuemax="10" aria-valuenow="${value}" aria-orientation="vertical" style="--fill:${scored?value/10:0}"><span>${scored?"Fit · "+value+"/10":"Score fit ↕"}</span></div><button data-index="${index}" data-vote="Steer" aria-label="Steer ${refs[index][0]}">Steer</button>`;
     }
     function revealPlane() {
       plane();
@@ -1699,14 +1733,109 @@ window.VSScrub = (function () {
       document.querySelector('.map-scroll').scrollTo(left,top);
       if (active !== null) detail();
     }
-    function detail() {
-      const [name,title,usp,features,url] = refs[active];
-      document.querySelector("#detail").innerHTML = `<section class="detail"><small class="detail-source">${name.toUpperCase()}</small><div class="row"><h3>${title}</h3><button type="button" data-back>Close ×</button></div>${study(active)}<span class="source-note">Illustrated interface study</span><p>${usp}</p><p><b>${features}</b></p><p><a href="${url}" target="_blank" rel="noopener">Explore ${name} ↗</a></p><label>Why? <input id="reason" placeholder="Optional steering note" value="${esc(notes[active] || "")}"></label></section>`;
+    let hoverTimer, suppressHover = false, returnTarget = null;
+    function openDetail(index, steer, trigger) {
+      clearTimeout(hoverTimer);
+      if (active !== null) return;
+      returnTarget = trigger;
+      active = index;
+      detail(steer);
+      saveDraft();
     }
+    function closeDetail() {
+      const index = active;
+      active = null;
+      suppressHover = false;
+      plane();
+      suppressHover = Boolean(document.querySelector(`[data-card="${index}"]:hover`));
+      const selector = returnTarget === "steer" ? `[data-index="${index}"][data-vote="Steer"]` : `[data-card="${index}"]`;
+      document.querySelector(selector)?.focus({preventScroll:true});
+    }
+    function detail(steer = false) {
+      const [name,title,usp,features,url] = refs[active];
+      const panel = document.querySelector("#detail");
+      panel.innerHTML = `<section class="detail" role="dialog" aria-modal="true" aria-labelledby="product-title">
+        <div class="detail-head"><small class="detail-source">${name.toUpperCase()}</small><button type="button" data-back aria-label="Collapse reference">Collapse ×</button></div>
+        <div class="detail-grid"><div>${study(active)}<span class="source-note">Illustrated interface study</span></div>
+        <div><h3 id="product-title">${title}</h3><p>${usp}</p><p><b>${features}</b></p><a href="${url}" target="_blank" rel="noopener">Explore ${name} ↗</a>
+        <label for="reason">What should change?</label><textarea id="reason" placeholder="Keep the layout, simplify the navigation…">${esc(notes[active] || "")}</textarea>
+        <button class="primary" id="apply-steer">Save direction</button></div></div></section>`;
+      for (const sibling of panel.parentElement.children) if (sibling !== panel) sibling.inert = true;
+      panel.querySelector(steer ? "#reason" : "[data-back]").focus({preventScroll:true});
+    }
+    app.addEventListener("pointerover", e => {
+      const card = e.target.closest("[data-card]");
+      if (!card || card.contains(e.relatedTarget) || e.pointerType !== "mouse" || suppressHover || active !== null) return;
+      clearTimeout(hoverTimer);
+      hoverTimer = setTimeout(() => { if (card.isConnected && card.matches(":hover")) openDetail(Number(card.dataset.card),false,"hover"); }, 350);
+    });
+    app.addEventListener("pointerout", e => {
+      const card = e.target.closest("[data-card]");
+      if (card && !card.contains(e.relatedTarget)) { clearTimeout(hoverTimer); suppressHover = false; }
+    });
+    function scoreValue(index) {
+      return scores[index] ?? (votes[index] === "More like this" ? 8 : votes[index] === "Less like this" ? 3 : 5);
+    }
+    app.addEventListener("pointerover",e=>{
+      const pad=e.target.closest("[data-score]");
+      if (pad && !pad.contains(e.relatedTarget)) pad.classList.add("scoring");
+    });
+    function paintScore(pad,value,preview) {
+      pad.style.setProperty("--fill",value / 10);
+      pad.querySelector("span").textContent = preview || scores[pad.dataset.score] !== undefined ? `Fit · ${value}/10` : "Score fit ↕";
+      if (!preview) pad.setAttribute("aria-valuenow",value);
+    }
+    function lockScore(pad,value) {
+      const index = Number(pad.dataset.score);
+      scores[index] = value;
+      votes[index] = value >= 5 ? "More like this" : "Less like this";
+      paintScore(pad,value,false);
+      document.querySelector(".counter").textContent = `${Object.keys(votes).length}/${refs.length}`;
+      document.querySelector("#refine").disabled = false;
+      saveDraft();
+    }
+    function pointerScore(pad, event) {
+      const rect = pad.getBoundingClientRect();
+      return Math.max(0,Math.min(10,Math.round(10 * (rect.bottom-event.clientY)/rect.height)));
+    }
+    app.addEventListener("pointermove",e => {
+      const pad = e.target.closest("[data-score]");
+      if (pad) paintScore(pad,pointerScore(pad,e),true);
+    });
+    app.addEventListener("pointerdown",e => {
+      const pad = e.target.closest("[data-score]");
+      if (pad && e.button === 0) {pad.classList.add("scoring");pad.setPointerCapture(e.pointerId);pad.focus({preventScroll:true});paintScore(pad,pointerScore(pad,e),true);}
+    });
+    app.addEventListener("pointerup",e => {
+      const pad = e.target.closest("[data-score]");
+      if (pad?.hasPointerCapture(e.pointerId)) {lockScore(pad,pointerScore(pad,e));pad.releasePointerCapture(e.pointerId);pad.classList.remove("scoring");}
+    });
+    app.addEventListener("pointerout",e => {
+      const pad = e.target.closest("[data-score]");
+      if (pad && !pad.contains(e.relatedTarget) && !pad.hasPointerCapture(e.pointerId)) {pad.classList.remove("scoring");paintScore(pad,scoreValue(pad.dataset.score),false);}
+    });
+    app.addEventListener("pointercancel",e => {
+      const pad = e.target.closest("[data-score]");
+      if (pad) paintScore(pad,scoreValue(pad.dataset.score),false);
+    });
+    app.addEventListener("keydown",e => {
+      const pad = e.target.closest("[data-score]");
+      if (pad) {
+        const value = scoreValue(pad.dataset.score);
+        const keys = {ArrowUp:value+1,ArrowRight:value+1,ArrowDown:value-1,ArrowLeft:value-1,Home:0,End:10,Enter:value," ":value};
+        if (Object.hasOwn(keys,e.key)) {e.preventDefault();lockScore(pad,Math.max(0,Math.min(10,keys[e.key])));}
+      }
+      const dialog = e.target.closest('[role="dialog"]');
+      if (dialog && e.key === "Tab") {
+        const controls = [...dialog.querySelectorAll("button, a, textarea")];
+        if (e.shiftKey && e.target === controls[0]) {e.preventDefault();controls.at(-1).focus();}
+        else if (!e.shiftKey && e.target === controls.at(-1)) {e.preventDefault();controls[0].focus();}
+      }
+    });
     function picks() {
       return refs
         .map((r, i) => ({ r, i }))
-        .filter(({ i }) => ["More like this", "Steer"].includes(votes[i]));
+        .filter(({ i }) => ["More like this", "Steer"].includes(votes[i])).sort((a,b)=>scoreValue(b.i)-scoreValue(a.i));
     }
     function question() {
       const kept = picks();
@@ -1741,14 +1870,14 @@ window.VSScrub = (function () {
       const custom = draft && !options.includes(draft);
       screen(
         "Refinement",
-        `<section class="conversation">${backButton}
-        <p class="muted">Narrow the brief · ${step + 1} of 3</p><div class="question-progress" aria-hidden="true">${[0, 1, 2].map(i => `<i class="${i === step ? "filled current" : i < step ? "filled" : ""}"></i>`).join("")}</div>
-        ${picks().length ? `<div class="choice-context" aria-label="Selected references">${picks().map(({r}) => `<span><i aria-hidden="true" style="--tint:${r[5]}"></i>${esc(r[0])}</span>`).join("")}</div>` : ""}
+        `<section class="conversation"><div class="workspace-row">${backButton}<h2>Narrow the brief</h2></div>
+        <aside class="direction-board"><h3>${picks().length?"Your references":"Your starting point"}</h3>${picks().length?`<div class="direction-cards">${picks().map(({r,i})=>`<figure>${study(i)}<figcaption>${esc(r[0])} · ${esc(r[1])}</figcaption></figure>`).join("")}</div>`:`<p>${esc(brief)}</p>`}</aside><div class="questions">
+        <p class="muted">Question ${step + 1} of 3</p><div class="question-progress" aria-hidden="true">${[0, 1, 2].map(i => `<i class="${i === step ? "filled current" : i < step ? "filled" : ""}"></i>`).join("")}</div>
         <form class="paper" id="chat"><fieldset><legend>${esc(question())}</legend>
         ${options.map((value) => `<label class="choice"><input type="radio" name="choice" required value="${esc(value)}" ${draft === value ? "checked" : ""}>${esc(value)}</label>`).join("")}
         <label class="choice"><input type="radio" name="choice" value="" required ${custom ? "checked" : ""}>Write my own answer</label>
         <input id="reply" aria-describedby="answer-error" aria-label="Custom answer" placeholder="Your answer…" value="${custom ? esc(draft) : ""}" ${custom ? "required" : "hidden disabled"}>
-        <div id="answer-error" role="alert"></div></fieldset><button class="primary">${step === 2 ? "Build HTML mockup →" : "Continue →"}</button></form></section>`,
+        <div id="answer-error" role="alert"></div></fieldset><button class="primary">${step === 2 ? "Build 3 HTML mockups →" : "Continue →"}</button></form></div></section>`,
       );
     }
     function currentAnswer() {
@@ -1778,15 +1907,64 @@ window.VSScrub = (function () {
         article .study{height:108px;margin:-12px -12px 14px}.collection article::before{display:none}.pick{display:flex;gap:6px;align-items:center;margin-top:12px}.pick input{width:18px;height:18px;accent-color:#344637}.pick b{display:none}.pick:has(input:checked) b{display:inline}.pick:has(input:checked) span{display:none}.review article:has(:checked){border-left-color:#344637;background:#f2f7ee}.collection article:has(:checked){outline:2px solid #344637}.collection .study{height:150px}.review article .study{float:right;width:clamp(100px,25%,180px);height:100px;margin:0 0 10px 18px}.review article{display:flow-root}.compare .cards{align-items:stretch}.compare article{display:flex;flex-direction:column}.compare article a{margin-top:auto}
         </style><body class="${layout}"><header><i class="mark" aria-hidden="true"></i>${esc(sectionTitle)}</header><main><section class="intro"><div><h1>${esc(title)}</h1><p class="audience">${esc(answers[1].a)}</p></div><div>${reference}<a href="#directions">${esc(action)} ↓</a></div></section><section class="content" id="directions"><h2>${sectionTitle}</h2><div class="cards">${cards.map(c=>`<article style="--tint:${c.color}">${c.index !== undefined ? study(c.index) : ""}<small>${esc(c.name)}</small><h3>${esc(c.title)}</h3>${layout==="compare" ? `<dl><dt>Direction</dt><dd>${esc(c.body)}</dd><dt>Pattern</dt><dd>${esc(c.features || c.title)}</dd></dl>` : `<p>${esc(c.body)}</p>`}${c.source ? `<a href="${c.source}" target="_blank" rel="noopener">View source ↗</a>` : ""}${cardControl(c)}</article>`).join("")}</div><details><summary>Design brief</summary><p>${esc(answers[0].a)}</p></details></section></main></body></html>`;
     }
-    function result(justBuilt = false) {
-      output = build();
-      screen(
-        "HTML mockup",
-        `<section><div class="row">${backButton}<h2><span aria-hidden="true" class="finished-mark${justBuilt ? " enter" : ""}">✓</span>Your mockup</h2><div class="actions"><button id="restart">Start over</button><button id="download">Download HTML</button><button class="primary" id="review">Fine-tune in VStack Review →</button></div></div><iframe sandbox title="Generated HTML mockup"></iframe><div id="handoff"></div></section>`,
-      );
-      document.querySelector("iframe").srcdoc = output;
+    const layouts = ["Editorial", "Gallery", "Workbench"];
+    const palette = [["#244f50","#eff5ef"],["#674651","#faf1ed"],["#3c4472","#f0f1f9"],["#68512e","#faf6e9"],["#405637","#f1f6eb"]];
+    function makeRound(parent = null) {
+      const base = parent || {layout:0, tone:0, space:24, type:0, emphasis:0};
+      const depth = parent ? parent.depth + 1 : 0;
+      const options = [0,1,2].map((i) => {
+        if (!parent) return {...base,depth,layout:i,tone:i,type:i,name:layouts[i]};
+        const next = {...base,depth};
+        next.contrast=(base.contrast || 0) + 1;
+        // Each child changes a different aspect and carries the other decisions forward.
+        if (i === 0) {next.layout=(base.layout+1)%3;next.name=layouts[next.layout]+" composition";}
+        if (i === 1) {next.tone=(base.tone+1)%palette.length;next.type=(base.type+1)%3;next.name="New type and palette";}
+        if (i === 2) {next.space=base.space===36?18:base.space+6;next.emphasis=(base.emphasis+1)%3;next.name="Alternate hierarchy";}
+        return next;
+      });
+      rounds.push({options,selected:0,parent:parent ? roundIndex : null,parentChoice:parent ? rounds[roundIndex].selected : null});
+      roundIndex=rounds.length-1;
+    }
+    function variantHtml(option) {
+      const [ink,paper]=palette[option.tone];
+      const composition=[
+        ".intro{padding-block:4vh 5vh}.intro h1{max-width:17ch}.content{border-top:4px double var(--accent)}",
+        ".intro{padding:24px;border-radius:12px;background:var(--accent);color:white}.intro .audience{color:white}.intro a{background:white;color:var(--accent)}.content .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))}.content article .study{float:none;width:100%;height:140px;margin:0 0 12px}",
+        "@media(min-width:680px){main{display:grid;grid-template-columns:minmax(200px,29%) 1fr;gap:32px}.intro{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;border:0;border-right:1px solid #c5c9c4;padding:24px 22px 24px 0}.intro h1{font-size:clamp(34px,4vw,55px)}.content{padding-top:24px}}header{background:var(--accent);color:white}"
+      ][option.layout];
+      const type=["Georgia,serif","system-ui,sans-serif","ui-monospace,monospace"][option.type];
+      const emphasis=["",".content .study{min-height:145px}.content h3{font-size:30px}",".intro h1{font-weight:700}.content h2{border-bottom:2px solid var(--accent);padding-bottom:10px}"][option.emphasis];
+      const edge=option.contrast ? `article{border-radius:${[2,8,16,0,12][option.contrast%5]}px}.intro{column-gap:${16+option.contrast%8*4}px}` : "";
+      const css=`:root{--accent:${ink}}body{background:${paper}}.intro h1{font-family:${type}}main{padding:clamp(16px,4vw,${option.space*2}px)}article{padding:${option.space}px}a{color:var(--accent)}.intro a{background:var(--accent)}${composition}${emphasis}${edge}`;
+      return build().replace("</style>",()=>css+"</style>");
+    }
+    function selectedOutput() {
+      const round = rounds[roundIndex];
+      return variantHtml(round.options[round.selected]);
+    }
+    function result(compareFirst = false) {
+      if (!rounds.length) makeRound();
+      const round=rounds[roundIndex];
+      output=selectedOutput();
+      screen("HTML mockup",`<section class="result-view"><div class="row">${backButton}<h2>Your mockups</h2><div class="actions"><button id="restart">Start over</button><button id="download">Download HTML</button><div class="handoff-split"><button class="primary" id="polish">Continue to Polish</button><button class="primary" id="routes" aria-label="More handoff options" aria-expanded="false">▾</button><button class="handoff-menu" id="review" hidden>Skip to VStack Review →</button></div></div></div>
+        <nav class="variant-bar" aria-label="Design alternatives"><label>Round <select id="round">${rounds.map((r,i)=>`<option value="${i}" ${roundIndex===i?"selected":""}>${i+1}${r.parent!==null?" · from "+(r.parent+1)+(r.parentChoice!=null?" / "+rounds[r.parent].options[r.parentChoice].name:""):""}</option>`).join("")}</select></label><div role="group" aria-label="Pick a mockup">${round.options.map((option,i)=>`<button data-variant="${i}" aria-pressed="${round.selected===i}"><i style="background:${palette[option.tone][0]}"></i>${option.name}</button>`).join("")}</div><button id="compare-three" aria-expanded="false">Compare all 3</button><button id="branch">Generate 3 from this ↗</button></nav>
+        <iframe sandbox title="Generated HTML mockup"></iframe><div id="handoff" role="status"></div></section>`);
+      document.querySelector(".result-view iframe").srcdoc=output;
+      if(compareFirst) document.querySelector("#compare-three").click();
+    }
+    function polishOutput() {
+      const style = (polishPrefs.spacing ? "article,details{padding:clamp(18px,3vw,32px)}.cards{gap:20px}" : "")+
+        (polishPrefs.readable ? "article p,.audience,details p{max-width:60ch;line-height:1.65}.content a{text-underline-offset:.2em}" : "");
+      return selectedOutput().replace("</style>",()=>style+"</style>");
+    }
+    function polishScreen() {
+      output=polishOutput();
+      screen("Mockup polish",`<section class="result-view"><div class="row"><button id="to-variants">← Variants</button><h2>Polish your mockup</h2><div class="actions"><button id="download">Download HTML</button><button class="primary" id="review">Continue to VStack Review →</button></div></div>
+      <div class="polish-tools"><label><input type="checkbox" data-polish="spacing" ${polishPrefs.spacing?"checked":""}> Roomier cards</label><label><input type="checkbox" data-polish="readable" ${polishPrefs.readable?"checked":""}> Reading measure</label><details><summary>Full VStack Polish audit</summary><p>Download this HTML, attach it in your agent, and run <code>/vstack:polish</code> at Showcase level.</p></details></div><iframe sandbox title="Generated HTML mockup"></iframe><div id="handoff" role="status"></div></section>`);
+      document.querySelector(".result-view iframe").srcdoc=output;
     }
     document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && !document.querySelector(".handoff-menu")?.hidden && document.querySelector("#routes")) { document.querySelector("#review").hidden=true;document.querySelector("#routes").setAttribute("aria-expanded","false");document.querySelector("#routes").focus(); }
       if (e.key === "Escape" && document.querySelector("#detail .detail")) {
         document.querySelector("#detail [data-back]").click();
       }
@@ -1798,7 +1976,7 @@ window.VSScrub = (function () {
       }
       if (e.target.dataset.note !== undefined)
         notes[e.target.dataset.note] = e.target.value;
-      if (e.target.id === "reason") notes[active] = e.target.value;
+      if (e.target.id === "reason") return;
       if (e.target.id === "reply") {
         replyDrafts[answers.length] = e.target.value;
         document.querySelector("#answer-error").textContent = "";
@@ -1806,6 +1984,8 @@ window.VSScrub = (function () {
       saveDraft();
     };
     app.onchange = async (e) => {
+      if(e.target.id==="round"){roundIndex=Number(e.target.value);result();return;}
+      if(e.target.dataset.polish){polishPrefs[e.target.dataset.polish]=e.target.checked;output=polishOutput();document.querySelector(".result-view iframe").srcdoc=output;saveDraft();return;}
       if (e.target.name === "choice") {
         const input = document.querySelector("#reply");
         input.hidden = input.disabled = Boolean(e.target.value);
@@ -1862,7 +2042,7 @@ window.VSScrub = (function () {
         }
         replyDrafts[answers.length] = a;
         answers.push({ q: question(), a });
-        answers.length === 3 ? transition(true) : chat();
+        if (answers.length === 3) {rounds=[];roundIndex=0;transition(true);} else chat();
       }
     };
     app.onclick = (e) => {
@@ -1872,10 +2052,7 @@ window.VSScrub = (function () {
         clearInterval(pendingTransition);
         if (document.querySelector(".plane")) {
           if (active !== null) {
-            const previous = active;
-            active = null;
-            plane();
-            document.querySelector('[data-card="' + previous + '"]').focus();
+            closeDetail();
           } else pad();
         } else if (stage.textContent === "Research preview") pad();
         else {
@@ -1894,28 +2071,32 @@ window.VSScrub = (function () {
         target.scrollIntoView({ block:"center", inline:"center", behavior:"instant" });
       }
       if (b.dataset.card !== undefined) {
-        active = Number(b.dataset.card);
-        plane();
-        document.querySelector("#reason").focus();
+        openDetail(Number(b.dataset.card),false,"card");
       }
-      if (b.dataset.vote) {
-        const index = Number(b.dataset.index);
-        const changed = votes[index] !== b.dataset.vote;
-        votes[index] = b.dataset.vote;
-        active = null;
-        plane();
-        const action = document.querySelector(
-          `[data-index="${index}"][data-vote="${b.dataset.vote}"]`,
-        );
-        if (changed && window.matchMedia && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-          action.animate([{ transform: "scale(.85)" }, { transform: "scale(1)" }], { duration: 150 });
+      if (b.dataset.vote === "Steer") openDetail(Number(b.dataset.index),true,"steer");
+      if (b.id === "apply-steer") {
+        notes[active]=document.querySelector("#reason").value.trim();
+        votes[active]="Steer";
+        closeDetail();
+      }
+      if (b.dataset.variant!==undefined){rounds[roundIndex].selected=Number(b.dataset.variant);result();document.querySelector(`[data-variant="${b.dataset.variant}"]`).focus();}
+      if (b.id==="compare-three"){
+        const preview=document.querySelector(".result-view > iframe");
+        const existing=document.querySelector(".variant-comparison");
+        if(existing){existing.remove();preview.hidden=false;b.setAttribute("aria-expanded","false");b.textContent="Compare all 3";}
+        else {
+          const round=rounds[roundIndex];
+          const group=document.createElement("div");group.className="variant-comparison";
+          group.innerHTML=round.options.map((option,i)=>`<article><button data-variant="${i}">Choose ${option.name} →</button><iframe sandbox tabindex="-1" title="${option.name} preview"></iframe></article>`).join("");
+          preview.after(group);preview.hidden=true;
+          group.querySelectorAll("iframe").forEach((frame,i)=>frame.srcdoc=variantHtml(round.options[i]));
+          b.setAttribute("aria-expanded","true");b.textContent="Back to selected";
         }
-        if (b.dataset.vote === "Steer") {
-          const note = action.closest(".tile").querySelector(".inline-note");
-          note.innerHTML = `<label>What would you change?<input data-note="${index}" value="${esc(notes[index] || "")}"></label>`;
-          note.querySelector("input").focus();
-        } else action.focus();
       }
+      if (b.id==="branch"){const r=rounds[roundIndex];makeRound(r.options[r.selected]);result(true);}
+      if (b.id==="routes"){const menu=document.querySelector("#review");menu.hidden=!menu.hidden;b.setAttribute("aria-expanded",String(!menu.hidden));if(!menu.hidden)menu.focus();}
+      if (b.id==="polish") polishScreen();
+      if (b.id==="to-variants") result();
       if (b.id === "refine") {
         const map = document.querySelector(".plane");
         if (matchMedia("(prefers-reduced-motion: reduce)").matches || !map.animate) {
@@ -1940,7 +2121,7 @@ window.VSScrub = (function () {
         brief = "";
         photos = [];
         votes = {};
-        notes = {};
+        notes = {}; scores = {}; rounds = []; roundIndex = 0; polishPrefs={spacing:true,readable:true};
         answers = [];
         replyDrafts = [];
         active = null;
