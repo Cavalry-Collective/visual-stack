@@ -4,8 +4,119 @@
     name="viewport"
     content="width=device-width,initial-scale=1"
   />
-  <title>Fieldnotes · Research scratchpad</title>
+  <title>Research · Visual Stack</title>
   <style>
+    /* One palette for every vstack page. Roles, not colours: a page asks for
+   --surface, not for white, so light and dark are the same stylesheet.
+
+   The values come from `design/tokens.css`, which owns the palette. They are
+   copied rather than imported because a page has to work opened off disk and
+   inlined into an Artifact under a CSP that blocks every external request —
+   nothing here may be fetched. `tests/design-tokens.mjs` fails when the two
+   files disagree, so the copy cannot drift quietly.
+
+   Page-specific hues (the story map's phase bands, the board's new/have/touch,
+   the spec's priorities) stay in the page, below this block — they mean
+   something only there. Everything here is shared, and is the reason a board
+   and a spec look like the same product.
+
+   Three states, in this order: the OS preference, then an explicit choice.
+   `data-theme` absent means auto.
+
+   The type scale is the guide's; the families are not. Space Grotesk and Inter
+   would each be an external request, so every page reads in the system stack. */
+    :root {
+      --paper: #efecf4;
+      --surface: #ffffff;
+      --surface-2: #f6f4f8;
+      --ink: #171320;
+      --ink-2: #453f52;
+      --ink-3: #665e72;
+      --line: #e6e2ec;
+      --line-2: #cfc9d8;
+      --brand: #e02b20;
+      --brand-soft: #fff1f0;
+      --brand-line: #ffb3ad;
+      --ok: #0b8157;
+      --ok-soft: #e9f9f2;
+      --shadow: 0 1px 2px rgba(23, 19, 32, 0.08);
+      --shadow-pop:
+        0 1px 2px rgba(23, 19, 32, 0.08), 0 4px 16px rgba(23, 19, 32, 0.12);
+      --window-shadow:
+        0 4px 16px rgba(23, 19, 32, 0.12), 0 16px 48px rgba(23, 19, 32, 0.22);
+      --radius: 8px;
+      --font:
+        ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica,
+        Arial, sans-serif;
+      --mono:
+        ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+      color-scheme: light;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --paper: #0e0c13;
+        --surface: #171320;
+        --surface-2: #1e1a28;
+        --ink: #f3f1f7;
+        --ink-2: #bdb7c8;
+        --ink-3: #8d86a0;
+        --line: #2a2534;
+        --line-2: #372f45;
+        --brand: #ff6b60;
+        --brand-soft: rgba(255, 107, 96, 0.14);
+        --brand-line: rgba(255, 107, 96, 0.38);
+        --ok: #2fb89b;
+        --ok-soft: rgba(47, 184, 155, 0.14);
+        --shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+        --shadow-pop:
+          0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 16px rgba(0, 0, 0, 0.5);
+        --window-shadow:
+          0 4px 16px rgba(0, 0, 0, 0.5), 0 16px 48px rgba(0, 0, 0, 0.6);
+        color-scheme: dark;
+      }
+    }
+    :root[data-theme="light"] {
+      --paper: #efecf4;
+      --surface: #ffffff;
+      --surface-2: #f6f4f8;
+      --ink: #171320;
+      --ink-2: #453f52;
+      --ink-3: #665e72;
+      --line: #e6e2ec;
+      --line-2: #cfc9d8;
+      --brand: #e02b20;
+      --brand-soft: #fff1f0;
+      --brand-line: #ffb3ad;
+      --ok: #0b8157;
+      --ok-soft: #e9f9f2;
+      --shadow: 0 1px 2px rgba(23, 19, 32, 0.08);
+      --shadow-pop:
+        0 1px 2px rgba(23, 19, 32, 0.08), 0 4px 16px rgba(23, 19, 32, 0.12);
+      --window-shadow:
+        0 4px 16px rgba(23, 19, 32, 0.12), 0 16px 48px rgba(23, 19, 32, 0.22);
+      color-scheme: light;
+    }
+    :root[data-theme="dark"] {
+      --paper: #0e0c13;
+      --surface: #171320;
+      --surface-2: #1e1a28;
+      --ink: #f3f1f7;
+      --ink-2: #bdb7c8;
+      --ink-3: #8d86a0;
+      --line: #2a2534;
+      --line-2: #372f45;
+      --brand: #ff6b60;
+      --brand-soft: rgba(255, 107, 96, 0.14);
+      --brand-line: rgba(255, 107, 96, 0.38);
+      --ok: #2fb89b;
+      --ok-soft: rgba(47, 184, 155, 0.14);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+      --shadow-pop: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 16px rgba(0, 0, 0, 0.5);
+      --window-shadow:
+        0 4px 16px rgba(0, 0, 0, 0.5), 0 16px 48px rgba(0, 0, 0, 0.6);
+      color-scheme: dark;
+    }
+
     * {
       box-sizing: border-box;
     }
@@ -150,6 +261,62 @@
     }
     .collapse {
       animation: collapse 0.45s ease-in forwards;
+    }
+    body:has(.plane) > header {
+      display: none;
+    }
+    main:has(.plane) {
+      max-width: none;
+      margin: 0;
+      padding: 0;
+    }
+    .plane {
+      height: 100vh;
+      height: 100dvh;
+      overflow: auto;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: radial-gradient(#c6cbbe 1px, transparent 1px) 0 0/18px 18px
+        #f8f7f3;
+    }
+    .plane > .row,
+    .plane > .axes,
+    .plane > small {
+      padding: 6px clamp(12px, 3vw, 48px);
+    }
+    .plane > .row {
+      padding-block: 12px;
+      background: #f8f7f3;
+      border-bottom: 1px solid #dcdcd4;
+    }
+    .plane h2 {
+      margin: 0;
+    }
+    .plane .field {
+      flex: 1 0 auto;
+      margin: 0;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+    }
+    .plane .tile {
+      width: min(100%, 290px);
+      justify-self: center;
+    }
+    .plane #detail:not(:empty) {
+      position: fixed;
+      z-index: 5;
+      right: 12px;
+      bottom: 12px;
+      width: min(400px, calc(100% - 24px));
+      max-height: 60dvh;
+      overflow: auto;
+      box-shadow: 0 8px 30px #26352230;
+      border-radius: 8px;
+    }
+    #detail .detail {
+      margin: 0;
     }
     .plane {
       animation: reveal 0.6s ease-out;
@@ -356,9 +523,138 @@
         transform: none !important;
       }
     }
+    body {
+      background: var(--surface-2);
+      color: var(--ink);
+      font-family: var(--font);
+    }
+    header,
+    .paper,
+    .tile,
+    .info,
+    button,
+    .upload,
+    .choice {
+      background: var(--surface);
+      border-color: var(--line-2);
+    }
+    header b,
+    h1,
+    h2,
+    .question {
+      font-family: var(--font);
+    }
+    header b {
+      font-weight: 700;
+    }
+    header b small {
+      font-weight: 500;
+    }
+    .primary,
+    .orb {
+      background: var(--brand);
+      border-color: var(--brand);
+    }
+    .primary:hover {
+      background: var(--brand);
+      filter: brightness(0.94);
+    }
+    .plane {
+      background-color: var(--surface-2);
+      background-image: radial-gradient(var(--line-2) 1px, transparent 1px);
+    }
+    .plane > .row {
+      background: var(--surface);
+      border-color: var(--line);
+    }
+    .plane .tile,
+    .paper {
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-pop);
+    }
+    .axes,
+    small,
+    .muted {
+      color: var(--ink-3);
+    }
+    .detail,
+    .answer {
+      background: var(--surface-2);
+      color: var(--ink);
+    }
+    .info {
+      pointer-events: none;
+      z-index: 2;
+    }
+    a {
+      color: var(--brand);
+    }
+    .card-actions {
+      padding: 0 8px 8px;
+      gap: 4px;
+    }
+    .card-actions button {
+      font-size: 0.78rem;
+      padding: 6px;
+      flex: auto;
+    }
+    .card-actions button[aria-pressed="true"],
+    .choice:has(:checked) {
+      background: var(--brand-soft);
+      border-color: var(--brand);
+      color: var(--ink);
+    }
+    button:hover,
+    .upload:hover,
+    .choice:hover {
+      background: var(--surface-2);
+    }
+    .inline-note:not(:empty) {
+      padding: 0 8px 8px;
+    }
+    .inline-note input {
+      width: 100%;
+    }
+    .tile:has(.inline-note input) .info {
+      display: none;
+    }
+    fieldset {
+      border: 0;
+      padding: 0;
+      margin: 0 0 1rem;
+      min-width: 0;
+    }
+    legend {
+      font-size: 1.3rem;
+      font-weight: 650;
+      margin-bottom: 1rem;
+    }
+    .conversation .choice {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border: 1px solid var(--line-2);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin: 8px 0;
+      cursor: pointer;
+    }
+    .conversation .choice input {
+      width: auto;
+      margin: 0;
+      accent-color: var(--brand);
+    }
+    .conversation input[hidden] {
+      display: none;
+    }
+    :focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
   </style>
   <header>
-    <b>Fieldnotes</b><small id="stage">Research scratchpad</small>
+    <b>Visual Stack <small>/ Research</small></b
+    ><small id="stage">Research scratchpad</small>
   </header>
   <main id="app"></main>
   <script>
@@ -433,6 +729,9 @@
       answers = [],
       active = null,
       output = "";
+    const backButton = '<button type="button" data-back>← Back</button>';
+    let pendingTransition,
+      replyDrafts = [];
     function screen(name, html) {
       stage.textContent = name;
       app.innerHTML = html;
@@ -443,45 +742,64 @@
         "Research scratchpad",
         `<form class="sheet" id="pad"><h1>What’s on your mind?</h1><div class="paper"><textarea id="thought" aria-label="Idea and links" placeholder="Sketch out an idea. Paste a link. Start anywhere."></textarea><div class="attachments" id="attachments"></div><footer><label class="upload">＋ Reference images<input class="file" type="file" multiple accept="image/png,image/jpeg,image/gif,image/webp,image/avif" id="files"></label><button class="primary" id="begin" disabled>Research idea →</button></footer></div></form>`,
       );
+      document.querySelector("#thought").value = brief;
+      photos.forEach(appendPhoto);
+      ready();
+    }
+    function appendPhoto({ url, name }) {
+      const img = new Image();
+      img.src = url;
+      img.alt = name;
+      document.querySelector("#attachments")?.append(img);
     }
     function ready() {
+      if (!document.querySelector("#begin")) return;
       document.querySelector("#begin").disabled =
         !brief.trim() && !photos.length;
     }
     function transition(execution) {
       screen(
         execution ? "Execution preview" : "Research preview",
-        `<section class="scene" role="status"><div class="orb"></div><h2>${execution ? "Building your mockup" : "Exploring references"}</h2><div class="work">${(execution ? ["Plan layout", "Compose HTML", "Prepare preview"] : ["Explore domain", "Compare solutions", "Map patterns"]).map((s) => "<span>" + s + "</span>").join("")}</div><p class="muted">${execution ? "Local HTML generation" : "Prototype walkthrough using six curated public sources"}</p></section>`,
+        `${backButton}<section class="scene" role="status"><div class="orb"></div><h2>${execution ? "Building your mockup" : "Exploring references"}</h2><div class="work">${(execution ? ["Plan layout", "Compose HTML", "Prepare preview"] : ["Explore domain", "Compare solutions", "Map patterns"]).map((s) => "<span>" + s + "</span>").join("")}</div><p class="muted">${execution ? "Local HTML generation" : "Prototype walkthrough using six curated public sources"}</p></section>`,
       );
       const steps = [...document.querySelectorAll(".work span")];
       steps[0].className = "active";
       let i = 0;
-      const timer = setInterval(() => {
+      pendingTransition = setInterval(() => {
         steps[i].className = "";
         i++;
         if (i === steps.length) {
-          clearInterval(timer);
+          clearInterval(pendingTransition);
           execution ? result() : plane();
         } else steps[i].className = "active";
       }, 700);
+    }
+    const reactions = ["More like this", "Less like this", "Steer"];
+    function cardActions(index) {
+      return reactions
+        .map(
+          (label) =>
+            `<button type="button" data-index="${index}" data-vote="${label}" aria-pressed="${votes[index] === label}">${label}</button>`,
+        )
+        .join("");
     }
     function plane() {
       const total = Object.keys(votes).length;
       screen(
         "Reference plane",
-        `<section class="plane"><div class="row"><div><h2>Reference plane</h2><small>Explore a card. Keep it, pass, or steer it.</small></div><button id="refine" class="primary" ${total ? "" : "disabled"}>Refine selection →</button></div><div class="axes"><span>↑ Structured</span><span>${total} of 6 reviewed</span></div><div class="field">${refs.map(([name, title, usp, features, url, tint], i) => `<article class="tile" style="--depth:${[4, -35, 0, -20, 8, -30][i]}px;--angle:${[-2, 1, -1, 1, -1, 2][i]}deg;--tint:${tint}"><button data-card="${i}" aria-pressed="${active === i}"><span class="art" aria-hidden="true"><i></i><i></i><i></i></span><strong>${title}</strong><small>${name}${votes[i] ? " · " + votes[i] : ""}</small></button><div class="info">${usp}<br><b>${features}</b></div></article>`).join("")}</div><div class="axes"><span>← Familiar</span><span>Exploratory →</span></div><small>↓ Open-ended</small><div id="detail"></div></section>`,
+        `<section class="plane"><div class="row">${backButton}<div><h2>Reference plane</h2><small>Pick what you’d like to see more or less of.</small></div><button id="refine" class="primary" ${total ? "" : "disabled"}>Refine selection →</button></div><div class="axes"><span>↑ Structured</span><span>${total} of 6 reviewed</span></div><div class="field">${refs.map(([name, title, usp, features, url, tint], i) => `<article class="tile" style="--depth:${[4, -35, 0, -20, 8, -30][i]}px;--angle:${[-2, 1, -1, 1, -1, 2][i]}deg;--tint:${tint}"><button data-card="${i}" aria-pressed="${active === i}"><span class="art" aria-hidden="true"><i></i><i></i><i></i></span><strong>${title}</strong><small>${name}</small></button><div class="actions card-actions" aria-label="Feedback on ${title}">${cardActions(i)}</div><div class="inline-note"></div><div class="info">${usp}<br><b>${features}</b></div></article>`).join("")}</div><div class="axes"><span>← Familiar</span><span>Exploratory →</span></div><small>↓ Open-ended</small><div id="detail"></div></section>`,
       );
       if (active !== null) detail();
     }
     function detail() {
       const [name, title, usp, features, url] = refs[active];
       document.querySelector("#detail").innerHTML =
-        `<section class="detail"><div class="row"><h3>${title}</h3><a href="${url}" target="_blank" rel="noopener">${name} source ↗</a></div><p>${usp} ${features}.</p><label>Why? <input id="reason" placeholder="Optional steering note" value="${esc(notes[active] || "")}"></label><div class="actions">${["Keep", "Pass", "Steer"].map((v) => `<button data-vote="${v}">${v}</button>`).join("")}</div></section>`;
+        `<section class="detail"><div class="row"><h3>${title}</h3><a href="${url}" target="_blank" rel="noopener">${name} source ↗</a></div><p>${usp} ${features}.</p><label>Why? <input id="reason" placeholder="Optional steering note" value="${esc(notes[active] || "")}"></label></section>`;
     }
     function picks() {
       return refs
         .map((r, i) => ({ r, i }))
-        .filter(({ i }) => ["Keep", "Steer"].includes(votes[i]));
+        .filter(({ i }) => ["More like this", "Steer"].includes(votes[i]));
     }
     function question() {
       const kept = picks();
@@ -498,18 +816,38 @@
       ][answers.length];
     }
     function chat() {
+      const step = answers.length;
+      const options = [
+        picks().length
+          ? picks().map(({ r }) => r[1] + " · " + r[2])
+          : [
+              "A simpler overview",
+              "A more guided experience",
+              "More room to explore",
+            ],
+        [
+          "Clients checking project progress",
+          "A team comparing options",
+          "An individual exploring ideas",
+        ],
+        ["Approve a direction", "Compare alternatives", "Save a reference"],
+      ][step];
+      const draft = replyDrafts[step] || "";
+      const custom = draft && !options.includes(draft);
       screen(
         "Refinement",
-        `<section class="conversation"><small>Refinement · ${picks().length} directions retained</small><h2>Narrow the brief</h2>${picks()
-          .map(
-            ({ r, i }) =>
-              `<span class="answer" style="display:inline-block;margin:0 5px 8px 0">${r[1]}${notes[i] ? " · " + esc(notes[i]) : ""}</span>`,
-          )
-          .join(
-            "",
-          )}${answers.map((a) => `<p><b>${esc(a.q)}</b></p><p class="answer">${esc(a.a)}</p>`).join("")}<form class="paper" id="chat"><label><strong>${esc(question())}</strong><input id="reply" required autocomplete="off" placeholder="Your answer…"></label><button class="primary">${answers.length === 2 ? "Build HTML mockup →" : "Continue →"}</button></form></section>`,
+        `<section class="conversation">${backButton}
+        <p class="muted">Narrow the brief · ${step + 1} of 3</p>
+        <form class="paper" id="chat"><fieldset><legend>${esc(question())}</legend>
+        ${options.map((value) => `<label class="choice"><input type="radio" name="choice" required value="${esc(value)}" ${draft === value ? "checked" : ""}>${esc(value)}</label>`).join("")}
+        <label class="choice"><input type="radio" name="choice" value="" required ${custom ? "checked" : ""}>Write my own answer</label>
+        <input id="reply" aria-label="Custom answer" placeholder="Your answer…" value="${custom ? esc(draft) : ""}" ${custom ? "required" : "hidden disabled"}>
+        </fieldset><button class="primary">${step === 2 ? "Build HTML mockup →" : "Continue →"}</button></form></section>`,
       );
-      document.querySelector("#reply").focus();
+    }
+    function currentAnswer() {
+      const chosen = document.querySelector('input[name="choice"]:checked');
+      return chosen?.value || document.querySelector("#reply").value.trim();
     }
     function build() {
       const selected = picks(),
@@ -527,7 +865,7 @@
       output = build();
       screen(
         "HTML mockup",
-        `<section><div class="row"><h2>Your mockup</h2><div class="actions"><button id="restart">Start over</button><button id="download">Download HTML</button><button class="primary" id="review">Fine-tune in VStack Review →</button></div></div><iframe sandbox title="Generated HTML mockup"></iframe><div id="handoff"></div></section>`,
+        `<section><div class="row">${backButton}<h2>Your mockup</h2><div class="actions"><button id="restart">Start over</button><button id="download">Download HTML</button><button class="primary" id="review">Fine-tune in VStack Review →</button></div></div><iframe sandbox title="Generated HTML mockup"></iframe><div id="handoff"></div></section>`,
       );
       document.querySelector("iframe").srcdoc = output;
     }
@@ -536,9 +874,18 @@
         brief = e.target.value;
         ready();
       }
+      if (e.target.dataset.note !== undefined)
+        notes[e.target.dataset.note] = e.target.value;
       if (e.target.id === "reason") notes[active] = e.target.value;
     };
     app.onchange = async (e) => {
+      if (e.target.name === "choice") {
+        const input = document.querySelector("#reply");
+        input.hidden = input.disabled = Boolean(e.target.value);
+        input.required = !input.hidden;
+        if (input.required) input.focus();
+        return;
+      }
       if (e.target.id !== "files") return;
       const files = [...e.target.files].filter((f) =>
         /^image\/(png|jpeg|gif|webp|avif)$/.test(f.type),
@@ -550,11 +897,9 @@
           reader.onerror = reject;
           reader.readAsDataURL(f);
         });
-        photos.push({ url });
-        const img = new Image();
-        img.src = url;
-        img.alt = f.name;
-        document.querySelector("#attachments").append(img);
+        const photo = { url, name: f.name };
+        photos.push(photo);
+        appendPhoto(photo);
       }
       ready();
     };
@@ -565,8 +910,9 @@
         document.querySelector("#begin").disabled = true;
         setTimeout(() => transition(false), 450);
       } else if (e.target.id === "chat") {
-        const a = document.querySelector("#reply").value.trim();
+        const a = currentAnswer();
         if (!a) return;
+        replyDrafts[answers.length] = a;
         answers.push({ q: question(), a });
         answers.length === 3 ? transition(true) : chat();
       }
@@ -574,15 +920,44 @@
     app.onclick = (e) => {
       const b = e.target.closest("button");
       if (!b) return;
+      if (b.hasAttribute("data-back")) {
+        clearInterval(pendingTransition);
+        if (document.querySelector(".plane")) {
+          if (active !== null) {
+            const previous = active;
+            active = null;
+            plane();
+            document.querySelector('[data-card="' + previous + '"]').focus();
+          } else pad();
+        } else if (stage.textContent === "Research preview") pad();
+        else {
+          const reply = document.querySelector("#reply");
+          if (reply) replyDrafts[answers.length] = currentAnswer();
+          if (answers.length) {
+            answers.pop();
+            chat();
+          } else plane();
+        }
+        return;
+      }
       if (b.dataset.card !== undefined) {
         active = Number(b.dataset.card);
         plane();
         document.querySelector("#reason").focus();
       }
       if (b.dataset.vote) {
-        votes[active] = b.dataset.vote;
+        const index = Number(b.dataset.index);
+        votes[index] = b.dataset.vote;
         active = null;
         plane();
+        const action = document.querySelector(
+          `[data-index="${index}"][data-vote="${b.dataset.vote}"]`,
+        );
+        if (b.dataset.vote === "Steer") {
+          const note = action.closest(".tile").querySelector(".inline-note");
+          note.innerHTML = `<label>What would you change?<input data-note="${index}" value="${esc(notes[index] || "")}"></label>`;
+          note.querySelector("input").focus();
+        } else action.focus();
       }
       if (b.id === "refine") chat();
       if (
@@ -594,6 +969,7 @@
         votes = {};
         notes = {};
         answers = [];
+        replyDrafts = [];
         active = null;
         output = "";
         pad();
