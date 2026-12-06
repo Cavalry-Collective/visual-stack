@@ -50,9 +50,8 @@
     .label { font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
     .views { display: grid; grid-template-columns: repeat(6,1fr); gap: .5rem; margin-bottom: 1rem; }
     .views button { text-align: left; padding: .625rem .75rem; }
-    .views small { display: block; }
     .workbench { display: grid; grid-template-columns: minmax(0,1fr) minmax(15rem,19rem); gap: var(--gap); align-items: start; padding-bottom: 2rem; }
-    .workbench.overview { grid-template-columns: 1fr; }
+    .workbench.full-width { grid-template-columns: 1fr; }
     .panel { min-width: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
     .toolbar { min-height: 4.5rem; padding: .75rem 1rem; border-bottom: 1px solid var(--line); }
     .toolbar p { margin-top: .25rem; }
@@ -63,34 +62,40 @@
     .rail .cluster { justify-content: start; gap: .375rem; }
     .rail .primary { width: 100%; }
     .thumb {
-      display: flex; flex-direction: column; justify-content: center; gap: .375rem; min-height: 4rem; height: 4rem;
-      padding: .625rem 12%; border: 1px solid var(--line); border-radius: .25rem; background: var(--quiet);
+      position: relative; display: grid; grid-template-rows: 1fr 2fr 2fr 1fr; gap: .25rem;
+      min-height: 5.5rem; padding: 1rem 9% .5rem; overflow: hidden;
+      border: 1px solid var(--line); border-radius: .25rem; background: var(--quiet);
     }
-    .thumb i { display: block; width: 75%; height: .25rem; border-radius: .125rem; background: var(--strong); }
-    .thumb i:first-child { width: 45%; background: var(--muted); }
-    .thumb.sequence i:nth-child(2) { border: 1px dashed var(--muted); height: 1rem; background: transparent; }
-    .thumb.tiles { flex-direction: row; flex-wrap: wrap; align-content: center; }
-    .thumb.tiles i { width: 42%; height: .75rem; }
-    .thumb.feed i:nth-child(2) { margin-left: 20%; }
-    .thumb.split { background: linear-gradient(90deg,var(--quiet) 32%,var(--line) 32%,var(--line) 33%,var(--surface) 33%); padding-left: 40%; }
-    .thumb.story i:nth-child(2) { height: 1.375rem; }
-    .thumb.form i:last-child { width: 40%; height: .625rem; background: var(--muted); }
+    .thumb::before { content: ""; position: absolute; inset: 0 0 auto; height: .55rem; border-bottom: 1px solid var(--line); background: var(--surface); }
+    .thumb i { display: block; width: 80%; border-radius: .125rem; background: var(--strong); }
+    .thumb i:first-child { width: 48%; max-height: .3rem; background: var(--muted); }
+    .thumb i:last-child { width: 35%; max-height: .4rem; background: var(--muted); }
+    .thumb.sequence i:nth-child(2) { width: 100%; border: 1px dashed var(--muted); background: var(--surface); }
+    .thumb.tiles { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 2fr 2fr; }
+    .thumb.tiles i:first-child { grid-column: 1 / -1; }
+    .thumb.tiles i:not(:first-child) { width: 100%; max-height: none; background: var(--strong); border: 1px solid var(--line); }
+    .thumb.feed i:nth-child(2), .thumb.feed i:nth-child(3) { width: 100%; border-left: .25rem solid var(--muted); background: var(--surface); }
+    .thumb.split { background: linear-gradient(90deg,var(--quiet) 30%,var(--line) 30%,var(--line) 31%,var(--surface) 31%); padding-left: 39%; }
+    .thumb.story { grid-template-rows: 1fr 4fr 1fr 1fr; }
+    .thumb.story i:nth-child(2) { width: 100%; background: linear-gradient(135deg,var(--strong) 56%,var(--line) 56%); }
+    .thumb.form i:nth-child(2), .thumb.form i:nth-child(3) { width: 100%; border: 1px solid var(--strong); background: var(--surface); }
     .card { display: grid; min-width: 0; gap: .375rem; text-align: left; line-height: 1.25; padding: .5rem; }
     .card strong { font-size: .875rem; }
     .card small { font-size: .75rem; }
     .map { display: grid; grid-template-columns: 2.5rem minmax(0,1fr); grid-template-rows: 1fr auto; padding: 1rem; }
-    .axis { display: flex; justify-content: space-between; color: var(--muted); font-size: .75rem; font-weight: 700; gap: .5rem; }
+    .axis { display: flex; justify-content: space-between; color: var(--ink); font-size: var(--small); font-weight: 700; gap: .5rem; }
     .axis-y { grid-column: 1; grid-row: 1; writing-mode: vertical-rl; transform: rotate(180deg); flex-direction: row-reverse; align-items: center; }
     .axis-x { grid-column: 2; grid-row: 2; margin-top: .5rem; }
     .plot {
-      grid-column: 2; grid-row: 1; min-height: 25rem; display: grid;
+      grid-column: 2; grid-row: 1; min-height: 32rem; display: grid;
       grid-template-columns: repeat(4,minmax(0,1fr)); grid-template-rows: repeat(4,1fr);
       gap: .5rem; align-items: center; padding: .75rem; border: 1px solid var(--line); border-radius: var(--radius);
       background: linear-gradient(90deg,transparent calc(50% - .5px),var(--strong) calc(50% - .5px),var(--strong) calc(50% + .5px),transparent calc(50% + .5px)),
         linear-gradient(transparent calc(50% - .5px),var(--strong) calc(50% - .5px),var(--strong) calc(50% + .5px),transparent calc(50% + .5px)),
         radial-gradient(circle,var(--strong) 1px,transparent 1px) 0 0/16px 16px var(--quiet);
     }
-    .plot .card { grid-column: var(--column); grid-row: var(--row); }
+    .plot .card { grid-column: var(--column); grid-row: var(--row); width: 100%; max-width: 15rem; justify-self: center; }
+    .full-width .plot .thumb { min-height: 6.25rem; }
     .gallery { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: var(--gap); }
     .overview-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: var(--gap); }
     .overview-grid .candidate { display: grid; align-content: start; }
@@ -120,14 +125,13 @@
       .overview-grid { grid-template-columns: 1fr; }
     }
     @media (max-width: 34rem) {
-      .views small { display: none; }
       .gallery { grid-template-columns: repeat(2,minmax(0,1fr)); gap: .5rem; }
       .map { grid-template-columns: 1.5rem minmax(0,1fr); padding: .5rem; }
       .plot { min-height: 26rem; padding: .375rem; gap: .25rem; }
       .plot .card { padding: .25rem; overflow-wrap: anywhere; }
       .plot .card strong { font-size: .6875rem; }
       .plot .card small { font-size: .625rem; }
-      .plot .thumb { min-height: 2.25rem; height: 2.25rem; padding-block: .25rem; }
+      .plot .thumb, .full-width .plot .thumb { min-height: 2.75rem; padding-top: .75rem; }
       .plot .thumb i:nth-child(2) { max-height: .75rem; }
     }
   </style>
@@ -149,12 +153,12 @@
       <button type="button" id="edit-brief">Edit brief</button>
     </div>
     <nav class="views" id="views" aria-label="Prototype variations">
-      <button type="button" data-view="overview" aria-pressed="true"><strong>Overview</strong><small>Compare competitors</small></button>
-      <button type="button" data-view="evidence" aria-pressed="false"><strong>Evidence</strong><small>Inspect the research</small></button>
-      <button type="button" data-view="map" aria-pressed="false"><strong>Canvas</strong><small>Explore by axes</small></button>
-      <button type="button" data-view="gallery" aria-pressed="false"><strong>Gallery</strong><small>Scan and shortlist</small></button>
-      <button type="button" data-view="compare" aria-pressed="false"><strong>Compare</strong><small>Pick between two</small></button>
-      <button type="button" data-view="rounds" aria-pressed="false"><strong>Rounds</strong><small>Follow the refinements</small></button>
+      <button type="button" data-view="map" aria-pressed="true"><strong>Canvas</strong></button>
+      <button type="button" data-view="overview" aria-pressed="false"><strong>Overview</strong></button>
+      <button type="button" data-view="evidence" aria-pressed="false"><strong>Evidence</strong></button>
+      <button type="button" data-view="gallery" aria-pressed="false"><strong>Gallery</strong></button>
+      <button type="button" data-view="compare" aria-pressed="false"><strong>Compare</strong></button>
+      <button type="button" data-view="rounds" aria-pressed="false"><strong>Rounds</strong></button>
     </nav>
     <div class="workbench">
       <section class="panel" id="workspace" aria-label="Selected variation"></section>
@@ -230,11 +234,11 @@
     const input = document.querySelector("#brief-input");
     const rounds = [{ideas, title:"Initial directions", basedOn:[]}];
     const feedback = new Map();
-    let view = "overview";
+    let view = "map";
     let evidenceSource = "all";
     let lens = "tone";
     let filter = "all";
-    let selected = ideas[0].id;
+    let selected = null;
     let roundIndex = 0;
     let pairIndex = 0;
     let researchStatus = "3 public sources reviewed";
@@ -246,7 +250,7 @@
     const escapeHtml = value => value.replace(/[&<>"']/g, character => (
       {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[character]
     ));
-    const thumb = idea => `<span class="thumb ${idea.shape}" aria-hidden="true"><i></i><i></i><i></i></span>`;
+    const thumb = idea => `<span class="thumb ${idea.shape}" aria-hidden="true"><i></i><i></i><i></i><i></i></span>`;
     const card = idea => {
       const [column, row] = idea[lens];
       return `<button type="button" class="card" id="idea-${idea.id}" data-select="${idea.id}" aria-pressed="${selected === idea.id}" style="--column:${column};--row:${row}">
@@ -355,13 +359,14 @@
       const liked = currentRound().ideas.filter(item => reaction(item.id) === "Like").length;
       const disliked = currentRound().ideas.filter(item => reaction(item.id) === "Dislike").length;
       inspector.innerHTML = `<section class="stack">
-        <p class="label muted">${idea.parent ? "Generated idea" : "Reference idea"}</p>
+        <div class="cluster"><p class="label muted">${idea.parent ? "Generated idea" : "Reference idea"}</p><button type="button" id="close-idea" aria-label="Close idea details">×</button></div>
         ${thumb(idea)}<h3>${idea.name}</h3><p class="muted">${idea.description}</p>
         <p class="muted">${idea.parent ? `Based on ${idea.parent} · ` : "Pattern source · "}<a href="${source.url}" target="_blank" rel="noopener">${source.name} ↗</a></p>
         <div class="cluster" aria-label="Feedback for ${idea.name}">
           ${["Like","Dislike"].map(value => `<button type="button" data-react="${value}" aria-pressed="${reaction(idea.id) === value}">${value}</button>`).join("")}
         </div>
         ${view === "map" || view === "gallery" ? '<button type="button" id="compare-idea">Compare this idea →</button>' : ""}
+        <button type="button" data-evidence="${idea.source}">View competitor evidence →</button>
         ${reaction(idea.id) ? `<div><label class="muted" for="reason">Reason (optional)</label><textarea id="reason" rows="2" maxlength="160">${escapeHtml(feedback.get(idea.id).reason)}</textarea></div>` : ""}
       </section>
       <section class="stack">
@@ -378,8 +383,8 @@
         button.setAttribute("aria-pressed", button.dataset.view === view);
       });
       workspace.innerHTML = views[view]();
-      inspector.hidden = view === "overview" || view === "evidence";
-      workbench.classList.toggle("overview", inspector.hidden);
+      inspector.hidden = !selected || view === "overview" || view === "evidence";
+      workbench.classList.toggle("full-width", inspector.hidden);
       if (!inspector.hidden) renderInspector();
       if (focusSelector) document.querySelector(focusSelector)?.focus();
     }
@@ -436,7 +441,7 @@
       if (button.dataset.openIdea || button.id === "open-canvas") {
         if (button.dataset.openIdea) selected = button.dataset.openIdea;
         view = "map";
-        render(`#idea-${selected}`);
+        render(selected ? `#idea-${selected}` : '[data-view="map"]');
       }
       if (button.dataset.select) {
         selected = button.dataset.select;
@@ -454,7 +459,7 @@
       }
       if (button.dataset.round !== undefined) {
         roundIndex = Number(button.dataset.round);
-        selected = currentRound().ideas[0].id;
+        selected = null;
         pairIndex = 0;
         view = "map";
         render('[data-view="map"]');
@@ -469,6 +474,16 @@
         render(`[data-react="${value}"]`);
       }
       if (button.id === "generate") previewRound();
+      if (button.id === "close-idea") {
+        const card = view === "map" || view === "gallery" ? `#idea-${selected}` : `[data-view="${view}"]`;
+        selected = null;
+        render(card);
+      }
+      if (button.dataset.evidence) {
+        evidenceSource = button.dataset.evidence;
+        view = "evidence";
+        render("#evidence-source");
+      }
       if (button.id === "compare-idea") {
         pairIndex = currentRound().ideas.findIndex(idea => idea.id === selected);
         view = "compare";
