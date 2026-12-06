@@ -268,8 +268,8 @@
       padding: 0;
     }
     .plane {
-      height: calc(100vh - 46px);
-      height: calc(100dvh - 46px);
+      height: calc(100vh - var(--research-chrome));
+      height: calc(100dvh - var(--research-chrome));
       overflow: auto;
       position: relative;
       display: flex;
@@ -660,20 +660,20 @@
     /* The scratchpad opens like a sheet of stationery. The plane uses the same ink and paper. */
     #pad { max-width: 760px; margin: clamp(48px, 12vh, 128px) auto; }
     #pad .research-strokes { margin: 0 0 24px; }
-    #pad h1 { font: 400 clamp(42px, 5.8vw, 80px)/1.03 Georgia, serif; letter-spacing: -.055em; margin: 0 0 32px; }
-    #pad .paper { border-radius: 5px; padding: clamp(18px, 3vw, 36px); box-shadow: 0 4px 0 -1px var(--surface), 0 5px 0 var(--line-2), var(--shadow-pop); }
-    #pad textarea { font-size: clamp(17px, 2vw, 22px); background: repeating-linear-gradient(transparent 0 37px, var(--line) 37px 38px); line-height: 38px; min-height: 152px; }
+    #pad h1 { font: 750 clamp(24px, 3vw, 32px)/1.15 var(--font); letter-spacing: -.02em; margin: 0 0 20px; }
+    #pad .paper { border-radius: 10px; padding: clamp(16px, 3vw, 28px); box-shadow: var(--shadow); }
+    #pad textarea { font-size: 16px; background: repeating-linear-gradient(transparent 0 31px, var(--line) 31px 32px); line-height: 32px; min-height: 144px; }
     #pad footer { margin-top: 18px; }
     #pad .upload { width:auto; position:relative; }
     .stage-art { display: grid; grid-template-columns: repeat(3, 1fr); width: min(360px, 88%); height: 86px; margin: 0 auto 30px; align-items: center; }
     .stage-art span { display:grid; place-items:center; padding: 12px 5px; border: 1px solid var(--line-2); background:var(--surface); color:var(--ink); box-shadow:var(--shadow); font:600 12px/1.3 var(--mono); transform:rotate(var(--tilt)); }
     .stage-art span:nth-child(1) { --tilt:-7deg; }.stage-art span:nth-child(2) { --tilt:1deg; }.stage-art span:nth-child(3) { --tilt:7deg; }
     .scene { margin: clamp(50px,15vh,160px) auto; }
-    .scene h2 { font:400 clamp(32px,4vw,54px)/1.08 Georgia,serif; letter-spacing:-.04em; }
+    .scene h2 { font:700 clamp(22px,3vw,28px)/1.2 var(--font); letter-spacing:-.02em; }
     .work .done { color:var(--ink); }.work .done::before { content:"✓ "; }
     .plane { overflow:hidden; background:var(--paper); animation:none; }
     .plane > .row { flex:none; flex-wrap:nowrap; padding:8px clamp(10px,2vw,28px); gap:12px; }
-    .plane > .row h2 { font:500 clamp(20px,2.1vw,32px)/1.1 Georgia,serif; letter-spacing:-.035em; }
+    .plane > .row h2 { font:700 20px/1.3 var(--font); letter-spacing:-.01em; }
     .plane > .row div { flex:1; }.plane .counter { font:500 11px/1.2 var(--mono); color:var(--ink-3); }
     .map-scroll { flex:1; min-height:0; overflow:auto; overscroll-behavior:contain; }
     .plane .field { display:block; isolation:isolate; margin:0; padding:0; min-height:620px; min-width:980px; height:100%; background-color:var(--surface-2); background-image:radial-gradient(var(--line-2) .8px,transparent 1px); background-size:17px 17px; perspective:none; }
@@ -692,7 +692,7 @@
     .map-nav button:focus-visible,.map-nav button:hover { background:var(--brand-soft); }
     .detail .study { height:130px; margin:6px 0 14px; }.detail p { margin:10px 0; }.detail .source-note { color:var(--ink-3); font:500 11px var(--mono); }
     .choice-context { display:flex; gap:6px; flex-wrap:wrap;margin:8px 0 18px; }.choice-context span { display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:20px;padding:4px 9px;background:var(--surface);font-size:12px; }.choice-context i{width:9px;height:9px;background:var(--tint);border-radius:50%}
-    .conversation legend {font:400 clamp(26px,3vw,40px)/1.1 Georgia,serif;letter-spacing:-.035em;}.conversation .choice {border-radius:6px;}
+    .conversation legend {font:700 clamp(20px,2vw,24px)/1.3 var(--font);letter-spacing:-.01em;}.conversation .choice {border-radius:6px;}
     @media(min-width:901px){.map-nav {display:none}}
     @media(max-width:900px){.map-footer {flex-direction:column;align-items:flex-start;gap:0}.map-nav {width:100%;overflow-x:auto}.map-nav button {min-height:44px;flex-shrink:0}.plane>.row small{display:none}}
     @media(max-width:520px){.plane>.row {gap:5px}.plane>.row button {font-size:12px;padding:8px}.plane>.row h2 {font-size:21px}.plane .tile{width:205px}.map-footer{padding:2px 6px}.map-footer>span{display:none}#pad{margin:9vh auto}.map-scroll .tile .info{display:none}}
@@ -704,29 +704,29 @@
     #top #pageEyebrow[hidden]{display:none}
     .attachment{position:relative;display:inline-flex}.attachment button{position:absolute;top:-5px;right:-5px;border-radius:50%;width:26px;height:26px;padding:0;background:var(--surface);box-shadow:var(--shadow)}
     .plane .tile .info{display:none}
-    .plane #detail:not(:empty){position:fixed;inset:46px 0 0;width:auto;max-height:none;border-radius:0;display:grid;place-items:center;padding:clamp(14px,4vw,52px);background:color-mix(in srgb,var(--paper) 78%,transparent);backdrop-filter:blur(5px);z-index:10;box-shadow:none}
+    .plane #detail:not(:empty){position:fixed;inset:var(--research-chrome) 0 0;width:auto;max-height:none;border-radius:0;display:grid;place-items:center;padding:clamp(14px,4vw,52px);background:color-mix(in srgb,var(--paper) 78%,transparent);backdrop-filter:blur(5px);z-index:10;box-shadow:none}
     #detail .detail{border:1px solid var(--line-2);background:var(--surface);padding:clamp(18px,3vw,38px);width:min(920px,100%);max-height:100%;overflow:auto;border-radius:12px;box-shadow:var(--shadow-pop);animation:fan-open .24s ease-out}
     @keyframes fan-open{from{transform:translateY(18px) rotate(-2deg) scale(.9);opacity:.25}}
     .detail-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}.detail-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(16px,3vw,40px);align-items:start}
     .detail-grid .study{height:clamp(140px,25vh,240px);margin:0 0 8px}.detail-grid .mini-page,.detail-grid .sticky{zoom:1.55}.detail-grid h3{margin:0;font:400 clamp(26px,3vw,44px)/1.06 Georgia,serif}.detail label{display:block;font-weight:600;margin-top:18px}.detail textarea{width:100%;min-height:84px;margin:6px 0 10px;resize:vertical;padding:10px;border:1px solid var(--line-2);border-radius:5px;background:var(--surface);color:var(--ink);font:inherit}
     main:has(.conversation){padding:clamp(16px,3vw,40px)}.conversation{width:min(720px,100%);margin:0 auto}.conversation>[data-back]{margin:0 0 20px}.conversation .muted{margin:0}.conversation .paper{padding:clamp(18px,3vw,32px)}.conversation .choice-context{margin-bottom:20px}
-    #app:has(.result-view){padding:0;margin:0;max-width:none}.result-view{height:calc(100dvh - 46px);display:flex;flex-direction:column}.result-view>.row{flex:none;justify-content:flex-start;margin:0;gap:12px;padding:8px 16px;border-bottom:1px solid var(--line)}.result-view h2{margin:0;font-size:20px}.result-view .actions{margin-left:auto;align-items:center}.result-view>iframe{display:block;width:100%;height:auto;flex:1;min-height:0;margin:0;border:0;border-radius:0}.handoff-split{display:inline-flex;position:relative}.handoff-split>.primary:first-child{border-radius:6px 0 0 6px}.handoff-split>.primary:nth-child(2){border-radius:0 6px 6px 0;border-left:1px solid var(--surface);padding-inline:9px}.handoff-menu{position:absolute;right:0;top:calc(100% + 4px);z-index:4;min-width:max-content}.polish-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;background:var(--surface-2);border-bottom:1px solid var(--line)}.polish-tools label{display:flex;align-items:center;gap:4px}
+    #app:has(.result-view){padding:0;margin:0;max-width:none}.result-view{height:calc(100dvh - var(--research-chrome));display:flex;flex-direction:column}.result-view>.row{flex:none;justify-content:flex-start;margin:0;gap:12px;padding:8px 16px;border-bottom:1px solid var(--line)}.result-view h2{margin:0;font-size:20px}.result-view .actions{margin-left:auto;align-items:center}.result-view>iframe{display:block;width:100%;height:auto;flex:1;min-height:0;margin:0;border:0;border-radius:0}.handoff-split{display:inline-flex;position:relative}.handoff-split>.primary:first-child{border-radius:6px 0 0 6px}.handoff-split>.primary:nth-child(2){border-radius:0 6px 6px 0;border-left:1px solid var(--surface);padding-inline:9px}.handoff-menu{position:absolute;right:0;top:calc(100% + 4px);z-index:4;min-width:max-content}.polish-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;background:var(--surface-2);border-bottom:1px solid var(--line)}.polish-tools label{display:flex;align-items:center;gap:4px}
     @media(max-width:650px){.detail-grid{grid-template-columns:1fr}.detail-grid .study{height:110px}.detail-head{margin-bottom:8px}.plane #detail:not(:empty){padding:8px}.result-view>.row{padding:7px;gap:6px}.result-view .actions{width:100%;gap:4px}.result-view .actions button{font-size:12px;padding:8px}.result-view h2{font-size:18px}}
     .variant-comparison{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:8px;overflow:auto}.variant-comparison article{display:flex;flex-direction:column;min-width:0}.variant-comparison iframe{width:100%;height:100%;flex:1;pointer-events:none}.result-view iframe[hidden]{display:none}@media(max-width:700px){.variant-comparison{grid-template-columns:repeat(3,minmax(245px,1fr))}}
-    #app:has(.conversation),#app:has(.scene){width:100%;max-width:none;margin:0;padding:0;background:var(--surface-2);min-height:calc(100dvh - 46px)}
-    #app .conversation{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);grid-template-rows:auto 1fr;min-height:calc(100dvh - 46px);width:100%;max-width:none;margin:0}
+    #app:has(.conversation),#app:has(.scene){width:100%;max-width:none;margin:0;padding:0;background:var(--surface-2);min-height:calc(100dvh - var(--research-chrome))}
+    #app .conversation{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);grid-template-rows:auto 1fr;min-height:calc(100dvh - var(--research-chrome));width:100%;max-width:none;margin:0}
     .workspace-row{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:8px clamp(12px,2vw,28px);border-bottom:1px solid var(--line);background:var(--surface);min-height:62px}
-    .workspace-row h2{margin:0;font:500 28px Georgia,serif;letter-spacing:-.035em}
+    .workspace-row h2{margin:0;font:700 20px/1.3 var(--font);letter-spacing:-.01em}
     .direction-board{padding:clamp(18px,4vw,60px);background:radial-gradient(var(--line-2) .8px,transparent 1px) 0 0/17px 17px;min-width:0}
-    .direction-board h3{font:400 clamp(26px,3vw,42px) Georgia,serif;margin:0 0 18px}.direction-board figure{margin:0;padding:9px;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow)}.direction-board figcaption{font-size:12px;margin-top:5px}
+    .direction-board h3{font:600 12px/1.2 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);margin:0 0 16px}.direction-board figure{margin:0;padding:9px;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow)}.direction-board figcaption{font-size:12px;margin-top:5px}
     .direction-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(168px,100%),1fr));gap:14px}.direction-board .study{height:105px}
     .questions{padding:clamp(18px,4vw,60px);background:var(--surface);border-left:1px solid var(--line);min-width:0}.questions #chat{border:0;box-shadow:none;padding:16px 0;background:transparent}
-    #app:has(.scene)>.scene{min-height:calc(100dvh - 112px);margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px}
+    #app:has(.scene)>.scene{min-height:calc(100dvh - var(--research-chrome) - 66px);margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px}
     .variant-bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:7px 16px;background:var(--surface);border-bottom:1px solid var(--line)}
     .variant-bar label,.variant-bar [role=group]{display:flex;align-items:center;gap:5px}.variant-bar button,.variant-bar select{padding:6px 8px;border-radius:5px;font:500 12px var(--font)}.variant-bar button i{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:4px}.variant-bar [aria-pressed=true]{border-color:var(--brand);background:var(--brand-soft)}#branch{margin-inline-start:auto}
-    @media(max-width:740px){#app .conversation{display:flex;flex-direction:column}.direction-board{padding:12px 16px}.direction-board h3{font-size:18px;margin-bottom:8px}.direction-cards{display:flex;overflow-x:auto}.direction-cards figure{min-width:114px}.direction-cards .study{height:46px}.questions{padding:16px;border-left:0;flex:1}.workspace-row{min-height:50px}.workspace-row h2{font-size:23px}.variant-bar{padding:6px;gap:4px}.variant-bar [role=group]{order:3;overflow-x:auto;width:100%}.variant-bar [role=group] button{white-space:nowrap}}
+    @media(max-width:740px){#app .conversation{display:flex;flex-direction:column}.direction-board{padding:12px 16px}.direction-board h3{font-size:11px;margin-bottom:8px}.direction-cards{display:flex;overflow-x:auto}.direction-cards figure{min-width:114px}.direction-cards .study{height:46px}.questions{padding:16px;border-left:0;flex:1}.workspace-row{min-height:50px}.workspace-row h2{font-size:18px}.variant-bar{padding:6px;gap:4px}.variant-bar [role=group]{order:3;overflow-x:auto;width:100%}.variant-bar [role=group] button{white-space:nowrap}}
     #detail .gallery-detail{width:min(1240px,100%);padding:clamp(14px,2vw,28px);background:var(--surface);display:grid;gap:12px}
-    .gallery-detail .detail-head{margin:0;align-items:flex-start}.gallery-detail h3{font:400 clamp(24px,3vw,40px)/1.1 Georgia,serif;margin:2px 0}
+    .gallery-detail .detail-head{margin:0;align-items:flex-start}.gallery-detail h3{font:700 clamp(20px,2vw,26px)/1.25 var(--font);letter-spacing:-.01em;margin:2px 0}
     .screen-deck{position:relative;isolation:isolate;height:clamp(200px,53dvh,570px);margin:12px clamp(14px,3vw,42px) 6px;perspective:1200px}
     .screen-sheet{position:absolute;inset:0;margin:0;border:1px solid var(--line-2);background:white;border-radius:8px;box-shadow:0 6px 24px #16122024;overflow:hidden;transform-origin:50% 96%;transform:rotate(calc(var(--depth)*-2deg)) translateX(calc(var(--depth)*-7px)) scale(calc(1 - var(--depth)*.022));transition:transform .23s ease-out}
     .screen-sheet img{display:block;width:100%;height:100%;object-fit:contain}
@@ -968,7 +968,54 @@
 .vs-field::placeholder{color:var(--ink-3)}
 .vs-field:focus{outline:none;border-color:var(--ink-3);box-shadow:0 0 0 3px var(--line)}
 /* /vstack:shell css */
+    /* vstack:shell rail-css */
+/* The steps of one Polish run, under the top bar: Level, Map, Review,
+   Report. The bars are the Visual Stack mark laid flat, and the red block
+   sits on the step the run is at. A page opts in by carrying the marker, and
+   shows it with VSShell.rail(step, busy). */
+.vs-rail{background:var(--surface);border-bottom:1px solid var(--line)}
+.vs-rail[hidden]{display:none}
+.vs-rail ol{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:78rem;margin:0 auto;
+  padding:10px clamp(1rem,3vw,2rem) 9px;list-style:none}
+.vs-rail li{display:grid;gap:6px;min-width:0;font:600 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;
+  color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vs-rail i{position:relative;display:block;height:6px;border-radius:2px;background:var(--line-2);overflow:hidden}
+.vs-rail .done{color:var(--ink-2)}
+.vs-rail .done i,.vs-rail .now i{background:var(--ink)}
+.vs-rail .now{color:var(--ink)}
+.vs-rail .now i::after{content:"";position:absolute;top:0;bottom:0;right:0;width:26%;background:var(--brand);
+  animation:vs-rail-in 420ms cubic-bezier(.34,1.56,.64,1) both}
+.vs-rail .now.busy i::after{right:auto;width:30%;animation:vs-rail-run 1.6s cubic-bezier(.45,.05,.55,.95) infinite alternate}
+@keyframes vs-rail-in{from{transform:translateX(-300%)}}
+@keyframes vs-rail-run{from{transform:translateX(0)}to{transform:translateX(233%)}}
+@media (max-width:520px){.vs-rail li{font-size:9.5px;letter-spacing:.04em}}
+@media (prefers-reduced-motion:reduce){.vs-rail i::after{animation:none!important}}
+/* /vstack:shell rail-css */
+    :root { --research-rail: 44px; --research-chrome: calc(46px + var(--research-rail)); }
+    .research-progress { height: var(--research-rail); }
+    .research-progress ol { height:100%; align-content:center; }
+    body { font-variant-numeric:tabular-nums; -webkit-font-smoothing:antialiased; }
+    .gallery-feedback [role=group], .variant-bar [role=group] {
+      display:inline-flex; align-items:stretch; gap:0; overflow:auto;
+      border:1px solid var(--line-2); border-radius:9px; background:var(--surface); box-shadow:var(--shadow);
+    }
+    .gallery-feedback [role=group] button, .variant-bar [role=group] button {
+      display:inline-flex; align-items:center; justify-content:center; border:0; border-radius:0;
+      border-inline-end:1px solid var(--line-2); background:transparent; color:var(--ink-2); font-weight:600;
+    }
+    .gallery-feedback [role=group] button:last-child, .variant-bar [role=group] button:last-child { border-inline-end:0; }
+    .gallery-feedback [data-reaction="More like this"][aria-pressed=true] { background:var(--ok);color:var(--surface); }
+    .gallery-feedback [data-reaction="Less like this"][aria-pressed=true] { background:var(--ink-2);color:var(--surface); }
+    .variant-bar [role=group] [aria-pressed=true] { background:var(--ink);color:var(--surface); }
+    .gallery-feedback [role=group] button:focus-visible,.variant-bar [role=group] button:focus-visible { outline-offset:-3px; }
+    .gallery-detail .detail-source,.questions>.muted { font:600 12px/1.3 var(--mono);color:var(--ink-3);letter-spacing:.1em;text-transform:uppercase; }
+    .gallery-detail .screen-sheet { border-color:var(--line);border-radius:10px;box-shadow:var(--shadow-pop); }
+    #pad .research-strokes { width:22px;margin:0 0 14px; }
+    #pad .research-strokes i { height:3px; }
+    @media(max-width:520px){.variant-bar [role=group] button{flex:1;min-height:40px}.research-progress ol{padding-inline:10px}}
+
   </style>
+  <div class="vs-chrome">
   <!-- vstack:shell topbar -->
 <div class="vs-topbar" id="top">
   <div class="brand">
@@ -1057,6 +1104,10 @@
   <!-- /vstack:slot actions -->
 </div>
 <!-- /vstack:shell topbar -->
+  <nav class="vs-rail research-progress" aria-label="Research progress"><ol>
+    <li>Brief<i aria-hidden="true"></i></li><li>References<i aria-hidden="true"></i></li>
+    <li>Refine<i aria-hidden="true"></i></li><li>Mockups<i aria-hidden="true"></i></li>
+  </ol></nav></div>
   <script>
     /* vstack:shell js */
 /* The behaviour behind the top bar: theme, language, the link dot, and the
@@ -1693,14 +1744,14 @@ window.VSScrub = (function () {
       output = "";
     const backButton = '<button type="button" data-back>← Back</button>';
     let pendingTransition,
-      replyDrafts = [];
+      replyDrafts = [], customReplies = [], comparing = false;
     let draftDB;
     function saveDraft() {
       if (!draftDB || stage.textContent === "Saved draft") return;
       const tx = draftDB.transaction("drafts", "readwrite");
       const store = tx.objectStore("drafts");
       if (brief.trim() || photos.length) {
-        store.put({brief, photos, votes, rounds, roundIndex, polishPrefs, notes, answers, replyDrafts, active, stage:stage.textContent}, "current");
+        store.put({brief, photos, votes, rounds, roundIndex, polishPrefs, notes, answers, replyDrafts, customReplies, comparing, active, viewIndex, stage:stage.textContent}, "current");
       } else store.delete("current");
       // Dispatch the write before a reload can close this document.
       tx.commit?.();
@@ -1721,12 +1772,21 @@ window.VSScrub = (function () {
           screen("Saved draft", `<section class="sheet"><h1>Resume your draft?</h1><p>${esc(draft.brief.slice(0,100) || "Image references")}</p><div class="actions"><button class="primary" id="resume">Resume draft →</button><button id="restart">Start over</button></div></section>`);
           document.querySelector("#resume").onclick = () => {
             ({brief,photos,votes,notes,answers,replyDrafts,active} = draft);
+            customReplies=draft.customReplies || [];
+            comparing=Boolean(draft.comparing);
             rounds=draft.rounds || []; roundIndex=draft.roundIndex || 0; polishPrefs=draft.polishPrefs || polishPrefs;
             switch(draft.stage) {
               case "Mockup polish": polishScreen(); break;
-              case "HTML mockup": case "Execution preview": result(); break;
+              case "HTML mockup": result(comparing); break;
+              case "Execution preview": result(true); break;
               case "Refinement": chat(); break;
-              case "Research preview": case "Reference plane": plane(); break;
+              case "Research preview": case "Reference plane":
+                plane();
+                if (active !== null && Number.isInteger(draft.viewIndex)) {
+                  showView(draft.viewIndex);
+                  saveDraft();
+                }
+                break;
               default: pad();
             }
           };
@@ -1736,6 +1796,15 @@ window.VSScrub = (function () {
     function screen(name, html) {
       stage.textContent = name;
       stage.hidden = name === "Research scratchpad";
+      const steps = {"Research preview":1,"Reference plane":1,"Refinement":2,
+        "Execution preview":3,"HTML mockup":3,"Mockup polish":3};
+      const current = steps[name] ?? 0;
+      const busy = name === "Research preview" || name === "Execution preview";
+      document.querySelectorAll(".research-progress li").forEach((step,i) => {
+        step.className = i < current ? "done" : i === current ? (busy ? "now busy" : "now") : "";
+        if (i === current) step.setAttribute("aria-current","step");
+        else step.removeAttribute("aria-current");
+      });
       app.innerHTML = html;
       window.scrollTo(0, 0);
       saveDraft();
@@ -1885,7 +1954,7 @@ window.VSScrub = (function () {
     });
     app.addEventListener("keydown",e => {
       if (active !== null && e.target.tagName !== "TEXTAREA" && ["ArrowRight","ArrowLeft"].includes(e.key)) {
-        e.preventDefault();showView(viewIndex + (e.key === "ArrowRight" ? 1 : -1));
+        e.preventDefault();showView(viewIndex + (e.key === "ArrowRight" ? 1 : -1));saveDraft();
       }
       const dialog = e.target.closest('[role="dialog"]');
       if (dialog && e.key === "Tab") {
@@ -1929,14 +1998,14 @@ window.VSScrub = (function () {
         ["Approve a direction", "Compare alternatives", "Save a reference"],
       ][step];
       const draft = replyDrafts[step] || "";
-      const custom = draft && !options.includes(draft);
+      const custom = customReplies[step] || Boolean(draft && !options.includes(draft));
       screen(
         "Refinement",
         `<section class="conversation"><div class="workspace-row">${backButton}<h2>Narrow the brief</h2></div>
         <aside class="direction-board"><h3>${picks().length?"Your references":"Your starting point"}</h3>${picks().length?`<div class="direction-cards">${picks().map(({r,i})=>`<figure>${study(i)}<figcaption>${esc(r[0])} · ${esc(r[1])}</figcaption></figure>`).join("")}</div>`:`<p>${esc(brief)}</p>`}</aside><div class="questions">
         <p class="muted">Question ${step + 1} of 3</p><div class="question-progress" aria-hidden="true">${[0, 1, 2].map(i => `<i class="${i === step ? "filled current" : i < step ? "filled" : ""}"></i>`).join("")}</div>
         <form class="paper" id="chat"><fieldset><legend>${esc(question())}</legend>
-        ${options.map((value) => `<label class="choice"><input type="radio" name="choice" required value="${esc(value)}" ${draft === value ? "checked" : ""}>${esc(value)}</label>`).join("")}
+        ${options.map((value) => `<label class="choice"><input type="radio" name="choice" required value="${esc(value)}" ${!custom && draft === value ? "checked" : ""}>${esc(value)}</label>`).join("")}
         <label class="choice"><input type="radio" name="choice" value="" required ${custom ? "checked" : ""}>Write my own answer</label>
         <input id="reply" aria-describedby="answer-error" aria-label="Custom answer" placeholder="Your answer…" value="${custom ? esc(draft) : ""}" ${custom ? "required" : "hidden disabled"}>
         <div id="answer-error" role="alert"></div></fieldset><button class="primary">${step === 2 ? "Build 3 HTML mockups →" : "Continue →"}</button></form></div></section>`,
@@ -2005,6 +2074,7 @@ window.VSScrub = (function () {
       return variantHtml(round.options[round.selected]);
     }
     function result(compareFirst = false) {
+      comparing = false;
       if (!rounds.length) makeRound();
       const round=rounds[roundIndex];
       output=selectedOutput();
@@ -2052,6 +2122,7 @@ window.VSScrub = (function () {
         const input = document.querySelector("#reply");
         input.hidden = input.disabled = Boolean(e.target.value);
         input.required = !input.hidden;
+        customReplies[answers.length] = input.required;
         if (input.required) input.focus();
         replyDrafts[answers.length] = currentAnswer();
         document.querySelector("#answer-error").textContent = "";
@@ -2104,7 +2175,7 @@ window.VSScrub = (function () {
         }
         replyDrafts[answers.length] = a;
         answers.push({ q: question(), a });
-        if (answers.length === 3) {rounds=[];roundIndex=0;transition(true);} else chat();
+        if (answers.length === 3) transition(true); else chat();
       }
     };
     app.onclick = (e) => {
@@ -2139,7 +2210,7 @@ window.VSScrub = (function () {
         const expanded = b.closest(".gallery-detail").classList.toggle("enlarged");
         b.setAttribute("aria-pressed",String(expanded));b.textContent=expanded?"Fit to view":"Enlarge";
       }
-      if (b.dataset.step !== undefined) showView(viewIndex + Number(b.dataset.step));
+      if (b.dataset.step !== undefined) {showView(viewIndex + Number(b.dataset.step));saveDraft();}
       if (b.dataset.reaction && active !== null) {
         if (votes[active] === b.dataset.reaction) delete votes[active];
         else votes[active] = b.dataset.reaction;
@@ -2159,6 +2230,8 @@ window.VSScrub = (function () {
           group.querySelectorAll("iframe").forEach((frame,i)=>frame.srcdoc=variantHtml(round.options[i]));
           b.setAttribute("aria-expanded","true");b.textContent="Back to selected";
         }
+        comparing = preview.hidden;
+        saveDraft();
       }
       if (b.id==="branch"){const r=rounds[roundIndex];makeRound(r.options[r.selected]);result(true);}
       if (b.id==="routes"){const menu=document.querySelector("#review");menu.hidden=!menu.hidden;b.setAttribute("aria-expanded",String(!menu.hidden));if(!menu.hidden)menu.focus();}
@@ -2190,7 +2263,7 @@ window.VSScrub = (function () {
         votes = {};
         notes = {}; rounds = []; roundIndex = 0; polishPrefs={spacing:true,readable:true};
         answers = [];
-        replyDrafts = [];
+        replyDrafts = []; customReplies = []; comparing = false;
         active = null;
         output = "";
         pad();
