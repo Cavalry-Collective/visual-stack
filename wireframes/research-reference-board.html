@@ -5,6 +5,25 @@
     content="width=device-width,initial-scale=1"
   />
   <title>Research · Visual Stack</title>
+  <style id="study-styles">
+    .study { display:block; position:relative; overflow:hidden; isolation:isolate; height:clamp(80px,9vh,106px); border-radius:4px; color:#1e2523; font:500 10px/1.3 system-ui; text-align:left; }
+    .study b,.study em,.study span { font-style:normal; }.study b { letter-spacing:-.03em; }
+    .study .mini-page { display:block; position:absolute; background:#fffdf7; border:1px solid #20202022; box-shadow:0 5px 10px #20202018; padding:8px; }
+    .mini-list { display:grid; gap:3px; margin-top:4px; }.mini-list span { display:block; font-size:8px; }
+    .study-plan { background:#bcd7bd; }.study-plan .mini-page { inset:12% 13% -12% 12%; rotate:-4deg; }.study-plan b { font:700 14px Georgia; }
+    .study-guide { background:#e8c3a7; }.study-guide .mini-page { inset:12% 20% -18% 16%; rotate:4deg; }
+    .study-guide b {font:italic 19px/1 Georgia;display:block; }.study-guide em { display:inline-block;margin-top:7px;border:1px solid #865438;padding:2px 6px;color:#623718; }
+    .study-library { background:#272b46; display:flex; align-items:flex-end;justify-content:center;gap:6px; }
+    .study-library .phone { display:block; width:24%; height:82%; border:3px solid #171a29; border-radius:9px 9px 0 0;background:#f7f8ef;padding:6px 3px; }
+    .phone:nth-child(2){height:95%}.phone i{display:block;height:42%;background:#a5a0eb;border-radius:3px;margin:5px 0}.phone:nth-child(2) i{background:#e5b75e}.phone:nth-child(3) i{background:#db938d}
+    .study-book { background:#c9c9bd; }.study-book .mini-page { inset:10% 10% -8% 25%; rotate:-4deg; border-left:7px solid #33382f; }.study-book b{font:700 15px Georgia}
+    .study-map {background-color:#f5ddb0;background-image:radial-gradient(#bba985 1px,transparent 1px);background-size:7px 7px}
+    .study-map::before {content:"";position:absolute;inset:30% 22%;border:1px solid #746553;transform:skew(-18deg)}
+    .sticky { position:absolute;padding:6px;color:#3d3430;box-shadow:1px 2px 2px #463a2836;font:italic 11px Georgia; }.sticky:nth-child(1){top:12%;left:10%;background:#f9bf76;rotate:-6deg}.sticky:nth-child(2){top:48%;left:38%;background:#f2a8ad;rotate:4deg}.sticky:nth-child(3){top:16%;right:7%;background:#bad6b3;rotate:7deg}
+    .study-collect {background:#b8cada;display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:8px 16px;align-items:center}
+    .study-collect .swatch {height:88%;background:repeating-radial-gradient(ellipse at 100% 100%,#315d7e 0 8px,#a6c9d0 9px 16px);rotate:-4deg;border:4px solid #fdfbf6}
+    .study-collect b {padding:9px 5px;background:#fdfbf6;font:italic 16px/1.1 Georgia;rotate:5deg;}
+  </style>
   <style>
 /* vstack:shell tokens */
 /* One palette for every vstack page. Roles, not colours: a page asks for
@@ -219,8 +238,7 @@
     .collapse {
       animation: collapse 0.45s ease-in forwards;
     }
-    .inside-review > #top { display: none; }
-    body:not(.inside-review) .plane { height: calc(100dvh - 46px); }
+    #top .brand b { display: block; }
     #top .sep:has(+ .linkdot[hidden]) { display: none; }
     #top .cog { min-width: 32px; padding: 0; }
     .research-strokes { display: grid; gap: 2px; width: 30px; margin: 0 auto 16px; }
@@ -250,8 +268,8 @@
       padding: 0;
     }
     .plane {
-      height: 100vh;
-      height: 100dvh;
+      height: calc(100vh - 46px);
+      height: calc(100dvh - 46px);
       overflow: auto;
       position: relative;
       display: flex;
@@ -639,6 +657,50 @@
       .field .tile .info { display: none; }
     }
     [role="alert"]:not(:empty) {color:var(--ink);border-left:3px solid var(--brand);padding-left:8px;}
+    /* The scratchpad opens like a sheet of stationery. The plane uses the same ink and paper. */
+    #pad { max-width: 760px; margin: clamp(48px, 12vh, 128px) auto; }
+    #pad .research-strokes { margin: 0 0 24px; }
+    #pad h1 { font: 400 clamp(42px, 5.8vw, 80px)/1.03 Georgia, serif; letter-spacing: -.055em; margin: 0 0 32px; }
+    #pad .paper { border-radius: 5px; padding: clamp(18px, 3vw, 36px); box-shadow: 0 4px 0 -1px var(--surface), 0 5px 0 var(--line-2), var(--shadow-pop); }
+    #pad textarea { font-size: clamp(17px, 2vw, 22px); background: repeating-linear-gradient(transparent 0 37px, var(--line) 37px 38px); line-height: 38px; min-height: 152px; }
+    #pad footer { margin-top: 18px; }
+    #pad .upload { width:auto; position:relative; }
+    .stage-art { display: grid; grid-template-columns: repeat(3, 1fr); width: min(360px, 88%); height: 86px; margin: 0 auto 30px; align-items: center; }
+    .stage-art span { display:grid; place-items:center; padding: 12px 5px; border: 1px solid var(--line-2); background:var(--surface); color:var(--ink); box-shadow:var(--shadow); font:600 12px/1.3 var(--mono); transform:rotate(var(--tilt)); }
+    .stage-art span:nth-child(1) { --tilt:-7deg; }.stage-art span:nth-child(2) { --tilt:1deg; }.stage-art span:nth-child(3) { --tilt:7deg; }
+    .scene { margin: clamp(50px,15vh,160px) auto; }
+    .scene h2 { font:400 clamp(32px,4vw,54px)/1.08 Georgia,serif; letter-spacing:-.04em; }
+    .work .done { color:var(--ink); }.work .done::before { content:"✓ "; }
+    .plane { overflow:hidden; background:var(--paper); animation:none; }
+    .plane > .row { flex:none; flex-wrap:nowrap; padding:8px clamp(10px,2vw,28px); gap:12px; }
+    .plane > .row h2 { font:500 clamp(20px,2.1vw,32px)/1.1 Georgia,serif; letter-spacing:-.035em; }
+    .plane > .row div { flex:1; }.plane .counter { font:500 11px/1.2 var(--mono); color:var(--ink-3); }
+    .map-scroll { flex:1; min-height:0; overflow:auto; overscroll-behavior:contain; }
+    .plane .field { display:block; isolation:isolate; margin:0; padding:0; min-height:620px; min-width:980px; height:100%; background-color:var(--surface-2); background-image:radial-gradient(var(--line-2) .8px,transparent 1px); background-size:17px 17px; perspective:none; }
+    .field::before,.field::after { background:var(--ink-3); opacity:.4; }
+    .axis-label { position:absolute; z-index:1; padding:3px 6px; background:var(--surface-2); color:var(--ink-2); font:600 10px/1.3 var(--mono); letter-spacing:.08em; text-transform:uppercase; }
+    .axis-n,.axis-s { left:50%; translate:-50% 0; }.axis-n{top:8px}.axis-s{bottom:8px}
+    .axis-w,.axis-e { top:50%; translate:0 -50%; }.axis-w{left:8px}.axis-e{right:8px}
+    .plane .tile { position:absolute; left:var(--x); top:var(--y); translate:-50% -50%; width:clamp(202px,16vw,250px); border-radius:8px; transform:none; }
+    .plane .tile > button { padding:7px 7px 5px; border-radius:8px; }
+    .plane .tile strong { display:block; font:600 16px/1.25 var(--font); letter-spacing:-.025em; margin:7px 4px 1px; }
+    .plane .tile small { margin:0 4px; font:500 11px/1.4 var(--mono); }
+    .plane .card-actions { display:grid;grid-template-columns:1fr 1fr auto;gap:3px;padding:3px 7px 7px; }
+    .plane .card-actions button {padding-inline:3px;min-width:0;letter-spacing:-.015em;}.card-actions button { white-space:nowrap; font-size:11px; border-radius:5px; }
+    .map-footer { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:6px 14px; background:var(--surface); border-top:1px solid var(--line); font-size:12px; }
+    .map-nav { display:flex; gap:3px; }.map-nav button { border:0; padding:5px 8px; background:transparent; color:var(--ink-2); font-size:12px; }
+    .map-nav button:focus-visible,.map-nav button:hover { background:var(--brand-soft); }
+    .detail .study { height:130px; margin:6px 0 14px; }.detail p { margin:10px 0; }.detail .source-note { color:var(--ink-3); font:500 11px var(--mono); }
+    .choice-context { display:flex; gap:6px; flex-wrap:wrap;margin:8px 0 18px; }.choice-context span { display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:20px;padding:4px 9px;background:var(--surface);font-size:12px; }.choice-context i{width:9px;height:9px;background:var(--tint);border-radius:50%}
+    .conversation legend {font:400 clamp(26px,3vw,40px)/1.1 Georgia,serif;letter-spacing:-.035em;}.conversation .choice {border-radius:6px;}
+    @media(min-width:901px){.map-nav {display:none}}
+    @media(max-width:900px){.map-footer {flex-direction:column;align-items:flex-start;gap:0}.map-nav {width:100%;overflow-x:auto}.map-nav button {min-height:44px;flex-shrink:0}.plane>.row small{display:none}}
+    @media(max-width:520px){.plane>.row {gap:5px}.plane>.row button {font-size:12px;padding:8px}.plane>.row h2 {font-size:21px}.plane .tile{width:205px}.map-footer{padding:2px 6px}.map-footer>span{display:none}#pad{margin:9vh auto}.map-scroll .tile .info{display:none}}
+    @media(prefers-reduced-motion:no-preference){
+      .stage-art span { animation: gather .38s ease-out backwards; }.stage-art span:nth-child(2){animation-delay:45ms}.stage-art span:nth-child(3){animation-delay:90ms}
+      @keyframes gather {from{opacity:0;transform:translateY(12px) scale(.92)}}
+      .choice-context { animation:show-detail .2s ease-out; }
+    }
   </style>
   <style>
     /* vstack:shell css */
@@ -1431,9 +1493,6 @@ window.VSScrub = (function () {
     const app = document.querySelector("#app"),
       stage = document.querySelector("#pageEyebrow");
     VSShell.init({ name: "Research", defaultLang: "en" });
-    // The Review workspace already provides the product bar around its preview.
-    const insideReview = window.frameElement?.id === "frame";
-    document.body.classList.toggle("inside-review", insideReview);
     let firstScratchpad = true;
     const refs = [
       [
@@ -1553,7 +1612,7 @@ window.VSScrub = (function () {
     function pad() {
       screen(
         "Research scratchpad",
-        `<form class="sheet" id="pad"><span class="research-strokes${firstScratchpad ? " enter" : ""}" aria-hidden="true"><i></i><i></i><i></i></span><h1>What’s on your mind?</h1><div class="paper"><textarea id="thought" aria-label="Idea and links" placeholder="Sketch out an idea. Paste a link. Start anywhere."></textarea><div class="attachments" id="attachments"></div><div id="upload-status" role="alert"></div><footer><label class="upload">＋ Reference images<input class="file" type="file" multiple accept="image/png,image/jpeg,image/gif,image/webp,image/avif" id="files"></label><button class="primary" id="begin" disabled>Research idea →</button></footer></div></form>`,
+        `<form class="sheet" id="pad"><span class="research-strokes${firstScratchpad ? " enter" : ""}" aria-hidden="true"><i></i><i></i><i></i></span><h1>What’s on your mind?</h1><div class="paper"><textarea id="thought" aria-label="Idea and links" placeholder="Sketch out an idea. Paste a link. Start anywhere."></textarea><div class="attachments" id="attachments"></div><div id="upload-status" role="alert"></div><footer><label class="upload">+ Reference images<input class="file" type="file" multiple accept="image/png,image/jpeg,image/gif,image/webp,image/avif" id="files"></label><button class="primary" id="begin" disabled>Research idea →</button></footer></div></form>`,
       );
       firstScratchpad = false;
       document.querySelector("#thought").value = brief;
@@ -1574,13 +1633,13 @@ window.VSScrub = (function () {
     function transition(execution) {
       screen(
         execution ? "Execution preview" : "Research preview",
-        `${backButton}<section class="scene" role="status"><div class="orb"></div><h2>${execution ? "Building your mockup" : "Exploring references"}</h2><div class="work">${(execution ? ["Plan layout", "Compose HTML", "Prepare preview"] : ["Explore domain", "Compare solutions", "Map patterns"]).map((s) => "<span>" + s + "</span>").join("")}</div><p class="muted">${execution ? "Local HTML generation" : "Prototype walkthrough using six curated public sources"}</p></section>`,
+        `${backButton}<section class="scene" role="status"><div class="stage-art" aria-hidden="true">${(execution ? ["Layout", "Components", "Preview"] : ["Sources", "Patterns", "Position"]).map(label => `<span>${label}</span>`).join("")}</div><h2>${execution ? "Building your mockup" : "Exploring references"}</h2><div class="work">${(execution ? ["Plan layout", "Compose HTML", "Prepare preview"] : ["Explore domain", "Compare solutions", "Map patterns"]).map((s) => "<span>" + s + "</span>").join("")}</div><p class="muted">${execution ? "Local HTML generation" : "Prototype walkthrough using six curated public sources"}</p></section>`,
       );
       const steps = [...document.querySelectorAll(".work span")];
       steps[0].className = "active";
       let i = 0;
       pendingTransition = setInterval(() => {
-        steps[i].className = "";
+        steps[i].className = "done";
         i++;
         if (i === steps.length) {
           clearInterval(pendingTransition);
@@ -1611,18 +1670,38 @@ window.VSScrub = (function () {
         ], { duration: 360, easing: "ease-out" });
       }
     }
+    // Editorial positions on the familiar–exploratory and structured–open axes.
+    const positions = [[17, 24], [46, 18], [78, 29], [22, 74], [52, 80], [82, 71]];
+    function study(index) {
+      const studies = [
+        ['plan', '<span class="mini-page"><b>Project plan</b><span class="mini-list"><span>☑ Kickoff</span><span>☑ Research</span><span>□ Design review</span></span></span>'],
+        ['guide', '<span class="mini-page"><b>Proposal</b><span>Scope &amp; deliverables</span><br><em>Review &amp; sign</em></span>'],
+        ['library', '<span class="phone">Browse<i></i>Library</span><span class="phone">Explore<i></i>Details</span><span class="phone">Saved<i></i>Boards</span>'],
+        ['book', '<span class="mini-page"><b>Handbook</b><span class="mini-list"><span>↳ Getting started</span><span>↳ Team rituals</span><span>↳ Resources</span></span></span>'],
+        ['map', '<span class="sticky">Question</span><span class="sticky">Explore</span><span class="sticky">Test</span>'],
+        ['collect', '<span class="swatch"></span><b>Collected<br>forms.</b>'],
+      ];
+      return `<span class="study study-${studies[index][0]}" aria-hidden="true">${studies[index][1]}</span>`;
+    }
+    function referenceCard([name,title,usp,features,,tint], i) {
+      const [x,y] = positions[i];
+      return `<article class="tile" style="--x:${x}%;--y:${y}%;--tint:${tint}"><button data-card="${i}" aria-pressed="${active === i}">${study(i)}<strong>${title}</strong><small>${name}</small></button><div class="actions card-actions" aria-label="Feedback on ${title}">${cardActions(i)}</div><div class="inline-note"></div><div class="info">${usp}<br><b>${features}</b></div></article>`;
+    }
     function plane() {
+      const oldMap = document.querySelector('.map-scroll');
+      const left = oldMap?.scrollLeft || 0, top = oldMap?.scrollTop || 0;
       const total = Object.keys(votes).length;
-      screen(
-        "Reference plane",
-        `<section class="plane"><div class="row">${backButton}<div><h2>Reference plane</h2><small>Pick what you’d like to see more or less of.</small></div><button id="refine" class="primary" ${total ? "" : "disabled"}>Refine selection →</button></div><div class="axes"><span>↑ Structured</span><span>${total} of 6 reviewed</span></div><div class="field">${refs.map(([name, title, usp, features, url, tint], i) => `<article class="tile" style="--depth:${[4, -35, 0, -20, 8, -30][i]}px;--angle:${[-2, 1, -1, 1, -1, 2][i]}deg;--tint:${tint}"><button data-card="${i}" aria-pressed="${active === i}"><span class="art" aria-hidden="true"><i></i><i></i><i></i></span><strong>${title}</strong><small>${name}</small></button><div class="actions card-actions" aria-label="Feedback on ${title}">${cardActions(i)}</div><div class="inline-note"></div><div class="info">${usp}<br><b>${features}</b></div></article>`).join("")}</div><div class="axes"><span>← Familiar</span><span>Exploratory →</span></div><small>↓ Open-ended</small><div id="detail"></div></section>`,
-      );
+      screen("Reference plane", `<section class="plane"><div class="row">${backButton}<div><h2>Reference plane</h2><small>Explore a pattern. Choose what fits.</small></div><span class="counter">${total}/${refs.length}</span><button id="refine" class="primary" ${total ? "" : "disabled"}>Refine selection →</button></div>
+        <div class="map-scroll" tabindex="0" aria-label="Reference map, scroll to explore"><div class="field">
+        <span class="axis-label axis-n">Structured</span><span class="axis-label axis-w">Familiar</span><span class="axis-label axis-e">Exploratory</span><span class="axis-label axis-s">Open-ended</span>
+        ${refs.map(referenceCard).join('')}</div></div>
+        <div class="map-footer"><span>Six interface studies · placement reflects design interpretation</span><nav class="map-nav" aria-label="Find a reference">${refs.map(([name],i)=>`<button type="button" data-locate="${i}">${name}</button>`).join('')}</nav></div><div id="detail"></div></section>`);
+      document.querySelector('.map-scroll').scrollTo(left,top);
       if (active !== null) detail();
     }
     function detail() {
-      const [name, title, usp, features, url] = refs[active];
-      document.querySelector("#detail").innerHTML =
-        `<section class="detail"><small class="detail-source">${esc(name.toUpperCase())}</small><div class="row"><h3>${title}</h3><button type="button" data-back>Close ×</button><a href="${url}" target="_blank" rel="noopener">${name} source ↗</a></div><p>${usp} ${features}.</p><label>Why? <input id="reason" placeholder="Optional steering note" value="${esc(notes[active] || "")}"></label></section>`;
+      const [name,title,usp,features,url] = refs[active];
+      document.querySelector("#detail").innerHTML = `<section class="detail"><small class="detail-source">${name.toUpperCase()}</small><div class="row"><h3>${title}</h3><button type="button" data-back>Close ×</button></div>${study(active)}<span class="source-note">Illustrated interface study</span><p>${usp}</p><p><b>${features}</b></p><p><a href="${url}" target="_blank" rel="noopener">Explore ${name} ↗</a></p><label>Why? <input id="reason" placeholder="Optional steering note" value="${esc(notes[active] || "")}"></label></section>`;
     }
     function picks() {
       return refs
@@ -1633,9 +1712,7 @@ window.VSScrub = (function () {
       const kept = picks();
       return [
         kept.length
-          ? "What should survive from " +
-            kept.map(({ r }) => r[1]).join(" and ") +
-            "?"
+          ? "Which pattern should lead the design?"
           : "What direction should replace the ideas you passed on?",
         "Who needs “" +
           (answers[0]?.a || "").slice(0, 75) +
@@ -1666,6 +1743,7 @@ window.VSScrub = (function () {
         "Refinement",
         `<section class="conversation">${backButton}
         <p class="muted">Narrow the brief · ${step + 1} of 3</p><div class="question-progress" aria-hidden="true">${[0, 1, 2].map(i => `<i class="${i === step ? "filled current" : i < step ? "filled" : ""}"></i>`).join("")}</div>
+        ${picks().length ? `<div class="choice-context" aria-label="Selected references">${picks().map(({r}) => `<span><i aria-hidden="true" style="--tint:${r[5]}"></i>${esc(r[0])}</span>`).join("")}</div>` : ""}
         <form class="paper" id="chat"><fieldset><legend>${esc(question())}</legend>
         ${options.map((value) => `<label class="choice"><input type="radio" name="choice" required value="${esc(value)}" ${draft === value ? "checked" : ""}>${esc(value)}</label>`).join("")}
         <label class="choice"><input type="radio" name="choice" value="" required ${custom ? "checked" : ""}>Write my own answer</label>
@@ -1678,16 +1756,27 @@ window.VSScrub = (function () {
       return chosen?.value || document.querySelector("#reply").value.trim();
     }
     function build() {
-      const selected = picks(),
-        title = esc(
-          brief
-            .trim()
-            .split(/[\n.!?]/)[0]
-            .slice(0, 88) || "Project workspace",
-        ),
-        rows = selected.map(({ r, i }) => [r[1], notes[i] || r[2]]);
-      if (!rows.length) rows.push(["Next step", answers[0].a]);
-      return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><style>*{box-sizing:border-box}body{margin:0;background:#f4f5ef;color:#1d302c;font:16px/1.55 system-ui}header,main{padding:18px clamp(18px,6vw,80px)}header{border-bottom:1px solid #ced8ce}main{max-width:1280px;margin:auto}.hero{margin:30px 0;padding:clamp(22px,5vw,64px);border-radius:20px;background:#24453e;color:white}.hero h1{font:normal clamp(36px,6vw,80px)/1.05 Georgia;margin:12px 0;overflow-wrap:anywhere}.hero img{float:right;width:28%;max-height:160px;object-fit:cover;border-radius:10px;margin:0 0 12px 16px}.hero p{max-width:62ch}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:16px}article,details{padding:22px;border:1px solid #cbd5cb;background:white;border-radius:12px}summary{cursor:pointer;font-weight:bold}h2{font:32px Georgia}p{overflow-wrap:anywhere}</style><header><b>Project workspace</b></header><main><section class="hero">${photos[0] ? `<img alt="Project reference" src="${photos[0].url}">` : ""}<h1>${title}</h1><p>${esc(answers[1].a)}</p></section><details><summary>${esc(answers[2].a)}</summary><p>${esc(answers[0].a)}</p></details><h2>Project resources</h2><div class="grid">${rows.map(([n, d]) => `<article><h3>${esc(n)}</h3><p>${esc(d)}</p></article>`).join("")}</div></main></html>`;
+      const selected = picks();
+      const title = brief.trim().split(/[\n.!?]/)[0].slice(0,88) || "Project workspace";
+      const action = answers[2].a;
+      const layout = action === "Compare alternatives" ? "compare"
+        : action === "Save a reference" ? "collection"
+        : action === "Approve a direction" ? "review"
+        : selected.some(({i}) => i === 2 || i === 5) ? "collection" : "review";
+      const cards = selected.map(({r,i}) => ({index:i,name:r[0],title:r[1],body:notes[i] || r[2],features:r[3],source:r[4],color:r[5]}));
+      if (!cards.length) cards.push({name:"Your brief",title:"New direction",body:answers[0].a,features:"",source:"",color:"#d2cec0"});
+      const sectionTitle = {compare:"Compare directions",collection:"Reference collection",review:"Direction for review"}[layout];
+      const reference = photos[0] ? `<img class="cover" alt="Uploaded project reference" src="${esc(photos[0].url)}">` : "";
+      const studyStyles = document.querySelector("#study-styles").textContent;
+      function cardControl(c) {
+        if (layout === "compare") return "";
+        const save = layout === "collection";
+        return `<label class="pick"><input type="${save ? "checkbox" : "radio"}" name="direction"><span>${save ? "Save reference" : "Choose direction"}</span><b>${save ? "Saved" : "Selected"}</b></label>`;
+      }
+      return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><style>${studyStyles}
+        *{box-sizing:border-box}body{margin:0;color:#242725;background:#f8f7f2;font:16px/1.5 system-ui,sans-serif}main{max-width:1140px;margin:auto;padding:clamp(18px,4vw,58px)}h1,h2,h3,p{margin:0;overflow-wrap:anywhere}header{display:flex;align-items:center;gap:9px;padding:14px clamp(18px,4vw,58px);border-bottom:1px solid #cfcec5;font:600 12px system-ui}.mark{width:15px;height:15px;display:inline-block;background:repeating-linear-gradient(#363c35 0 3px,transparent 3px 5px)}.intro{display:grid;grid-template-columns:minmax(0,2fr) minmax(160px,1fr);align-items:end;gap:28px;padding:16px 0 32px;border-bottom:1px solid #bfc2b7}.intro h1{font:normal clamp(38px,5vw,74px)/.98 Georgia,serif;letter-spacing:-.055em}.audience{margin-top:10px;color:#515a4f}.cover{width:100%;max-height:185px;object-fit:cover;border-radius:4px}.intro a{display:inline-block;background:#303b32;color:white;padding:9px 15px;border-radius:3px;text-decoration:none}.content{padding:24px 0}.content h2{font:normal 29px Georgia;margin-bottom:18px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:12px}article{position:relative;padding:20px;background:white;border:1px solid #cccec5;border-top:6px solid var(--tint)}article small,.label{font:600 10px/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.1em;color:#536052}article h3{font:normal 25px/1.1 Georgia;margin:8px 0}article p{margin:8px 0}a{color:#334f3c}summary{cursor:pointer;font-weight:600}details{margin:20px 0;padding:14px 0;border-block:1px solid #d1d2ca}details p{padding:10px 0}.compare article{border-top-width:10px}.compare article dl{border-top:1px solid #d1d2ca;padding-top:10px}.compare dt{font-weight:bold;font-size:12px}.compare dd{margin:4px 0 12px}.collection .cards{grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr))}.collection article::before{content:"";display:block;height:70px;background:repeating-linear-gradient(135deg,var(--tint) 0 8px,transparent 8px 9px);margin:-12px -12px 12px}.review .cards{display:block}.review article{margin:8px 0;border-top-width:1px;border-left:5px solid var(--tint)}@media(max-width:580px){.intro{grid-template-columns:1fr;gap:12px}}
+        article .study{height:108px;margin:-12px -12px 14px}.collection article::before{display:none}.pick{display:flex;gap:6px;align-items:center;margin-top:12px}.pick input{width:18px;height:18px;accent-color:#344637}.pick b{display:none}.pick:has(input:checked) b{display:inline}.pick:has(input:checked) span{display:none}.review article:has(:checked){border-left-color:#344637;background:#f2f7ee}.collection article:has(:checked){outline:2px solid #344637}.collection .study{height:150px}.review article .study{float:right;width:clamp(100px,25%,180px);height:100px;margin:0 0 10px 18px}.review article{display:flow-root}.compare .cards{align-items:stretch}.compare article{display:flex;flex-direction:column}.compare article a{margin-top:auto}
+        </style><body class="${layout}"><header><i class="mark" aria-hidden="true"></i>${esc(sectionTitle)}</header><main><section class="intro"><div><h1>${esc(title)}</h1><p class="audience">${esc(answers[1].a)}</p></div><div>${reference}<a href="#directions">${esc(action)} ↓</a></div></section><section class="content" id="directions"><h2>${sectionTitle}</h2><div class="cards">${cards.map(c=>`<article style="--tint:${c.color}">${c.index !== undefined ? study(c.index) : ""}<small>${esc(c.name)}</small><h3>${esc(c.title)}</h3>${layout==="compare" ? `<dl><dt>Direction</dt><dd>${esc(c.body)}</dd><dt>Pattern</dt><dd>${esc(c.features || c.title)}</dd></dl>` : `<p>${esc(c.body)}</p>`}${c.source ? `<a href="${c.source}" target="_blank" rel="noopener">View source ↗</a>` : ""}${cardControl(c)}</article>`).join("")}</div><details><summary>Design brief</summary><p>${esc(answers[0].a)}</p></details></section></main></body></html>`;
     }
     function result(justBuilt = false) {
       output = build();
@@ -1799,6 +1888,11 @@ window.VSScrub = (function () {
         }
         return;
       }
+      if (b.dataset.locate !== undefined) {
+        const target = document.querySelector(`[data-card="${b.dataset.locate}"]`);
+        target.focus({ preventScroll:true });
+        target.scrollIntoView({ block:"center", inline:"center", behavior:"instant" });
+      }
       if (b.dataset.card !== undefined) {
         active = Number(b.dataset.card);
         plane();
@@ -1822,7 +1916,23 @@ window.VSScrub = (function () {
           note.querySelector("input").focus();
         } else action.focus();
       }
-      if (b.id === "refine") chat();
+      if (b.id === "refine") {
+        const map = document.querySelector(".plane");
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches || !map.animate) {
+          chat();
+        } else {
+          map.inert = true;
+          const cards = [...map.querySelectorAll(".tile")];
+          const animations = cards.map((card, i) => {
+            const kept = votes[i] === "More like this" || votes[i] === "Steer";
+            return card.animate([
+              { opacity: 1, transform: "none" },
+              { opacity: 0, transform: kept ? "translateY(-18px) scale(.95)" : "scale(.8)" },
+            ], { duration: kept ? 230 : 150, easing: "ease-in", fill: "forwards" }).finished;
+          });
+          Promise.allSettled(animations).then(() => { if (map.isConnected) chat(); });
+        }
+      }
       if (
         b.id === "restart" &&
         confirm("Discard this brief, feedback, and mockup?")
