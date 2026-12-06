@@ -599,6 +599,7 @@
       padding: 6px;
       flex: auto;
     }
+    .card-actions button[aria-pressed="true"]::before { content: "✓ "; }
     .card-actions button[aria-pressed="true"],
     .choice:has(:checked) {
       background: var(--brand-soft);
@@ -771,7 +772,7 @@
         i++;
         if (i === steps.length) {
           clearInterval(pendingTransition);
-          execution ? result() : plane();
+          execution ? result() : revealPlane();
         } else steps[i].className = "active";
       }, 700);
     }
@@ -783,6 +784,20 @@
             `<button type="button" data-index="${index}" data-vote="${label}" aria-pressed="${votes[index] === label}">${label}</button>`,
         )
         .join("");
+    }
+    function revealPlane() {
+      plane();
+      if (!window.matchMedia || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const field = document.querySelector(".field").getBoundingClientRect();
+      for (const card of document.querySelectorAll(".tile")) {
+        const rect = card.getBoundingClientRect();
+        const x = field.left + field.width / 2 - rect.left - rect.width / 2;
+        const y = field.top + field.height / 2 - rect.top - rect.height / 2;
+        card.animate([
+          { transform: `translate(${x}px,${y}px) scale(.1)`, opacity: 0 },
+          { transform: getComputedStyle(card).transform, opacity: 1 }
+        ], { duration: 360, easing: "ease-out" });
+      }
     }
     function plane() {
       const total = Object.keys(votes).length;
@@ -948,12 +963,16 @@
       }
       if (b.dataset.vote) {
         const index = Number(b.dataset.index);
+        const changed = votes[index] !== b.dataset.vote;
         votes[index] = b.dataset.vote;
         active = null;
         plane();
         const action = document.querySelector(
           `[data-index="${index}"][data-vote="${b.dataset.vote}"]`,
         );
+        if (changed && window.matchMedia && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          action.animate([{ transform: "scale(.85)" }, { transform: "scale(1)" }], { duration: 150 });
+        }
         if (b.dataset.vote === "Steer") {
           const note = action.closest(".tile").querySelector(".inline-note");
           note.innerHTML = `<label>What would you change?<input data-note="${index}" value="${esc(notes[index] || "")}"></label>`;
