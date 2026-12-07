@@ -365,7 +365,6 @@
     .tile:focus-within,
     .tile:hover {
       z-index: 3;
-      transform: translateZ(20px);
     }
     .tile > button {
       display: block;
@@ -456,20 +455,16 @@
       border-radius: 5px;
       margin: 10px 0;
     }
-    .work {
-      display: flex;
-      justify-content: center;
-      gap: 16px;
-      flex-wrap: wrap;
-    }
-    .work span {
-      padding: 12px;
-      border-bottom: 3px solid #bac8b6;
-    }
-    .work .active {
-      border-color: var(--brand);
-      font-weight: bold;
-    }
+    /* Every step keeps a fixed marker slot and one weight, so no label moves when the state changes. */
+    .work { display: grid; grid-auto-flow: column; grid-auto-columns: max-content; justify-content: center; gap: 16px; }
+    .work span { display: grid; grid-template-columns: 16px auto; align-items: center; column-gap: 8px; padding: 12px; border-bottom: 2px solid var(--line-2); color: var(--ink-3); font-weight: 500; text-align: left; }
+    .work span::before { content: ""; width: 8px; height: 8px; justify-self: center; }
+    .work .active { border-color: var(--brand); color: var(--ink); }
+    .work .active::before { background: var(--brand); border-radius: 2px; }
+    .work .done { border-color: var(--ink); color: var(--ink); }
+    .work .done::before { content: "\2713"; width: auto; height: auto; background: none; }
+    .scene .muted { margin-top: 16px; }
+    @media (max-width: 520px) { .work { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: minmax(0, 240px); } }
     iframe {
       width: 100%;
       height: 62vh;
@@ -687,26 +682,39 @@
     .other-tab p { margin: 0 0 8px; font: 400 14px/1.5 var(--font); }
     .other-tab div { display: flex; gap: 8px; flex-wrap: wrap; }
     .other-tab button { min-height: 44px; }
-    .stage-art { display: grid; grid-template-columns: repeat(3, 1fr); width: min(360px, 88%); height: 86px; margin: 0 auto 30px; align-items: center; }
-    .stage-art span { display:grid; place-items:center; padding: 12px 5px; border: 1px solid var(--line-2); background:var(--surface); color:var(--ink); box-shadow:var(--shadow); font:600 12px/1.3 var(--mono); transform:rotate(var(--tilt)); }
-    .stage-art span:nth-child(1) { --tilt:-7deg; }.stage-art span:nth-child(2) { --tilt:1deg; }.stage-art span:nth-child(3) { --tilt:7deg; }
+    /* The build scene draws the Visual Stack mark: one bar per finished step, the red block last. The first span is the bottom bar. */
+    .stage-art.stack { display: flex; flex-direction: column-reverse; align-items: stretch; gap: 8px; width: 144px; margin: 0 auto 32px; }
+    .stage-art.stack span { position: relative; display: grid; place-items: center; height: 40px; border-radius: 4px; background: var(--ink); color: var(--surface); font: 600 12px/1 var(--mono); opacity: 0; overflow: hidden; }
+    .stage-art.stack span:nth-child(3) { padding-right: 23%; }
+    .stage-art.stack span.in { opacity: 1; }
+    .stage-art.stack span.lift { transform: translateY(-8px) rotate(var(--lean)); box-shadow: var(--shadow-pop); }
+    .stage-art.stack span:nth-child(1) { --lean: -3deg; }.stage-art.stack span:nth-child(2) { --lean: 2deg; }.stage-art.stack span:nth-child(3) { --lean: -2deg; }
+    .stage-art.stack i { position: absolute; inset: 0 0 0 auto; width: 23%; background: var(--brand); opacity: 0; }
+    .stage-art.stack i.in { opacity: 1; }
+    /* Research quotes the brief and stacks each source as it arrives, first source at the bottom, like the bars of the mark. */
+    .scene-label { margin: 0 0 4px; color: var(--ink-3); font: 600 12px/1.25 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+    .scene-brief { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; max-width: 46ch; margin: 0 auto 16px; padding: 0 24px; color: var(--ink-2); font: 400 14px/1.5 var(--font); text-align: center; }
+    .found { display: flex; flex-direction: column-reverse; gap: 4px; width: min(360px, calc(100% - 48px)); height: 188px; margin: 0 auto 24px; padding: 0; list-style: none; }
+    .found li { position: relative; flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 28px; padding: 0 12px; background: var(--ink); color: var(--surface); font: 600 12px/1.25 var(--font); }
+    .found li small { color: inherit; opacity: .72; font: 500 12px/1.25 var(--mono); }
+    .found li.newest { padding-right: 24px; }
+    .found li.newest::after { content: ""; position: absolute; inset: 0 0 0 auto; width: 12px; background: var(--brand); }
     .scene { margin: clamp(50px,15vh,160px) auto; }
     .scene h2 { font:700 clamp(22px,3vw,28px)/1.2 var(--font); letter-spacing:-.02em; }
-    .work .done { color:var(--ink); }.work .done::before { content:"✓ "; }
     .plane { overflow:hidden; background:var(--paper); animation:none; }
     .plane > .row { flex:none; flex-wrap:nowrap; padding:8px clamp(10px,2vw,28px); gap:12px; }
     .plane > .row h2 { font:700 20px/1.3 var(--font); letter-spacing:-.01em; }
-    .plane > .row div { flex:1; }.plane .counter { font:500 11px/1.2 var(--mono); color:var(--ink-3); }
+    .plane > .row div { flex:1; }.plane .counter { font:500 12px/1.3 var(--font); color:var(--ink-2); }
     .map-scroll { flex:1; min-height:0; overflow:auto; overscroll-behavior:contain; }
     .plane .field { display:block; isolation:isolate; margin:0; padding:0; min-height:620px; min-width:980px; height:100%; background-color:var(--surface-2); background-image:radial-gradient(var(--line-2) .8px,transparent 1px); background-size:17px 17px; perspective:none; }
     .field::before,.field::after { background:var(--ink-3); opacity:.4; }
-    .axis-label { position:absolute; z-index:1; padding:3px 6px; background:var(--surface-2); color:var(--ink-2); font:600 10px/1.3 var(--mono); letter-spacing:.08em; text-transform:uppercase; }
+    .axis-label { position:absolute; z-index:1; padding:3px 6px; background:var(--surface-2); color:var(--ink-2); font:600 12px/1.3 var(--mono); letter-spacing:.08em; text-transform:uppercase; }
     .axis-n,.axis-s { left:50%; translate:-50% 0; }.axis-n{top:8px}.axis-s{bottom:8px}
     .axis-w,.axis-e { top:50%; translate:0 -50%; }.axis-w{left:8px}.axis-e{right:8px}
     .plane .tile { position:absolute; left:var(--x); top:var(--y); translate:-50% -50%; width:clamp(202px,16vw,250px); border-radius:8px; transform:none; }
     .plane .tile > button { padding:7px 7px 5px; border-radius:8px; }
     .plane .tile strong { display:block; font:600 16px/1.25 var(--font); letter-spacing:-.025em; margin:7px 4px 1px; }
-    .plane .tile small { margin:0 4px; font:500 11px/1.4 var(--mono); }
+    .plane .tile small { margin:0 4px; font:500 12px/1.4 var(--mono); }
     .plane .card-actions { display:grid;grid-template-columns:1fr 1fr auto;gap:3px;padding:3px 7px 7px; }
     .plane .card-actions button {padding-inline:3px;min-width:0;letter-spacing:-.015em;}.card-actions button { white-space:nowrap; font-size:11px; border-radius:5px; }
     .map-footer { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:6px 14px; background:var(--surface); border-top:1px solid var(--line); font-size:12px; }
@@ -717,10 +725,8 @@
     .conversation legend {font:700 clamp(20px,2vw,24px)/1.3 var(--font);letter-spacing:-.01em;}.conversation .choice {border-radius:6px;}
     @media(min-width:901px){.map-nav {display:none}}
     @media(max-width:900px){.map-footer {flex-direction:column;align-items:flex-start;gap:0}.map-nav {width:100%;overflow-x:auto}.map-nav button {min-height:44px;flex-shrink:0}.plane>.row small{display:none}}
-    @media(max-width:520px){.plane>.row {gap:5px}.plane>.row button {font-size:12px;padding:8px}.plane>.row h2 {font-size:21px}.plane .tile{width:205px}.map-footer{padding:2px 6px}.map-footer>span{display:none}.sheet{margin:9vh auto}#pad footer{flex-direction:column;align-items:stretch;gap:8px}#pad footer .upload,#pad footer button{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px}.map-scroll .tile .info{display:none}}
+    @media(max-width:520px){.plane .tile{width:205px}.map-footer{padding:2px 6px}.map-footer>span{display:none}.sheet{margin:9vh auto}#pad footer{flex-direction:column;align-items:stretch;gap:8px}#pad footer .upload,#pad footer button{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px}.map-scroll .tile .info{display:none}}
     @media(prefers-reduced-motion:no-preference){
-      .stage-art span { animation: gather .38s ease-out backwards; }.stage-art span:nth-child(2){animation-delay:45ms}.stage-art span:nth-child(3){animation-delay:90ms}
-      @keyframes gather {from{opacity:0;transform:translateY(12px) scale(.92)}}
       .choice-context { animation:show-detail .2s ease-out; }
     }
     #top #pageEyebrow[hidden]{display:none}
@@ -1042,6 +1048,101 @@
     .gallery-detail .detail-source,.questions>.muted { font:600 12px/1.3 var(--mono);color:var(--ink-3);letter-spacing:.1em;text-transform:uppercase; }
     .gallery-detail .screen-sheet { border-color:var(--line);border-radius:10px;box-shadow:var(--shadow-pop); }
     @media(max-width:520px){.variant-bar [role=group] button{flex:1;min-height:40px}.research-progress ol{padding-inline:10px}}
+    /* Reference plane header: the count sits beside Refine, and moves under the title on a phone. */
+    .plane > .row > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: center; }
+    .plane > .row > div > h2, .plane > .row > div > small { grid-column: 1; }
+    .plane > .row .counter { grid-column: 2; grid-row: 1 / span 2; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+    .plane .counter .narrow { display: none; }
+    .pile { display: inline-flex; flex-direction: column-reverse; gap: 2px; width: 30px; }
+    .pile i { position: relative; height: 5px; border-radius: 1px; background: var(--line-2); overflow: hidden; }
+    .pile i.on { background: var(--ink); }
+    .pile i.top::after { content: ""; position: absolute; top: 0; bottom: 0; right: 0; width: 26%; background: var(--brand); }
+    @media (pointer: coarse) { .plane > .row [data-back], .plane > .row #refine { min-height: 44px; } }
+    @media (max-width: 520px) {
+      .plane > .row { gap: 8px; padding: 8px 12px; align-items: center; }
+      .plane > .row [data-back] { flex: none; width: 44px; height: 44px; padding: 0; font-size: 0; }
+      .plane > .row [data-back]::before { content: "←"; font-size: 16px; }
+      .plane > .row h2 { font-size: 20px; line-height: 1.25; white-space: nowrap; }
+      .plane > .row #refine { flex: none; min-height: 44px; padding: 8px 12px; font-size: 12px; }
+      .plane > .row > div { display: block; min-width: 0; }
+      .plane > .row .counter { display: flex; margin-top: 2px; }
+      .plane .counter .wide { display: none; }
+      .plane .counter .narrow { display: inline; }
+    }
+    /* The brief and the sample notice stay above the board, so references can be checked against what was asked. */
+    .plane-brief { flex: none; display: flex; align-items: center; gap: 12px; padding: 8px clamp(10px, 2vw, 28px); background: var(--surface); border-bottom: 1px solid var(--line); }
+    .plane-brief > b { flex: none; color: var(--ink-3); font: 600 12px/1.25 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+    .plane-brief p { flex: 1; min-width: 0; margin: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: var(--ink); font: 400 14px/1.5 var(--font); }
+    .plane-brief img { flex: none; width: 36px; height: 36px; object-fit: cover; border: 1px solid var(--line-2); border-radius: 4px; }
+    .plane-brief button { flex: none; }
+    @media (pointer: coarse) { .plane-brief button { min-height: 44px; } }
+    @media (max-width: 520px) { .plane-brief { gap: 8px; } .plane-brief > b { display: none; } .plane-brief p { font-size: 13px; } }
+    .plane-note { flex: none; margin: 0; padding: 8px clamp(10px, 2vw, 28px); background: var(--surface-2); border-bottom: 1px solid var(--line); color: var(--ink-2); font: 500 12px/1.5 var(--font); }
+    @media (min-width: 901px) { .plane-note { display: none; } }
+    /* Tiles: the resting and lifted shadows live on child layers so a vote can fade between them. */
+    .plane .tile { isolation: isolate; box-shadow: none; transition: transform var(--duration-fast) var(--ease-standard); }
+    .plane .field .tile:is(:hover, :focus-within) { z-index: 3; }
+    .plane .tile > button { position: relative; background: var(--surface); }
+    .plane .tile > button:hover { background: var(--surface-2); }
+    .plane .tile .tile-why { display: block; margin: 4px; color: var(--ink-2); font: 400 12px/1.5 var(--font); letter-spacing: 0; text-align: left; }
+    .plane .tile .tile-foot { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; margin: 0 7px; padding: 0 4px; border-top: 1px solid var(--line); background: var(--surface); }
+    .plane .tile .tile-foot small { display: flex; align-items: center; gap: 8px; margin: 0; }
+    .plane .tile .tile-foot a { color: var(--brand); font: 500 12px/1.25 var(--font); }
+    @media (pointer: coarse) { .plane .tile .tile-foot { min-height: 44px; } .plane .tile .tile-foot a { padding: 14px 0 14px 12px; } }
+    .plane .tile .rest, .plane .tile .lift { position: absolute; inset: -1px; z-index: -1; border-radius: var(--radius); pointer-events: none; }
+    .plane .tile .rest { box-shadow: var(--shadow); }
+    .plane .tile .lift { box-shadow: var(--shadow-pop); opacity: 0; }
+    .plane .tile .vote { display: inline-flex; align-items: center; gap: 5px; padding: 0 8px; border-radius: 9999px; font: 500 12px/18px var(--font); letter-spacing: 0; border: 1px solid var(--line-2); background: var(--surface-2); color: var(--ink-2); }
+    .plane .tile[data-vote=liked] .vote { border-color: var(--brand-line); background: var(--brand-soft); color: var(--ink); }
+    .plane .tile[data-vote=liked] .vote::before { content: ""; width: 6px; height: 8px; background: var(--brand); }
+    /* A pick earns the red block of the mark and rises a layer; a dislike sinks. */
+    .plane .tile[data-vote=liked] { scale: 1.06; z-index: 2; border-color: var(--brand); outline: 1px solid var(--brand); outline-offset: -2px; }
+    .plane .tile[data-vote=liked] .lift { opacity: 1; }
+    .plane .tile .block { position: absolute; z-index: 1; top: -1px; right: -1px; width: 22px; height: 30px; background: var(--brand); border-radius: 0 var(--radius) 0 0; pointer-events: none; }
+    .plane .tile[data-vote=disliked] { scale: .9; background: var(--surface-2); border-style: dashed; }
+    .plane .tile[data-vote=disliked] .rest { opacity: 0; }
+    .plane .tile[data-vote=disliked] > button, .plane .tile[data-vote=disliked] .tile-foot { background: var(--surface-2); }
+    .plane .tile[data-vote=disliked] .study { opacity: .35; filter: grayscale(1); }
+    .plane .tile[data-vote=disliked] strong { color: var(--ink-3); }
+    /* The lean of the liked references: a line from the centre to the edge they favour. */
+    .plane .lean-line { position: absolute; z-index: -1; background: var(--ink); pointer-events: none; }
+    .lean-line.e { left: 50%; right: 0; top: 50%; height: 2px; margin-top: -1px; transform-origin: left center; }
+    .lean-line.w { left: 0; right: 50%; top: 50%; height: 2px; margin-top: -1px; transform-origin: right center; }
+    .lean-line.n { top: 0; bottom: 50%; left: 50%; width: 2px; margin-left: -1px; transform-origin: center bottom; }
+    .lean-line.s { top: 50%; bottom: 0; left: 50%; width: 2px; margin-left: -1px; transform-origin: center top; }
+    .axis-label.lit, .map-edge.lit { color: var(--ink); background: var(--surface); box-shadow: var(--shadow); }
+    .axis-label.lit { border-radius: 4px; padding: 4px 8px; }
+    .axis-label.lit::before, .map-edge.lit::before { content: ""; display: inline-block; width: 6px; height: 8px; margin-inline-end: 6px; background: var(--brand); }
+    /* Resting on a tile shows the stack of screens under it during the wait before the detail opens. */
+    .plane .tile .peek { position: absolute; inset: 0; z-index: -1; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line-2); box-shadow: var(--shadow); opacity: 0; pointer-events: none; transition: transform var(--duration-fast) var(--ease-standard), opacity var(--duration-fast) var(--ease-standard); }
+    .plane .tile:has(> button:focus-visible) { transform: translateY(-4px); }
+    .plane .tile:has(> button:focus-visible) .peek { opacity: 1; transition-duration: var(--duration-base); transition-timing-function: var(--ease-decelerate); }
+    .plane .tile:has(> button:focus-visible) .peek:nth-child(2) { transform: translate(9px, 7px) rotate(2.5deg); }
+    .plane .tile:has(> button:focus-visible) .peek:nth-child(1) { transform: translate(18px, 13px) rotate(5deg); transition-delay: 100ms; }
+    @media (hover: hover) {
+      .plane .tile:hover { transform: translateY(-4px); }
+      .plane .tile:hover .peek { opacity: 1; transition-duration: var(--duration-base); transition-timing-function: var(--ease-decelerate); }
+      .plane .tile:hover .peek:nth-child(2) { transform: translate(9px, 7px) rotate(2.5deg); }
+      .plane .tile:hover .peek:nth-child(1) { transform: translate(18px, 13px) rotate(5deg); transition-delay: 100ms; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .plane .tile .peek { display: none; }
+      .plane .tile:hover, .plane .tile:has(> button:focus-visible) { transform: none; }
+    }
+    /* Phone and tablet: the map scrolls, so the axis names are pinned to its edges and follow their lines. */
+    .map-wrap { position: relative; flex: 1; min-height: 0; display: flex; }
+    .map-wrap .map-scroll { flex: 1; min-width: 0; }
+    .map-edge { display: none; }
+    @media (max-width: 900px) {
+      .field .axis-label { display: none; }
+      .map-edge { display: block; position: absolute; z-index: 2; pointer-events: none; padding: 3px 8px; background: var(--surface); color: var(--ink-2); border: 1px solid var(--line); font: 600 12px/1.3 var(--mono); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+      .map-edge b { text-orientation: upright; }
+      .map-edge.n { top: 0; translate: -50% 0; border-top: 0; border-radius: 0 0 4px 4px; }
+      .map-edge.s { bottom: 0; translate: -50% 0; border-bottom: 0; border-radius: 4px 4px 0 0; }
+      .map-edge.w { left: 0; translate: 0 -50%; writing-mode: vertical-rl; rotate: 180deg; padding: 8px 3px; border-left: 0; border-radius: 4px 0 0 4px; }
+      .map-edge.e { right: 0; translate: 0 -50%; writing-mode: vertical-rl; padding: 8px 3px; border-right: 0; border-radius: 4px 0 0 4px; }
+    }
+    @media (max-width: 520px) { .map-nav { justify-content: space-between; gap: 0; } .map-nav button { padding: 5px 6px; } }
 
   </style>
   <div class="vs-chrome">
@@ -1972,38 +2073,155 @@ window.VSScrub = (function () {
       ], {duration:base, delay:flightDelay, easing:standard, fill:"both"}).finished.then(() => { if (form.isConnected) transition(false); });
     }
     function transition(execution) {
+      const labels = execution ? ["Plan layout", "Compose HTML", "Prepare preview"] : ["Explore domain", "Compare solutions", "Map patterns"];
+      const art = execution
+        ? '<div class="stage-art stack" aria-hidden="true"><span>Layout</span><span>Components</span><span>Preview<i></i></span></div>'
+        : `<p class="scene-label">Your brief</p><p class="scene-brief">${esc(brief) || "Image references"}</p><ol class="found" aria-label="Sample sources"></ol>`;
       screen(
         execution ? "Execution preview" : "Research preview",
-        `<div class="workspace-row">${backButton}<h2>${execution ? "Generate mockups" : "Research"}</h2></div><section class="scene" role="status"><div class="stage-art" aria-hidden="true">${(execution ? ["Layout", "Components", "Preview"] : ["Sources", "Patterns", "Position"]).map(label => `<span>${label}</span>`).join("")}</div><h2>${execution ? "Building your mockup" : "Exploring references"}</h2><div class="work">${(execution ? ["Plan layout", "Compose HTML", "Prepare preview"] : ["Explore domain", "Compare solutions", "Map patterns"]).map((s) => "<span>" + s + "</span>").join("")}</div><p class="muted">${execution ? "Local HTML generation" : "Prototype walkthrough using six curated public sources"}</p></section>`,
+        `<div class="workspace-row">${backButton}<h2>${execution ? "Generate mockups" : "Research"}</h2></div><section class="scene" role="status">${art}<h2>${execution ? "Building your mockups" : "Gathering sample references"}</h2><div class="work">${labels.map(label => `<span>${label}</span>`).join("")}</div><p class="muted">${execution ? "Three layouts from your picks and answers" : sampleCaption(0)}</p></section>`,
       );
-      const steps = [...document.querySelectorAll(".work span")];
+      const scene = document.querySelector(".scene");
+      const steps = [...scene.querySelectorAll(".work span")];
+      const finish = () => {
+        clearInterval(pendingTransition);
+        // Hold the finished state long enough to read the last tick before the scene leaves.
+        pendingTransition = setTimeout(() => leaveScene(scene, execution), 400);
+      };
       steps[0].className = "active";
-      let i = 0;
-      pendingTransition = setInterval(() => {
-        steps[i].className = "done";
-        i++;
-        if (i === steps.length) {
-          clearInterval(pendingTransition);
-          execution ? result(true) : revealPlane();
-        } else steps[i].className = "active";
-      }, 700);
-    }
-    function revealPlane() {
-      plane();
-      if (!window.matchMedia || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      const field = document.querySelector(".field").getBoundingClientRect();
-      for (const card of document.querySelectorAll(".tile")) {
-        const rect = card.getBoundingClientRect();
-        const x = field.left + field.width / 2 - rect.left - rect.width / 2;
-        const y = field.top + field.height / 2 - rect.top - rect.height / 2;
-        card.animate([
-          { transform: `translate(${x}px,${y}px) scale(.1)`, opacity: 0 },
-          { transform: getComputedStyle(card).transform, opacity: 1 }
-        ], { duration: 360, easing: "ease-out" });
+      if (execution) {
+        const layers = [...scene.querySelectorAll(".stage-art span")];
+        liftLayer(layers[0]);
+        let step = 0;
+        pendingTransition = setInterval(() => {
+          steps[step].className = "done";
+          settleLayer(layers[step]);
+          step++;
+          if (step === steps.length) {
+            landBlock(scene.querySelector(".stage-art i"));
+            finish();
+          } else {
+            steps[step].className = "active";
+            liftLayer(layers[step]);
+          }
+        }, 700);
+      } else {
+        const perStep = refs.length / steps.length;
+        let found = 0;
+        pendingTransition = setInterval(() => {
+          found++;
+          landSource(scene, found);
+          if (found % perStep === 0) {
+            const step = found / perStep - 1;
+            steps[step].className = "done";
+            if (steps[step + 1]) steps[step + 1].className = "active";
+          }
+          if (found === refs.length) {
+            scene.querySelector("h2").textContent = `${refs.length} sample references found`;
+            finish();
+          }
+        }, 700 / perStep);
       }
     }
+    // The prototype has no live research, so the scene says the set is a sample and the same for every idea.
+    const sampleCaption = (found) => `${found} of ${refs.length} sources · sample set, the same for every idea`;
+    const hostName = (url) => new URL(url).hostname.replace(/^www\./, "");
+    function landSource(scene, found) {
+      const [name, , , , url] = refs[found - 1];
+      const list = scene.querySelector(".found");
+      list.querySelector(".newest")?.classList.remove("newest");
+      const bar = document.createElement("li");
+      bar.className = "newest";
+      bar.innerHTML = `${esc(name)}<small>${hostName(url)}</small>`;
+      list.append(bar);
+      scene.querySelector(".muted").textContent = sampleCaption(found);
+      if (motionAllowed()) bar.animate([{opacity: 0, transform: "translateY(-8px)"}, {opacity: 1, transform: "none"}],
+        {duration: motionMs("--duration-base"), easing: motionEase("--ease-decelerate")});
+    }
+    const leanTransform = (layer, lift) => `translateY(${lift}px) rotate(${getComputedStyle(layer).getPropertyValue("--lean").trim()})`;
+    function liftLayer(layer) {
+      layer.classList.add("in", "lift");
+      if (motionAllowed()) layer.animate([{opacity: 0, transform: leanTransform(layer, -28)}, {opacity: 1, transform: leanTransform(layer, -8)}],
+        {duration: motionMs("--duration-base"), easing: motionEase("--ease-decelerate")});
+    }
+    function settleLayer(layer) {
+      layer.classList.remove("lift");
+      if (motionAllowed()) layer.animate([{transform: leanTransform(layer, -8)}, {transform: "none"}],
+        {duration: motionMs("--duration-base"), easing: motionEase("--ease-standard")});
+    }
+    function landBlock(block) {
+      block.classList.add("in");
+      if (motionAllowed()) block.animate([{opacity: 0, transform: "translateX(-300%)"}, {opacity: 1, transform: "none"}],
+        {duration: motionMs("--duration-base"), delay: 100, easing: motionEase("--ease-decelerate"), fill: "backwards"});
+    }
+    // Research keeps its stack on screen so the board can be dealt from it; the build scene leaves whole.
+    function leaveScene(scene, execution) {
+      const next = () => {
+        if (!scene.isConnected) return;
+        if (execution) { result(true); fanMockups(); } else revealPlane();
+      };
+      if (!motionAllowed()) { next(); return; }
+      const leaving = execution ? [scene] : scene.querySelectorAll(":scope > h2, .work, .muted, .scene-label, .scene-brief");
+      const fades = [...leaving].map(el => el.animate([{opacity: 1}, {opacity: 0}],
+        {duration: motionMs("--duration-fast"), easing: motionEase("--ease-standard"), fill: "forwards"}).finished);
+      Promise.all(fades).then(next, () => {});
+    }
+    function fanMockups() {
+      const group = document.querySelector(".variant-comparison");
+      if (!group || !motionAllowed()) return;
+      const columns = [...group.querySelectorAll("article")];
+      const lead = group.scrollWidth > group.clientWidth ? 0 : 1;
+      const leadLeft = columns[lead].getBoundingClientRect().left;
+      columns.forEach((column, i) => {
+        const isLead = i === lead;
+        column.style.position = "relative";
+        column.style.zIndex = isLead ? 2 : 1;
+        const dx = leadLeft - column.getBoundingClientRect().left;
+        column.animate([
+          {transform: `translate(${dx}px,${isLead ? 16 : 24}px) rotate(${(i - lead) * 2}deg) scale(${isLead ? 1 : .97})`, opacity: 0},
+          {opacity: 1, offset: .3},
+          {transform: "none", opacity: 1},
+        ], {duration: motionMs("--duration-slow"), delay: isLead ? 0 : 80, easing: motionEase("--ease-decelerate"), fill: "backwards"});
+      });
+    }
+    // The finished stack deals the board: the axes draw, then the cards fly from the stack, bottom row first.
+    function revealPlane() {
+      const stack = document.querySelector(".scene .found");
+      const stackBox = stack?.getBoundingClientRect();
+      const spent = stack?.cloneNode(true);
+      plane();
+      if (!motionAllowed() || !stack || !document.body.animate) return;
+      const base = motionMs("--duration-base"), fast = motionMs("--duration-fast"), slow = motionMs("--duration-slow");
+      const decelerate = motionEase("--ease-decelerate"), standard = motionEase("--ease-standard");
+      const field = document.querySelector(".field");
+      field.animate({opacity: [0, 1]}, {duration: base, easing: decelerate});
+      field.animate({transform: ["scaleY(0)", "scaleY(1)"]}, {pseudoElement: "::before", duration: base, easing: decelerate});
+      field.animate({transform: ["scaleX(0)", "scaleX(1)"]}, {pseudoElement: "::after", duration: base, easing: decelerate});
+      document.querySelectorAll(".axis-label, .map-edge").forEach(label =>
+        label.animate({opacity: [0, 1]}, {duration: fast, delay: fast, easing: standard, fill: "backwards"}));
+      spent.removeAttribute("aria-label");
+      spent.setAttribute("aria-hidden", "true");
+      spent.classList.add("dealing");
+      Object.assign(spent.style, {position: "fixed", left: stackBox.left + "px", top: stackBox.top + "px", width: stackBox.width + "px", margin: 0, zIndex: 4, pointerEvents: "none"});
+      document.querySelector(".plane").append(spent);
+      const originX = stackBox.left + stackBox.width / 2, originY = stackBox.top + stackBox.height / 2;
+      [3, 4, 5, 0, 1, 2].forEach((index, order) => {
+        const card = document.querySelector(`.tile:has([data-card="${index}"])`);
+        const box = card.getBoundingClientRect();
+        const dx = originX - box.left - box.width / 2, dy = originY - box.top - box.height / 2;
+        card.animate([
+          {transform: `translate(${dx}px,${dy}px) scale(.3) rotate(${order % 2 ? 5 : -5}deg)`, opacity: 0},
+          {opacity: 1, offset: .25},
+          {transform: "none", opacity: 1},
+        ], {duration: slow, delay: 100 + order * 60, easing: decelerate, fill: "backwards"});
+      });
+      const bars = [...spent.children].reverse();
+      const spending = bars.map((bar, i) => bar.animate([{opacity: 1, transform: "none"}, {opacity: 0, transform: "translateY(-6px)"}],
+        {duration: fast, delay: 220 + i * 48, easing: standard, fill: "forwards"}).finished);
+      Promise.all(spending).then(() => spent.remove(), () => spent.remove());
+    }
     // Editorial positions on the familiar–exploratory and structured–open axes.
-    const positions = [[17, 24], [46, 18], [78, 29], [22, 74], [52, 80], [82, 71]];
+    const positions = [[17, 24], [46, 23], [78, 29], [22, 74], [52, 77], [82, 71]];
     function study(index) {
       const studies = [
         ['plan', '<span class="mini-page"><b>Project plan</b><span class="mini-list"><span>☑ Kickoff</span><span>☑ Research</span><span>□ Design review</span></span></span>'],
@@ -2015,23 +2233,63 @@ window.VSScrub = (function () {
       ];
       return `<span class="study study-${studies[index][0]}" aria-hidden="true">${studies[index][1]}</span>`;
     }
-    function referenceCard([name,title,usp,features,,tint], i) {
+    const voteState = (vote) => vote === "More like this" || vote === "Steer" ? "liked" : vote === "Less like this" ? "disliked" : "";
+    function referenceCard([name,title,usp,,url,tint], i) {
       const [x,y] = positions[i];
-      return `<article class="tile" style="--x:${x}%;--y:${y}%;--tint:${tint}"><button data-card="${i}" aria-pressed="${active === i}">${study(i)}<strong>${title}</strong><small>${name}${votes[i] === "More like this" ? " · Liked" : votes[i] === "Less like this" ? " · Disliked" : ""}</small></button></article>`;
+      const vote = voteState(votes[i]);
+      const badge = vote ? `<span class="vote">${vote === "liked" ? "Liked" : "Disliked"}</span>` : "";
+      return `<article class="tile" style="--x:${x}%;--y:${y}%;--tint:${tint}"${vote ? ` data-vote="${vote}"` : ""}><i class="peek" aria-hidden="true"></i><i class="peek" aria-hidden="true"></i><i class="rest" aria-hidden="true"></i><i class="lift" aria-hidden="true"></i><button data-card="${i}" aria-pressed="${active === i}">${study(i)}<strong>${title}</strong><span class="tile-why">${usp}</span></button><div class="tile-foot"><small>${name}${badge}</small><a href="${url}" target="_blank" rel="noopener">Source ↗</a></div>${vote === "liked" ? '<i class="block" aria-hidden="true"></i>' : ""}</article>`;
     }
+    // Which ends of the two axes the liked references lean towards, from their mean position.
+    function leanings() {
+      const liked = positions.filter((_, i) => voteState(votes[i]) === "liked");
+      if (!liked.length) return [];
+      const mean = (axis) => liked.reduce((sum, point) => sum + point[axis], 0) / liked.length;
+      const x = mean(0), y = mean(1);
+      return [x > 55 ? "e" : x < 45 ? "w" : "", y < 45 ? "n" : y > 55 ? "s" : ""].filter(Boolean);
+    }
+    const AXES = {n: "Structured", w: "Familiar", e: "Exploratory", s: "Open-ended"};
+    const SAMPLE_NOTE = "Sample references. This preview shows the same six for every idea.";
     function plane() {
       const oldMap = document.querySelector('.map-scroll');
       const left = oldMap?.scrollLeft || 0, top = oldMap?.scrollTop || 0;
+      const states = Object.values(votes).map(voteState);
+      const liked = states.filter(state => state === "liked").length, disliked = states.filter(state => state === "disliked").length;
       const total = Object.keys(votes).length;
-      screen("Reference plane", `<section class="plane"><div class="row">${backButton}<div><h2>Reference plane</h2><small>Explore a pattern. Choose what fits.</small></div><span class="counter">${total}/${refs.length}</span><button id="refine" class="primary" ${total ? "" : "disabled"}>Refine selection →</button></div>
-        <div class="map-scroll" tabindex="0" aria-label="Reference map, scroll to explore"><div class="field">
-        <span class="axis-label axis-n">Structured</span><span class="axis-label axis-w">Familiar</span><span class="axis-label axis-e">Exploratory</span><span class="axis-label axis-s">Open-ended</span>
+      const tally = `${liked} liked · ${disliked} disliked`;
+      const pile = Array.from({length: Math.max(3, liked)}, (_, i) => `<i class="${i < liked ? "on" : ""}${i === liked - 1 ? " top" : ""}"></i>`).join("");
+      const lean = leanings();
+      const lit = (end) => lean.includes(end) ? " lit" : "";
+      screen("Reference plane", `<section class="plane"><div class="row"><button type="button" data-back aria-label="Back">← Back</button><div><h2>Reference plane</h2><small>${SAMPLE_NOTE}</small><span class="counter" id="refine-hint">${total ? tally : `<span class="wide">Rate a reference to continue</span><span class="narrow">0 of ${refs.length} rated</span>`}<span class="pile" aria-hidden="true">${pile}</span></span></div><button id="refine" class="primary" aria-describedby="refine-hint" ${total ? "" : "disabled"}>Refine selection →</button></div>
+        <div class="plane-brief"><b>Brief</b><p>${esc(brief) || "Image references"}</p>${photos.map(({url, name}) => `<img src="${url}" alt="${esc(name)}">`).join("")}<button type="button" data-back>Edit</button></div>
+        <p class="plane-note">${SAMPLE_NOTE}</p>
+        <div class="map-wrap"><div class="map-scroll" tabindex="0" aria-label="Reference map, scroll to explore"><div class="field">
+        ${Object.entries(AXES).map(([end, label]) => `<span class="axis-label axis-${end}${lit(end)}">${label}</span>`).join("")}
+        ${lean.map(end => `<i class="lean-line ${end}" aria-hidden="true"></i>`).join("")}
         ${refs.map(referenceCard).join('')}</div></div>
+        <span class="map-edge n${lit("n")}" aria-hidden="true">↑ Structured</span><span class="map-edge w${lit("w")}" aria-hidden="true">Familiar <b>→</b></span><span class="map-edge e${lit("e")}" aria-hidden="true">Exploratory <b>→</b></span><span class="map-edge s${lit("s")}" aria-hidden="true">↓ Open-ended</span></div>
         <div class="map-footer"><span>Six interface studies · placement reflects design interpretation</span><nav class="map-nav" aria-label="Find a reference">${refs.map(([name],i)=>`<button type="button" data-locate="${i}">${name}</button>`).join('')}</nav></div><div id="detail"></div></section>`);
-      document.querySelector('.map-scroll').scrollTo(left,top);
+      const map = document.querySelector('.map-scroll');
+      map.scrollTo(left,top);
+      map.addEventListener("scroll", pinMapEdges, {passive: true});
+      pinMapEdges();
       if (active !== null) detail();
     }
-    let hoverTimer, suppressHover = false;
+    // Each pinned axis name follows its line while the line is on screen and stops at the edge when it scrolls away.
+    function pinMapEdges() {
+      const map = document.querySelector(".map-scroll"), field = map?.querySelector(".field");
+      const [north, west, east, south] = ["n", "w", "e", "s"].map(end => document.querySelector(`.map-edge.${end}`));
+      if (!field || !north.offsetWidth) return;
+      const clamp = (value, low, high) => Math.min(Math.max(value, low), high);
+      // The margins clear the labels on the other axis, so no two names meet in a corner.
+      const halfWidth = Math.max(north.offsetWidth, south.offsetWidth) / 2, halfHeight = Math.max(west.offsetHeight, east.offsetHeight) / 2;
+      const marginX = 8 + east.offsetWidth, marginY = 8 + north.offsetHeight;
+      const x = clamp(field.offsetWidth / 2 - map.scrollLeft, halfWidth + marginX, map.clientWidth - halfWidth - marginX);
+      const y = clamp(field.offsetHeight / 2 - map.scrollTop, halfHeight + marginY, map.clientHeight - halfHeight - marginY);
+      north.style.left = south.style.left = x + "px";
+      west.style.top = east.style.top = y + "px";
+    }
+    let hoverTimer, suppressHover = false, voteAtOpen = null;
     function openDetail(index) {
       clearTimeout(hoverTimer);
       if (active !== null) return;
@@ -2041,11 +2299,44 @@ window.VSScrub = (function () {
     }
     function closeDetail() {
       const index = active;
+      const before = voteAtOpen?.index === index ? voteState(voteAtOpen.vote) : voteState(votes[index]);
+      const leanBefore = leanings();
+      voteAtOpen = null;
       active = null;
       suppressHover = false;
       plane();
+      if (before !== voteState(votes[index])) restack(index, before, leanBefore);
       suppressHover = Boolean(document.querySelector(`[data-card="${index}"]:hover`));
       document.querySelector(`[data-card="${index}"]`)?.focus({preventScroll:true});
+    }
+    // plane() has already drawn the new state; this plays the change from the state the tile had when its detail opened.
+    function restack(index, before, leanBefore) {
+      if (!motionAllowed()) return;
+      const tile = document.querySelector(`.tile:has([data-card="${index}"])`);
+      const after = tile.dataset.vote || "";
+      const base = motionMs("--duration-base"), fast = motionMs("--duration-fast");
+      const decelerate = motionEase("--ease-decelerate"), standard = motionEase("--ease-standard");
+      const scale = {liked: 1.06, disliked: .9, "": 1};
+      const easing = after === "liked" ? decelerate : standard;
+      tile.animate({scale: [scale[before], scale[after]]}, {duration: base, easing});
+      const layer = (selector, opacity) => tile.querySelector(selector).animate({opacity: [opacity(before), opacity(after)]}, {duration: base, easing});
+      layer(".lift", state => state === "liked" ? 1 : 0);
+      layer(".rest", state => state === "disliked" ? 0 : 1);
+      layer(".study", state => state === "disliked" ? .35 : 1);
+      if (after === "liked") {
+        const drop = (el, distance) => el?.animate([{opacity: 0, transform: `translateY(-${distance}px)`}, {opacity: 1, transform: "none"}],
+          {duration: fast, delay: base, easing: decelerate, fill: "backwards"});
+        drop(tile.querySelector(".block"), 14);
+        drop(document.querySelector(".pile .top"), 8);
+        tile.querySelector(".vote").animate({opacity: [0, 1]}, {duration: fast, delay: base, easing: decelerate, fill: "backwards"});
+      }
+      for (const end of leanings().filter(end => !leanBefore.includes(end))) {
+        const line = document.querySelector(`.lean-line.${end}`);
+        const chips = document.querySelectorAll(`.axis-${end}.lit, .map-edge.${end}.lit`);
+        chips.forEach(chip => chip.classList.remove("lit"));
+        line.animate({transform: [end === "e" || end === "w" ? "scaleX(0)" : "scaleY(0)", "none"]}, {duration: base, delay: 150, easing: decelerate, fill: "backwards"})
+          .finished.then(() => chips.forEach(chip => chip.classList.add("lit")), () => {});
+      }
     }
     const galleries = JSON.parse(document.querySelector("#product-views").textContent);
     let viewIndex = 0;
@@ -2065,6 +2356,7 @@ window.VSScrub = (function () {
       document.querySelector("#view-caption").textContent = `${viewIndex+1} / ${frames.length} · ${frames[viewIndex].caption}`;
     }
     function detail() {
+      if (voteAtOpen?.index !== active) voteAtOpen = {index: active, vote: votes[active]};
       const [name,title,usp,,url] = refs[active];
       const {frames,source} = galleries[active];
       const panel = document.querySelector("#detail");
