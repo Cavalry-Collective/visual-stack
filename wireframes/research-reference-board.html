@@ -704,7 +704,7 @@
     .plane { overflow:hidden; background:var(--paper); animation:none; }
     .plane > .row { flex:none; flex-wrap:nowrap; padding:8px clamp(10px,2vw,28px); gap:12px; }
     .plane > .row h2 { font:700 20px/1.3 var(--font); letter-spacing:-.01em; }
-    .plane > .row div { flex:1; }.plane .counter { font:500 12px/1.3 var(--font); color:var(--ink-2); }
+    .plane > .row div { flex:1; }
     .map-scroll { flex:1; min-height:0; overflow:auto; overscroll-behavior:contain; }
     .plane .field { display:block; isolation:isolate; margin:0; padding:0; min-height:620px; min-width:980px; height:100%; background-color:var(--surface-2); background-image:radial-gradient(var(--line-2) .8px,transparent 1px); background-size:17px 17px; perspective:none; }
     .field::before,.field::after { background:var(--ink-3); opacity:.4; }
@@ -724,7 +724,7 @@
     .choice-context { display:flex; gap:6px; flex-wrap:wrap;margin:8px 0 18px; }.choice-context span { display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:20px;padding:4px 9px;background:var(--surface);font-size:12px; }.choice-context i{width:9px;height:9px;background:var(--tint);border-radius:50%}
     .conversation legend {font:700 clamp(20px,2vw,24px)/1.3 var(--font);letter-spacing:-.01em;}.conversation .choice {border-radius:6px;}
     @media(min-width:901px){.map-nav {display:none}}
-    @media(max-width:900px){.map-footer {flex-direction:column;align-items:flex-start;gap:0}.map-nav {width:100%;overflow-x:auto}.map-nav button {min-height:44px;flex-shrink:0}.plane>.row small{display:none}}
+    @media(max-width:900px){.map-footer {flex-direction:column;align-items:flex-start;gap:0}.map-nav {width:100%;overflow-x:auto}.map-nav button {min-height:44px;flex-shrink:0}}
     @media(max-width:520px){.plane .tile{width:205px}.map-footer{padding:2px 6px}.map-footer>span{display:none}.sheet{margin:9vh auto}#pad footer{flex-direction:column;align-items:stretch;gap:8px}#pad footer .upload,#pad footer button{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px}.map-scroll .tile .info{display:none}}
     @media(prefers-reduced-motion:no-preference){
       .choice-context { animation:show-detail .2s ease-out; }
@@ -1048,11 +1048,14 @@
     .gallery-detail .detail-source,.questions>.muted { font:600 12px/1.3 var(--mono);color:var(--ink-3);letter-spacing:.1em;text-transform:uppercase; }
     .gallery-detail .screen-sheet { border-color:var(--line);border-radius:10px;box-shadow:var(--shadow-pop); }
     @media(max-width:520px){.variant-bar [role=group] button{flex:1;min-height:40px}.research-progress ol{padding-inline:10px}}
-    /* Reference plane header: the count sits beside Refine, and moves under the title on a phone. */
-    .plane > .row > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: center; }
-    .plane > .row > div > h2, .plane > .row > div > small { grid-column: 1; }
-    .plane > .row .counter { grid-column: 2; grid-row: 1 / span 2; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
-    .plane .counter .narrow { display: none; }
+    /* Reference plane header: the subtitle says what the votes did and what Refine builds; on a phone it takes the full width under the title. */
+    .plane > .row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-areas: "back title pile refine" "back sub pile refine"; column-gap: 12px; row-gap: 0; align-items: center; }
+    .plane > .row > div { display: contents; }
+    .plane > .row [data-back] { grid-area: back; }
+    .plane > .row h2 { grid-area: title; }
+    .plane > .row #refine-hint { grid-area: sub; font: 400 14px/1.4 var(--font); color: var(--ink-2); }
+    .plane > .row .pile { grid-area: pile; }
+    .plane > .row #refine { grid-area: refine; }
     .pile { display: inline-flex; flex-direction: column-reverse; gap: 2px; width: 30px; }
     .pile i { position: relative; height: 5px; border-radius: 1px; background: var(--line-2); overflow: hidden; }
     .pile i.on { background: var(--ink); }
@@ -1064,10 +1067,8 @@
       .plane > .row [data-back]::before { content: "←"; font-size: 16px; }
       .plane > .row h2 { font-size: 20px; line-height: 1.25; white-space: nowrap; }
       .plane > .row #refine { flex: none; min-height: 44px; padding: 8px 12px; font-size: 12px; }
-      .plane > .row > div { display: block; min-width: 0; }
-      .plane > .row .counter { display: flex; margin-top: 2px; }
-      .plane .counter .wide { display: none; }
-      .plane .counter .narrow { display: inline; }
+      .plane > .row { grid-template-columns: 44px minmax(0, 1fr) auto; grid-template-areas: "back title refine" "pile sub sub"; row-gap: 4px; }
+      .plane > .row .pile { justify-self: center; }
     }
     /* The brief and the sample notice stay above the board, so references can be checked against what was asked. */
     .plane-brief { flex: none; display: flex; align-items: center; gap: 12px; padding: 8px clamp(10px, 2vw, 28px); background: var(--surface); border-bottom: 1px solid var(--line); }
@@ -1078,7 +1079,6 @@
     @media (pointer: coarse) { .plane-brief button { min-height: 44px; } }
     @media (max-width: 520px) { .plane-brief { gap: 8px; } .plane-brief > b { display: none; } .plane-brief p { font-size: 13px; } }
     .plane-note { flex: none; margin: 0; padding: 8px clamp(10px, 2vw, 28px); background: var(--surface-2); border-bottom: 1px solid var(--line); color: var(--ink-2); font: 500 12px/1.5 var(--font); }
-    @media (min-width: 901px) { .plane-note { display: none; } }
     /* Tiles: the resting and lifted shadows live on child layers so a vote can fade between them. */
     .plane .tile { isolation: isolate; box-shadow: none; transition: transform var(--duration-fast) var(--ease-standard); }
     .plane .field .tile:is(:hover, :focus-within) { z-index: 3; }
@@ -1143,6 +1143,50 @@
       .map-edge.e { right: 0; translate: 0 -50%; writing-mode: vertical-rl; padding: 8px 3px; border-right: 0; border-radius: 4px 0 0 4px; }
     }
     @media (max-width: 520px) { .map-nav { justify-content: space-between; gap: 0; } .map-nav button { padding: 5px 6px; } }
+    /* A written reason stays visible on its card, so it reads as kept without reopening the reference. */
+    .plane .tile .tile-note { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin: 4px; padding-left: 8px; border-left: 2px solid var(--line-2); font: 400 12px/1.5 var(--font); color: var(--ink-2); text-align: left; }
+    /* Phone name row: a ring marks a reference still to rate, a thumb marks the vote, so shape carries the state. */
+    @media (max-width: 900px) {
+      .map-nav button { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 3px 6px; line-height: 1.2; }
+      .map-nav button::before { content: ""; width: 8px; height: 8px; margin: 3px; border: 1.5px solid var(--ink-3); border-radius: 50%; box-sizing: border-box; }
+      .map-nav button[data-vote]::before { content: none; }
+      .map-nav button svg { display: block; flex: none; }
+      .map-nav button[data-vote=liked] { color: var(--ink); font-weight: 600; }
+      .map-nav button[data-vote=liked] svg { color: var(--ok); }
+      .map-nav button[data-vote=disliked] { color: var(--ink-3); }
+    }
+    /* Detail: the deck gives up height before the dialog has to scroll for its own controls. */
+    #detail .gallery-detail { display: flex; flex-direction: column; }
+    .gallery-detail > .detail-head, .gallery-detail > .gallery-footer { flex: none; }
+    .gallery-detail .screen-deck { flex: 0 1 clamp(200px, 53dvh, 570px); height: auto; min-height: 180px; container-type: size; }
+    .gallery-detail.enlarged .screen-deck { flex-basis: 68dvh; height: auto; }
+    /* Each sheet takes the first screenshot's shape, so the stack shows pictures rather than blank paper. */
+    .gallery-detail .screen-sheet { inset: 0; margin: auto; width: min(100cqw, 100cqh * var(--ratio, 1.5)); height: min(100cqh, 100cqw / var(--ratio, 1.5)); background: var(--surface-2); transition: transform var(--duration-base) var(--ease-decelerate); }
+    /* On wide decks the fan pivots on the lower left corner, so the back sheets never hang below the deck into the controls. */
+    @media (min-width: 651px) { .gallery-detail .screen-sheet { transform-origin: 0 100%; transform: rotate(calc(var(--depth) * -1deg)) translateX(calc(var(--depth) * -7px)) scale(calc(1 - var(--depth) * .022)); } }
+    /* A pick earns the red block of the mark. It sits on the deck, so it stays while the screenshots flip. */
+    .gallery-detail .screen-deck::after { content: ""; position: absolute; z-index: 20; top: calc((100cqh - min(100cqh, 100cqw / var(--ratio, 1.5))) / 2 - 6px); right: calc((100cqw - min(100cqw, 100cqh * var(--ratio, 1.5))) / 2 + 28px); width: 56px; height: 12px; border-radius: 2px; background: var(--brand); opacity: 0; transform: translateX(28px); pointer-events: none; transition: opacity var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard); }
+    .gallery-detail[data-vote="More like this"] .screen-deck::after { opacity: 1; transform: none; transition-duration: var(--duration-base); transition-timing-function: var(--ease-decelerate); }
+    .gallery-feedback [role=group] button { transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard); }
+    .gallery-feedback [role=group] button:hover:not([aria-pressed=true]) { background: var(--surface-2); }
+    .gallery-feedback [role=group] button svg { transition: transform var(--duration-fast) var(--ease-standard); }
+    .gallery-feedback [role=group] button:active svg { transform: scale(.86); }
+    /* The vote answers in words and offers the next reference, so rating never ends at the far-away Collapse button. */
+    .gallery-feedback { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; text-align: left; }
+    .gallery-feedback .vote-status { margin: 0; font: 500 14px/1.25 var(--font); color: var(--ink-2); }
+    .gallery-feedback details { grid-column: 1 / -1; }
+    .gallery-feedback textarea { width: 100%; margin: 4px 0 0; }
+    .gallery-feedback #reason-status { display: block; min-height: 18px; color: var(--ink-3); font: 500 12px/1.5 var(--font); }
+    #next-ref { grid-column: 1 / -1; min-height: 44px; }
+    @media (min-width: 651px) { .gallery-feedback { min-width: 260px; } }
+    @media (max-width: 650px) {
+      #detail .gallery-detail { height: 100%; }
+      .gallery-detail .screen-deck { flex: 1 1 0; min-height: 120px; }
+      .gallery-feedback { width: 100%; margin-left: 0; }
+      .gallery-context nav { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 8px; }
+      #view-caption { text-align: center; }
+      #enlarge-view { display: none; }
+    }
 
   </style>
   <div class="vs-chrome">
@@ -1889,6 +1933,8 @@ window.VSScrub = (function () {
     let otherTabChange = null;
     function saveDraft() {
       if (!draftDB || otherTabChange || stage.textContent === "Saved draft") return;
+      // A reload in this tab resumes at once; a new tab or a later visit still asks.
+      sessionStorage.setItem("vstack-research-tab", "1");
       const tx = draftDB.transaction("drafts", "readwrite");
       const store = tx.objectStore("drafts");
       const kept = Boolean(brief.trim() || photos.length);
@@ -1933,7 +1979,8 @@ window.VSScrub = (function () {
       if (step >= 1) {
         const liked = draftVotes.filter(vote => vote === "More like this").length;
         const passed = draftVotes.filter(vote => vote === "Less like this").length;
-        rows.push(["References", `${liked} liked, ${passed} passed`]);
+        const comments = Object.values(draft.notes || {}).filter(note => note?.trim()).length;
+        rows.push(["References", `${liked} liked, ${passed} passed, ${comments} comment${comments === 1 ? "" : "s"}`]);
       }
       if (step >= 2) rows.push(["Questions", `${draft.answers.length} of 3 answered`]);
       return `<dl class="draft-summary">${rows.map(([term, value]) => `<div><dt>${esc(term)}</dt><dd>${esc(value)}</dd></div>`).join("")}</dl>`;
@@ -1951,10 +1998,7 @@ window.VSScrub = (function () {
           const draft = read.result;
           if (!draft) {pad(); return;}
           const draftStep = STEPS[draft.stage] ?? 0;
-          const preview = draft.brief.replace(/\s+/g, " ").trim() || "Reference images";
-          screen("Saved draft", `<section class="sheet"><h1>Resume your draft?</h1><p>${esc(preview)}</p>${draftSummary(draft)}<div class="actions"><button class="primary" id="resume">Resume at ${STEP_NAMES[draftStep]} →</button><button id="restart">Start over</button></div></section>`);
-          paintRail(draftStep, false);
-          document.querySelector("#resume").onclick = () => {
+          const resume = () => {
             ({brief,photos,votes,notes,answers,replyDrafts,active} = draft);
             customReplies=draft.customReplies || [];
             comparing=Boolean(draft.comparing);
@@ -1971,6 +2015,7 @@ window.VSScrub = (function () {
               }
               case "Research preview": case "Reference plane":
                 plane();
+                if (active !== null) history[history.state?.reference === undefined ? "pushState" : "replaceState"]({reference: active}, "");
                 if (active !== null && Number.isInteger(draft.viewIndex)) {
                   showView(draft.viewIndex);
                   saveDraft();
@@ -1979,6 +2024,16 @@ window.VSScrub = (function () {
               default: pad();
             }
           };
+          if (sessionStorage.getItem("vstack-research-tab")) {
+            resume();
+            VSShell.toast("Draft restored");
+            return;
+          }
+          const draftBrief = draft.brief.replace(/\s+/g, " ").trim();
+          const preview = draftBrief.match(/^.*?[.!?](?=\s|$)/)?.[0] || draftBrief || "Reference images";
+          screen("Saved draft", `<section class="sheet"><h1>Resume your draft?</h1><p>${esc(preview)}</p>${draftSummary(draft)}<div class="actions"><button class="primary" id="resume">Resume at ${STEP_NAMES[draftStep]} →</button><button id="restart">Start over</button></div></section>`);
+          paintRail(draftStep, false);
+          document.querySelector("#resume").onclick = resume;
         };
       };
     }
@@ -2237,8 +2292,10 @@ window.VSScrub = (function () {
     function referenceCard([name,title,usp,,url,tint], i) {
       const [x,y] = positions[i];
       const vote = voteState(votes[i]);
+      // The reason takes the description's place, so the tile keeps its size and its clearance from the axis names.
+      const note = notes[i]?.trim();
       const badge = vote ? `<span class="vote">${vote === "liked" ? "Liked" : "Disliked"}</span>` : "";
-      return `<article class="tile" style="--x:${x}%;--y:${y}%;--tint:${tint}"${vote ? ` data-vote="${vote}"` : ""}><i class="peek" aria-hidden="true"></i><i class="peek" aria-hidden="true"></i><i class="rest" aria-hidden="true"></i><i class="lift" aria-hidden="true"></i><button data-card="${i}" aria-pressed="${active === i}">${study(i)}<strong>${title}</strong><span class="tile-why">${usp}</span></button><div class="tile-foot"><small>${name}${badge}</small><a href="${url}" target="_blank" rel="noopener">Source ↗</a></div>${vote === "liked" ? '<i class="block" aria-hidden="true"></i>' : ""}</article>`;
+      return `<article class="tile" style="--x:${x}%;--y:${y}%;--tint:${tint}"${vote ? ` data-vote="${vote}"` : ""}><i class="peek" aria-hidden="true"></i><i class="peek" aria-hidden="true"></i><i class="rest" aria-hidden="true"></i><i class="lift" aria-hidden="true"></i><button data-card="${i}" aria-pressed="${active === i}">${study(i)}<strong>${title}</strong>${note ? `<span class="tile-note">${esc(note)}</span>` : `<span class="tile-why">${usp}</span>`}</button><div class="tile-foot"><small>${name}${badge}</small><a href="${url}" target="_blank" rel="noopener">Source ↗</a></div>${vote === "liked" ? '<i class="block" aria-hidden="true"></i>' : ""}</article>`;
     }
     // Which ends of the two axes the liked references lean towards, from their mean position.
     function leanings() {
@@ -2255,12 +2312,14 @@ window.VSScrub = (function () {
       const left = oldMap?.scrollLeft || 0, top = oldMap?.scrollTop || 0;
       const states = Object.values(votes).map(voteState);
       const liked = states.filter(state => state === "liked").length, disliked = states.filter(state => state === "disliked").length;
-      const total = Object.keys(votes).length;
-      const tally = `${liked} liked · ${disliked} disliked`;
+      const total = Object.keys(votes).length, unrated = refs.length - liked - disliked;
+      const hint = liked + disliked
+        ? `${liked} liked · ${disliked} disliked · ${unrated} not rated. ${liked ? "Refine builds three mockups from your likes." : "Refine asks what should replace them, then builds three mockups."}`
+        : "Open a reference and rate it. Likes become the starting point for your mockups.";
       const pile = Array.from({length: Math.max(3, liked)}, (_, i) => `<i class="${i < liked ? "on" : ""}${i === liked - 1 ? " top" : ""}"></i>`).join("");
       const lean = leanings();
       const lit = (end) => lean.includes(end) ? " lit" : "";
-      screen("Reference plane", `<section class="plane"><div class="row"><button type="button" data-back aria-label="Back">← Back</button><div><h2>Reference plane</h2><small>${SAMPLE_NOTE}</small><span class="counter" id="refine-hint">${total ? tally : `<span class="wide">Rate a reference to continue</span><span class="narrow">0 of ${refs.length} rated</span>`}<span class="pile" aria-hidden="true">${pile}</span></span></div><button id="refine" class="primary" aria-describedby="refine-hint" ${total ? "" : "disabled"}>Refine selection →</button></div>
+      screen("Reference plane", `<section class="plane"><div class="row"><button type="button" data-back aria-label="Back">← Back</button><div><h2>Reference plane</h2><small id="refine-hint">${hint}</small><span class="pile" aria-hidden="true">${pile}</span></div><button id="refine" class="primary" aria-describedby="refine-hint" ${total ? "" : "disabled"}>${liked ? `Refine ${liked} like${liked > 1 ? "s" : ""} →` : "Refine selection →"}</button></div>
         <div class="plane-brief"><b>Brief</b><p>${esc(brief) || "Image references"}</p>${photos.map(({url, name}) => `<img src="${url}" alt="${esc(name)}">`).join("")}<button type="button" data-back>Edit</button></div>
         <p class="plane-note">${SAMPLE_NOTE}</p>
         <div class="map-wrap"><div class="map-scroll" tabindex="0" aria-label="Reference map, scroll to explore"><div class="field">
@@ -2268,7 +2327,10 @@ window.VSScrub = (function () {
         ${lean.map(end => `<i class="lean-line ${end}" aria-hidden="true"></i>`).join("")}
         ${refs.map(referenceCard).join('')}</div></div>
         <span class="map-edge n${lit("n")}" aria-hidden="true">↑ Structured</span><span class="map-edge w${lit("w")}" aria-hidden="true">Familiar <b>→</b></span><span class="map-edge e${lit("e")}" aria-hidden="true">Exploratory <b>→</b></span><span class="map-edge s${lit("s")}" aria-hidden="true">↓ Open-ended</span></div>
-        <div class="map-footer"><span>Six interface studies · placement reflects design interpretation</span><nav class="map-nav" aria-label="Find a reference">${refs.map(([name],i)=>`<button type="button" data-locate="${i}">${name}</button>`).join('')}</nav></div><div id="detail"></div></section>`);
+        <div class="map-footer"><span>Six interface studies · placement reflects design interpretation</span><nav class="map-nav" aria-label="Find a reference">${refs.map(([name], i) => {
+          const vote = voteState(votes[i]);
+          return `<button type="button" data-locate="${i}"${vote ? ` data-vote="${vote}"` : ""} aria-label="${name}, ${vote || "not rated"}">${vote ? thumbIcon(vote === "disliked", 14) : ""}${name}</button>`;
+        }).join('')}</nav></div><div id="detail"></div></section>`);
       const map = document.querySelector('.map-scroll');
       map.scrollTo(left,top);
       map.addEventListener("scroll", pinMapEdges, {passive: true});
@@ -2289,11 +2351,15 @@ window.VSScrub = (function () {
       north.style.left = south.style.left = x + "px";
       west.style.top = east.style.top = y + "px";
     }
-    let hoverTimer, suppressHover = false, voteAtOpen = null;
+    let hoverTimer, suppressHover = false, voteAtOpen = null, lastPointer = null;
+    // The card under a resting mouse is not :hover yet when the plane is redrawn, so closing tests the last pointer position instead.
+    addEventListener("pointermove", e => { if (e.pointerType === "mouse") lastPointer = {x: e.clientX, y: e.clientY}; }, true);
     function openDetail(index) {
       clearTimeout(hoverTimer);
       if (active !== null) return;
       active = index;
+      // The browser's Back closes the reference instead of leaving the board.
+      history.pushState({reference: index}, "");
       detail();
       saveDraft();
     }
@@ -2306,9 +2372,15 @@ window.VSScrub = (function () {
       suppressHover = false;
       plane();
       if (before !== voteState(votes[index])) restack(index, before, leanBefore);
-      suppressHover = Boolean(document.querySelector(`[data-card="${index}"]:hover`));
+      suppressHover = Boolean(lastPointer && document.elementFromPoint(lastPointer.x, lastPointer.y)?.closest("[data-card]"));
       document.querySelector(`[data-card="${index}"]`)?.focus({preventScroll:true});
     }
+    // Uses up the history entry openDetail pushed, so Forward does not reopen the reference.
+    function leaveDetail() {
+      if (history.state?.reference !== undefined) history.back();
+      else closeDetail();
+    }
+    addEventListener("popstate", () => { if (active !== null) closeDetail(); });
     // plane() has already drawn the new state; this plays the change from the state the tile had when its detail opened.
     function restack(index, before, leanBefore) {
       if (!motionAllowed()) return;
@@ -2340,13 +2412,18 @@ window.VSScrub = (function () {
     }
     const galleries = JSON.parse(document.querySelector("#product-views").textContent);
     let viewIndex = 0;
-    function thumbIcon(down) {
-      return `<svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><g${down?' transform="rotate(180 12 12)"':""}><path d="M3 10h4v11H3zM7 11l5-7c1-2 3-1 3 1l-1 5h5c1.5 0 2.2 1 1.9 2.4l-1.5 6.5c-.3 1.2-1 2.1-2.4 2.1h-6l-4-2z"/></g></svg>`;
+    function thumbIcon(down, size = 21) {
+      return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><g${down?' transform="rotate(180 12 12)"':""}><path d="M3 10h4v11H3zM7 11l5-7c1-2 3-1 3 1l-1 5h5c1.5 0 2.2 1 1.9 2.4l-1.5 6.5c-.3 1.2-1 2.1-2.4 2.1h-6l-4-2z"/></g></svg>`;
     }
-    function showView(index) {
+    function showView(index, step = 0) {
       const {frames} = galleries[active];
-      viewIndex = (index + frames.length) % frames.length;
       const deck = document.querySelector(".screen-deck");
+      if (step) deck.querySelectorAll(".screen-sheet").forEach(sheet => {
+        sheet.getAnimations().forEach(animation => animation.finish());
+        sheet.dataset.pose = getComputedStyle(sheet).transform;
+      });
+      const from = viewIndex;
+      viewIndex = (index + frames.length) % frames.length;
       deck.querySelectorAll(".screen-sheet").forEach((sheet, i) => {
         const depth = (i - viewIndex + frames.length) % frames.length;
         sheet.style.setProperty("--depth", depth);
@@ -2354,17 +2431,65 @@ window.VSScrub = (function () {
         sheet.setAttribute("aria-hidden", String(depth !== 0));
       });
       document.querySelector("#view-caption").textContent = `${viewIndex+1} / ${frames.length} · ${frames[viewIndex].caption}`;
+      flipSheet(deck, from, viewIndex, step);
+    }
+    // Forward: the top sheet lifts along the fan, then tucks under the pile. Backward: the bottom sheet pulls out and lands on top.
+    function flipSheet(deck, from, to, step) {
+      const sheets = [...deck.querySelectorAll(".screen-sheet")];
+      if (!step || sheets.length < 2 || !motionAllowed()) return;
+      const forward = step > 0;
+      const mover = sheets[forward ? from : to];
+      const top = sheets.length + 1, rest = Number(mover.style.zIndex);
+      mover.style.transition = "none";
+      const settled = getComputedStyle(mover).transform;
+      mover.style.transition = "";
+      mover.animate([
+        {transform: mover.dataset.pose, zIndex: forward ? top : 0, easing: motionEase("--ease-standard")},
+        {transform: "translate(-4%, -3%) rotate(-3deg)", zIndex: forward ? top : 0, offset: .5, easing: motionEase("--ease-decelerate")},
+        {zIndex: forward ? rest : top, offset: .52},
+        {transform: settled, zIndex: forward ? rest : top},
+      ], {duration: 2 * motionMs("--duration-fast")});
+    }
+    const sheetRatios = new Map();
+    function nextUnrated() {
+      for (let offset = 1; offset < refs.length; offset++) {
+        const index = (active + offset) % refs.length;
+        if (!votes[index]) return index;
+      }
+    }
+    function feedbackCopy() {
+      const next = nextUnrated();
+      const vote = voteState(votes[active]);
+      return {
+        status: vote === "liked" ? "Liked. Saved to the board." : vote === "disliked" ? "Disliked. Saved to the board." : "",
+        next: next === undefined ? "Back to board →" : `Next: ${refs[next][0]} →`,
+      };
+    }
+    function feedbackState() {
+      const {status, next} = feedbackCopy();
+      document.querySelector(".vote-status").textContent = status;
+      document.querySelector("#next-ref").textContent = next;
+      document.querySelector(".gallery-detail").dataset.vote = votes[active] || "";
     }
     function detail() {
       if (voteAtOpen?.index !== active) voteAtOpen = {index: active, vote: votes[active]};
       const [name,title,usp,,url] = refs[active];
       const {frames,source} = galleries[active];
       const panel = document.querySelector("#detail");
-      panel.innerHTML = `<section class="detail gallery-detail" role="dialog" aria-modal="true" aria-labelledby="product-title">
+      const copy = feedbackCopy(), ratio = sheetRatios.get(active);
+      panel.innerHTML = `<section class="detail gallery-detail" role="dialog" aria-modal="true" aria-labelledby="product-title" data-vote="${votes[active] || ""}">
         <div class="detail-head"><div><small class="detail-source">${name}</small><h3 id="product-title">${title}</h3></div><button data-back aria-label="Collapse reference">Collapse ×</button></div>
-        <div class="screen-deck">${frames.map(f=>`<figure class="screen-sheet"><img alt="${esc(f.caption)}" src="${f.image}"></figure>`).join("")}</div>
+        <div class="screen-deck"${ratio ? ` style="--ratio:${ratio}"` : ""}>${frames.map(f=>`<figure class="screen-sheet"><img alt="${esc(f.caption)}" src="${f.image}"></figure>`).join("")}</div>
         <div class="gallery-footer"><div class="gallery-context"><nav aria-label="Screenshot navigation"><button data-step="-1" aria-label="Previous screenshot">←</button><span id="view-caption" aria-live="polite"></span><button data-step="1" aria-label="Next screenshot">→</button><button id="enlarge-view" aria-pressed="false">Enlarge</button></nav><p>${usp} <a href="${source || url}" target="_blank" rel="noopener">Source ↗</a></p></div>
-        <div class="gallery-feedback"><div role="group" aria-label="Rate ${name}">${["More like this","Less like this"].map((v,i)=>`<button data-reaction="${v}" aria-label="${i?"Thumbs down":"Thumbs up"}" aria-pressed="${votes[active]===v}">${thumbIcon(i===1)}</button>`).join("")}</div><details ${notes[active]?"open":""}><summary>Optional comment</summary><textarea id="reason" aria-label="Optional comment on ${name}" placeholder="What stood out?">${esc(notes[active]||"")}</textarea></details></div></div></section>`;
+        <div class="gallery-feedback"><p class="vote-status" role="status">${copy.status}</p><div role="group" aria-label="Rate ${name}">${["More like this","Less like this"].map((v,i)=>`<button data-reaction="${v}" aria-label="${i?"Thumbs down":"Thumbs up"}" aria-pressed="${votes[active]===v}">${thumbIcon(i===1)}</button>`).join("")}</div><details ${notes[active]?"open":""}><summary>Optional comment</summary><textarea id="reason" aria-label="Optional comment on ${name}" placeholder="What stood out?">${esc(notes[active]||"")}</textarea><small id="reason-status" role="status"></small></details><button type="button" class="primary" id="next-ref">${copy.next}</button></div></div></section>`;
+      if (!ratio) {
+        const first = panel.querySelector(".screen-sheet img"), deck = panel.querySelector(".screen-deck"), index = active;
+        first.decode().then(() => {
+          const shape = (first.naturalWidth / first.naturalHeight).toFixed(4);
+          sheetRatios.set(index, shape);
+          deck.style.setProperty("--ratio", shape);
+        }, () => {});
+      }
       showView(0);
       for (const sibling of panel.parentElement.children) if (sibling !== panel) sibling.inert = true;
       panel.querySelector("[data-back]").focus({preventScroll:true});
@@ -2381,11 +2506,12 @@ window.VSScrub = (function () {
     });
     app.addEventListener("keydown",e => {
       if (active !== null && e.target.tagName !== "TEXTAREA" && ["ArrowRight","ArrowLeft"].includes(e.key)) {
-        e.preventDefault();showView(viewIndex + (e.key === "ArrowRight" ? 1 : -1));saveDraft();
+        const step = e.key === "ArrowRight" ? 1 : -1;
+        e.preventDefault();showView(viewIndex + step, step);saveDraft();
       }
       const dialog = e.target.closest('[role="dialog"]');
       if (dialog && e.key === "Tab") {
-        const controls = [...dialog.querySelectorAll("button, a, summary, textarea")].filter(el=>el.getClientRects().length);
+        const controls = [...dialog.querySelectorAll("button, a, summary, textarea")].filter(el=>el.getClientRects().length && !(el.tagName !== "SUMMARY" && el.closest("details:not([open])")));
         if (e.shiftKey && e.target === controls[0]) {e.preventDefault();controls.at(-1).focus();}
         else if (!e.shiftKey && e.target === controls.at(-1)) {e.preventDefault();controls[0].focus();}
       }
@@ -2542,6 +2668,7 @@ window.VSScrub = (function () {
         document.querySelector("#answer-error").textContent = "";
       }
       saveDraft();
+      if (e.target.id === "reason") document.querySelector("#reason-status").textContent = e.target.value.trim() ? "Comment saved" : "";
     };
     app.onchange = async (e) => {
       if(e.target.id==="round"){roundIndex=Number(e.target.value);result();return;}
@@ -2613,6 +2740,7 @@ window.VSScrub = (function () {
       }
     };
     app.onclick = (e) => {
+      if (e.target.id === "detail" && active !== null) { leaveDetail(); return; }
       const b = e.target.closest("button");
       if (!b) return;
       if (b.dataset.otherTab === "reload") location.reload();
@@ -2625,7 +2753,7 @@ window.VSScrub = (function () {
         clearInterval(pendingTransition);
         if (document.querySelector(".plane")) {
           if (active !== null) {
-            closeDetail();
+            leaveDetail();
           } else pad();
         } else if (stage.textContent === "Research preview") pad();
         else {
@@ -2650,12 +2778,22 @@ window.VSScrub = (function () {
         const expanded = b.closest(".gallery-detail").classList.toggle("enlarged");
         b.setAttribute("aria-pressed",String(expanded));b.textContent=expanded?"Fit to view":"Enlarge";
       }
-      if (b.dataset.step !== undefined) {showView(viewIndex + Number(b.dataset.step));saveDraft();}
+      if (b.dataset.step !== undefined) {showView(viewIndex + Number(b.dataset.step), Number(b.dataset.step));saveDraft();}
       if (b.dataset.reaction && active !== null) {
         if (votes[active] === b.dataset.reaction) delete votes[active];
         else votes[active] = b.dataset.reaction;
         app.querySelectorAll("[data-reaction]").forEach(button => button.setAttribute("aria-pressed",String(votes[active] === button.dataset.reaction)));
+        feedbackState();
         saveDraft();
+      }
+      if (b.id === "next-ref") {
+        const next = nextUnrated();
+        if (next === undefined) leaveDetail();
+        else {
+          active = next;
+          if (history.state?.reference !== undefined) history.replaceState({reference: next}, "");
+          plane();
+        }
       }
       if (b.dataset.variant!==undefined){rounds[roundIndex].selected=Number(b.dataset.variant);result();document.querySelector(`[data-variant="${b.dataset.variant}"]`).focus();}
       if (b.id==="compare-three"){
