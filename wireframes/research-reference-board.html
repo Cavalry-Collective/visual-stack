@@ -162,11 +162,6 @@
     .upload:hover {
       background: #edf0e6;
     }
-    button:focus-visible,
-    a:focus-visible,
-    textarea:focus-visible {
-      outline: 3px solid #67804d;
-    }
     .primary {
       background: #314933;
       color: white;
@@ -218,7 +213,8 @@
       opacity: 0;
     }
     .upload:focus-within {
-      outline: 2px solid;
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
     }
     .scene {
       text-align: center;
@@ -235,15 +231,14 @@
         0 0 0 36px #ecede5;
       animation: pulse 1.2s infinite alternate;
     }
-    .collapse {
-      animation: collapse 0.45s ease-in forwards;
-    }
     #top .brand b { display: block; }
     #top .sep:has(+ .linkdot[hidden]) { display: none; }
     #top .cog { min-width: 32px; padding: 0; }
-    .research-strokes { display: grid; gap: 2px; width: 30px; margin: 0 auto 16px; }
-    .research-strokes i { display: block; height: 5px; background: var(--ink); }
-    .research-strokes i:last-child { width: 18px; background: var(--brand); }
+    /* The Visual Stack mark: the red block sits at the right end of the top bar, as in the top bar's logo. */
+    .research-strokes { display: grid; gap: 2px; width: 32px; margin: 0 0 20px; }
+    .research-strokes i { display: block; height: 10px; background: var(--ink); }
+    .research-strokes i:first-child { position: relative; width: 77%; }
+    .research-strokes i:first-child::after { content: ""; position: absolute; left: 100%; top: 0; width: 30%; height: 100%; background: var(--brand); }
     .detail-source { color: var(--ink-3); font: 600 11px var(--mono); letter-spacing: .08em; }
     #detail .detail { border-inline-start: 3px solid var(--brand); }
     .question-progress { display: flex; gap: 4px; margin-block: 10px; }
@@ -251,14 +246,26 @@
     .question-progress .filled { background: var(--brand); transform-origin: left; }
     .finished-mark { display: inline-grid; place-items: center; vertical-align: middle; background: var(--brand-soft); color: var(--brand); margin-inline-end: 8px; width: 24px; height: 24px; border-radius: 50%; font: 600 15px var(--font); }
     @media (prefers-reduced-motion: no-preference) {
-      .research-strokes.enter i { animation: settle-stroke 240ms ease-out both; }
-      .research-strokes.enter i:first-child { --offset: -8px; }
-      .research-strokes.enter i:last-child { --offset: 8px; }
+      /* The mark stacks bottom bar first and the red block lands last; the heading and sheet settle as the next layers. */
+      .research-strokes.enter i { animation: stack-in var(--duration-base) var(--ease-decelerate) both; }
+      .research-strokes.enter i:nth-child(2) { animation-delay: 60ms; }
+      .research-strokes.enter i:first-child { animation-delay: 120ms; }
+      .research-strokes.enter i:first-child::after { animation: block-in var(--duration-fast) var(--ease-decelerate) 280ms both; }
+      .research-strokes.enter ~ h1 { animation: layer-in var(--duration-base) var(--ease-decelerate) 160ms both; }
+      .research-strokes.enter ~ .paper-stack { animation: layer-in var(--duration-base) var(--ease-decelerate) 220ms both; }
+      .research-strokes.enter ~ .paper-stack .under-sheet { animation: sheet-out var(--duration-base) var(--ease-decelerate) both; }
+      .research-strokes.enter ~ .paper-stack .under-sheet.near { animation-delay: 380ms; }
+      .research-strokes.enter ~ .paper-stack .under-sheet.far { animation-delay: 440ms; }
+      .attachment.landing { transform-origin: 50% 100%; animation: ref-land var(--duration-base) var(--ease-decelerate) both; animation-delay: calc(var(--i, 0) * 60ms); }
       .detail { animation: show-detail 160ms ease-out both; }
       .question-progress .current { animation: fill-step 180ms ease-out both; }
       .finished-mark.enter { animation: show-check 220ms ease-out both; }
     }
-    @keyframes settle-stroke { from { transform: translateX(var(--offset, 0)); opacity: .3; } }
+    @keyframes stack-in { from { transform: translateY(-10px); opacity: 0; } }
+    @keyframes block-in { from { transform: translateX(10px); opacity: 0; } }
+    @keyframes layer-in { from { transform: translateY(8px); opacity: 0; } }
+    @keyframes sheet-out { from { transform: none; opacity: 0; } }
+    @keyframes ref-land { from { transform: translateY(-14px) rotate(-5deg) scale(1.06); opacity: 0; } }
     @keyframes show-detail { from { transform: translateY(10px); opacity: .65; } }
     @keyframes fill-step { from { transform: scaleX(.2); } }
     @keyframes show-check { from { opacity: .3; transform: scale(.7); } }
@@ -484,12 +491,6 @@
         transform: scale(0.75);
       }
     }
-    @keyframes collapse {
-      to {
-        transform: scale(0.035);
-        opacity: 0;
-      }
-    }
     @keyframes reveal {
       from {
         transform: scale(0.85);
@@ -516,8 +517,11 @@
       *,
       *:before,
       *:after {
-        animation: none !important;
-        transform: none !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        animation-delay: 0ms !important;
+        transition-duration: 0.01ms !important;
+        transition-delay: 0ms !important;
       }
     }
     body {
@@ -658,13 +662,31 @@
     }
     [role="alert"]:not(:empty) {color:var(--ink);border-left:3px solid var(--brand);padding-left:8px;}
     /* The scratchpad opens like a sheet of stationery. The plane uses the same ink and paper. */
-    #pad { max-width: 760px; margin: clamp(48px, 12vh, 128px) auto; }
-    #pad .research-strokes { margin: 0 0 24px; }
-    #pad h1 { font: 750 clamp(24px, 3vw, 32px)/1.15 var(--font); letter-spacing: -.02em; margin: 0 0 20px; }
+    .sheet { margin: clamp(48px, 12vh, 128px) auto; }
+    #pad { max-width: 760px; }
+    .sheet h1 { font: 750 clamp(24px, 3vw, 32px)/1.15 var(--font); letter-spacing: -.02em; margin: 0 0 20px; }
+    .sheet > p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
     #pad .paper { border-radius: 10px; padding: clamp(16px, 3vw, 28px); box-shadow: var(--shadow); }
-    #pad textarea { font-size: 16px; background: repeating-linear-gradient(transparent 0 31px, var(--line) 31px 32px); line-height: 32px; min-height: 144px; }
+    /* The sheet grows with the brief, and the rules scroll with the text so each stays under its row. */
+    #pad textarea { font-size: 16px; background: repeating-linear-gradient(transparent 0 31px, var(--line) 31px 32px); background-attachment: local; line-height: 32px; min-height: 144px; max-height: 60vh; field-sizing: content; resize: none; border-radius: 4px; }
     #pad footer { margin-top: 18px; }
     #pad .upload { width:auto; position:relative; }
+    /* Two sheets under the brief: the stack the brief becomes the first layer of. */
+    .paper-stack { position: relative; }
+    .paper-stack > .paper { position: relative; z-index: 1; }
+    .under-sheet { position: absolute; inset: 0; border: 1px solid var(--line-2); border-radius: 10px; background: var(--surface); box-shadow: var(--shadow); }
+    .under-sheet.near { transform: translateY(8px) scaleX(.975); }
+    .under-sheet.far { transform: translateY(16px) scaleX(.95); }
+    .settle-ink { position: absolute; inset: -1px; background: var(--ink); border-radius: inherit; opacity: 0; pointer-events: none; }
+    .draft-summary { margin: 0 0 24px; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); display: grid; gap: 8px; }
+    .draft-summary div { display: grid; grid-template-columns: 96px 1fr; gap: 8px; }
+    .draft-summary dt { font: 500 12px/1.5 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+    .draft-summary dd { margin: 0; font: 500 14px/1.5 var(--font); color: var(--ink); }
+    /* The selector outranks the inline error style that [role="alert"] carries. Sticky above the reference dialog (z-index 10) so an open dialog cannot hide it. */
+    .other-tab[role="alert"] { position: sticky; top: calc(var(--research-chrome) + 8px); z-index: 20; margin: 8px 12px; padding: 12px 16px; border: 1px solid var(--brand-line); border-radius: var(--radius); background: var(--brand-soft); color: var(--ink); }
+    .other-tab p { margin: 0 0 8px; font: 400 14px/1.5 var(--font); }
+    .other-tab div { display: flex; gap: 8px; flex-wrap: wrap; }
+    .other-tab button { min-height: 44px; }
     .stage-art { display: grid; grid-template-columns: repeat(3, 1fr); width: min(360px, 88%); height: 86px; margin: 0 auto 30px; align-items: center; }
     .stage-art span { display:grid; place-items:center; padding: 12px 5px; border: 1px solid var(--line-2); background:var(--surface); color:var(--ink); box-shadow:var(--shadow); font:600 12px/1.3 var(--mono); transform:rotate(var(--tilt)); }
     .stage-art span:nth-child(1) { --tilt:-7deg; }.stage-art span:nth-child(2) { --tilt:1deg; }.stage-art span:nth-child(3) { --tilt:7deg; }
@@ -695,7 +717,7 @@
     .conversation legend {font:700 clamp(20px,2vw,24px)/1.3 var(--font);letter-spacing:-.01em;}.conversation .choice {border-radius:6px;}
     @media(min-width:901px){.map-nav {display:none}}
     @media(max-width:900px){.map-footer {flex-direction:column;align-items:flex-start;gap:0}.map-nav {width:100%;overflow-x:auto}.map-nav button {min-height:44px;flex-shrink:0}.plane>.row small{display:none}}
-    @media(max-width:520px){.plane>.row {gap:5px}.plane>.row button {font-size:12px;padding:8px}.plane>.row h2 {font-size:21px}.plane .tile{width:205px}.map-footer{padding:2px 6px}.map-footer>span{display:none}#pad{margin:9vh auto}.map-scroll .tile .info{display:none}}
+    @media(max-width:520px){.plane>.row {gap:5px}.plane>.row button {font-size:12px;padding:8px}.plane>.row h2 {font-size:21px}.plane .tile{width:205px}.map-footer{padding:2px 6px}.map-footer>span{display:none}.sheet{margin:9vh auto}#pad footer{flex-direction:column;align-items:stretch;gap:8px}#pad footer .upload,#pad footer button{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px}.map-scroll .tile .info{display:none}}
     @media(prefers-reduced-motion:no-preference){
       .stage-art span { animation: gather .38s ease-out backwards; }.stage-art span:nth-child(2){animation-delay:45ms}.stage-art span:nth-child(3){animation-delay:90ms}
       @keyframes gather {from{opacity:0;transform:translateY(12px) scale(.92)}}
@@ -992,6 +1014,15 @@
 @media (prefers-reduced-motion:reduce){.vs-rail i::after{animation:none!important}}
 /* /vstack:shell rail-css */
     :root { --research-rail: 44px; --research-chrome: calc(46px + var(--research-rail)); }
+    /* The shell stamps no motion tokens, so the page declares the guide's own. --ease is the name shell.css reads. */
+    :root {
+      --duration-fast: 150ms; --duration-base: 250ms; --duration-slow: 500ms;
+      --ease-standard: cubic-bezier(0.2, 0, 0, 1); --ease-decelerate: cubic-bezier(0, 0, 0.2, 1);
+      --ease: var(--ease-standard);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      :root { --duration-fast: 0ms; --duration-base: 0ms; --duration-slow: 0ms; }
+    }
     .research-progress { height: var(--research-rail); }
     .research-progress ol { height:100%; align-content:center; }
     body { font-variant-numeric:tabular-nums; -webkit-font-smoothing:antialiased; }
@@ -1010,8 +1041,6 @@
     .gallery-feedback [role=group] button:focus-visible,.variant-bar [role=group] button:focus-visible { outline-offset:-3px; }
     .gallery-detail .detail-source,.questions>.muted { font:600 12px/1.3 var(--mono);color:var(--ink-3);letter-spacing:.1em;text-transform:uppercase; }
     .gallery-detail .screen-sheet { border-color:var(--line);border-radius:10px;box-shadow:var(--shadow-pop); }
-    #pad .research-strokes { width:22px;margin:0 0 14px; }
-    #pad .research-strokes i { height:3px; }
     @media(max-width:520px){.variant-bar [role=group] button{flex:1;min-height:40px}.research-progress ol{padding-inline:10px}}
 
   </style>
@@ -1746,16 +1775,67 @@ window.VSScrub = (function () {
     let pendingTransition,
       replyDrafts = [], customReplies = [], comparing = false;
     let draftDB;
+    const rootStyle = () => getComputedStyle(document.documentElement);
+    const motionMs = (token) => parseFloat(rootStyle().getPropertyValue(token)) || 0;
+    const motionEase = (token) => rootStyle().getPropertyValue(token).trim();
+    const motionAllowed = () => !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const STEP_NAMES = ["Brief", "References", "Refine", "Mockups"];
+    const STEPS = {"Research preview":1,"Reference plane":1,"Refinement":2,
+      "Execution preview":3,"HTML mockup":3,"Mockup polish":3};
+    // Another tab sharing the draft would otherwise write its stale copy back over a newer one, or over a Start over.
+    const draftChannel = "BroadcastChannel" in window ? new BroadcastChannel("vstack-research") : null;
+    const tabId = crypto.randomUUID?.() || String(Math.random());
+    let otherTabChange = null;
     function saveDraft() {
-      if (!draftDB || stage.textContent === "Saved draft") return;
+      if (!draftDB || otherTabChange || stage.textContent === "Saved draft") return;
       const tx = draftDB.transaction("drafts", "readwrite");
       const store = tx.objectStore("drafts");
-      if (brief.trim() || photos.length) {
+      const kept = Boolean(brief.trim() || photos.length);
+      if (kept) {
         store.put({brief, photos, votes, rounds, roundIndex, polishPrefs, notes, answers, replyDrafts, customReplies, comparing, active, viewIndex, stage:stage.textContent}, "current");
       } else store.delete("current");
       // Dispatch the write before a reload can close this document.
       tx.commit?.();
       tx.onerror = () => { document.querySelector("#save-status").textContent = "Draft could not be saved on this device."; };
+      draftChannel?.postMessage({tabId, kind: kept ? "saved" : "cleared"});
+    }
+    function showOtherTabNotice() {
+      app.querySelector(".other-tab")?.remove();
+      if (!otherTabChange) return;
+      const notice = document.createElement("div");
+      notice.className = "other-tab";
+      notice.setAttribute("role", "alert");
+      notice.innerHTML = `<p>${otherTabChange === "cleared" ? "You started over in another tab." : "This draft changed in another tab."} This board is no longer saved.</p><div><button type="button" class="primary" data-other-tab="reload">Open the latest draft</button><button type="button" data-other-tab="keep">Keep this one</button></div>`;
+      app.prepend(notice);
+    }
+    if (draftChannel) draftChannel.onmessage = ({data}) => {
+      if (data.tabId === tabId) return;
+      otherTabChange = data.kind;
+      showOtherTabNotice();
+    };
+    function draftSummary(draft) {
+      const step = STEPS[draft.stage] ?? 0;
+      const draftVotes = Object.values(draft.votes || {});
+      const rows = [];
+      const round = draft.rounds?.[draft.roundIndex || 0];
+      const option = round?.options[round.selected];
+      if (step === 1) {
+        const open = draft.active !== null && draft.active !== undefined ? ` · ${refs[draft.active][0]} open` : "";
+        rows.push(["You were at", `References · ${draftVotes.length} of ${refs.length} rated${open}`]);
+      } else if (step === 2) {
+        rows.push(["You were at", `Refine · question ${draft.answers.length + 1} of 3`]);
+      } else if (step === 3 && option) {
+        rows.push(["You were at", draft.stage === "Mockup polish"
+          ? `Polish · ${option.name}`
+          : `Mockups · round ${(draft.roundIndex || 0) + 1} of ${draft.rounds.length}, “${option.name}” picked`]);
+      } else rows.push(["You were at", STEP_NAMES[step]]);
+      if (step >= 1) {
+        const liked = draftVotes.filter(vote => vote === "More like this").length;
+        const passed = draftVotes.filter(vote => vote === "Less like this").length;
+        rows.push(["References", `${liked} liked, ${passed} passed`]);
+      }
+      if (step >= 2) rows.push(["Questions", `${draft.answers.length} of 3 answered`]);
+      return `<dl class="draft-summary">${rows.map(([term, value]) => `<div><dt>${esc(term)}</dt><dd>${esc(value)}</dd></div>`).join("")}</dl>`;
     }
     async function start() {
       if (!window.indexedDB) {pad(); return;}
@@ -1769,7 +1849,10 @@ window.VSScrub = (function () {
         read.onsuccess = () => {
           const draft = read.result;
           if (!draft) {pad(); return;}
-          screen("Saved draft", `<section class="sheet"><h1>Resume your draft?</h1><p>${esc(draft.brief.slice(0,100) || "Image references")}</p><div class="actions"><button class="primary" id="resume">Resume draft →</button><button id="restart">Start over</button></div></section>`);
+          const draftStep = STEPS[draft.stage] ?? 0;
+          const preview = draft.brief.replace(/\s+/g, " ").trim() || "Reference images";
+          screen("Saved draft", `<section class="sheet"><h1>Resume your draft?</h1><p>${esc(preview)}</p>${draftSummary(draft)}<div class="actions"><button class="primary" id="resume">Resume at ${STEP_NAMES[draftStep]} →</button><button id="restart">Start over</button></div></section>`);
+          paintRail(draftStep, false);
           document.querySelector("#resume").onclick = () => {
             ({brief,photos,votes,notes,answers,replyDrafts,active} = draft);
             customReplies=draft.customReplies || [];
@@ -1779,7 +1862,12 @@ window.VSScrub = (function () {
               case "Mockup polish": polishScreen(); break;
               case "HTML mockup": result(comparing); break;
               case "Execution preview": result(true); break;
-              case "Refinement": chat(); break;
+              case "Refinement": {
+                chat();
+                // On a phone the restored answer sits below the fold and reads as lost; the keyboard stays closed.
+                document.querySelector('input[name="choice"]:checked')?.closest("label").scrollIntoView({block:"center"});
+                break;
+              }
               case "Research preview": case "Reference plane":
                 plane();
                 if (active !== null && Number.isInteger(draft.viewIndex)) {
@@ -1793,48 +1881,95 @@ window.VSScrub = (function () {
         };
       };
     }
-    function screen(name, html) {
-      stage.textContent = name;
-      stage.hidden = name === "Research scratchpad";
-      const steps = {"Research preview":1,"Reference plane":1,"Refinement":2,
-        "Execution preview":3,"HTML mockup":3,"Mockup polish":3};
-      const current = steps[name] ?? 0;
-      const busy = name === "Research preview" || name === "Execution preview";
+    function paintRail(current, busy) {
       document.querySelectorAll(".research-progress li").forEach((step,i) => {
         step.className = i < current ? "done" : i === current ? (busy ? "now busy" : "now") : "";
         if (i === current) step.setAttribute("aria-current","step");
         else step.removeAttribute("aria-current");
       });
+    }
+    function screen(name, html) {
+      stage.textContent = name;
+      stage.hidden = name === "Research scratchpad";
+      paintRail(STEPS[name] ?? 0, name === "Research preview" || name === "Execution preview");
       app.innerHTML = html;
+      showOtherTabNotice();
       window.scrollTo(0, 0);
       saveDraft();
     }
     function pad() {
       screen(
         "Research scratchpad",
-        `<form class="sheet" id="pad"><span class="research-strokes${firstScratchpad ? " enter" : ""}" aria-hidden="true"><i></i><i></i><i></i></span><h1>What’s on your mind?</h1><div class="paper"><textarea id="thought" aria-label="Idea and links" placeholder="Sketch out an idea. Paste a link. Start anywhere."></textarea><div class="attachments" id="attachments"></div><div id="upload-status" role="alert"></div><footer><label class="upload">+ Reference images<input class="file" type="file" multiple accept="image/png,image/jpeg,image/gif,image/webp,image/avif" id="files"></label><button class="primary" id="begin" disabled>Research idea →</button></footer></div></form>`,
+        `<form class="sheet" id="pad"><span class="research-strokes${firstScratchpad ? " enter" : ""}" aria-hidden="true"><i></i><i></i><i></i></span><h1>What’s on your mind?</h1><div class="paper-stack"><i class="under-sheet far" aria-hidden="true"></i><i class="under-sheet near" aria-hidden="true"></i><div class="paper"><textarea id="thought" aria-label="Idea and links" placeholder="Sketch out an idea. Paste a link. Start anywhere."></textarea><div class="attachments" id="attachments"></div><div id="upload-status" role="alert"></div><div id="brief-error" role="alert"></div><footer><label class="upload">+ Reference images<input class="file" type="file" multiple accept="image/png,image/jpeg,image/gif,image/webp,image/avif" id="files"></label><button class="primary" id="begin">Research idea →</button></footer></div></div></form>`,
       );
       firstScratchpad = false;
-      document.querySelector("#thought").value = brief;
-      photos.forEach(appendPhoto);
-      ready();
+      const thought = document.querySelector("#thought");
+      thought.value = brief;
+      fitBrief(thought);
+      photos.forEach(photo => appendPhoto(photo));
     }
-    function appendPhoto(photo) {
+    function fitBrief(textarea) {
+      if (CSS.supports("field-sizing", "content")) return;
+      textarea.style.height = "auto";
+      textarea.style.height = textarea.scrollHeight + "px";
+    }
+    // landingOrder is set only for pictures just picked, so a restored draft shows its pictures without motion.
+    function appendPhoto(photo, landingOrder) {
       const {url,name} = photo;
       const img = new Image();
       img.src = url;
       img.alt = name;
       const wrap=document.createElement("span");
       wrap.className="attachment";
+      if (landingOrder !== undefined) {
+        wrap.classList.add("landing");
+        wrap.style.setProperty("--i", Math.min(landingOrder, 5));
+        wrap.addEventListener("animationend", () => wrap.classList.remove("landing"), {once:true});
+      }
       const remove=document.createElement("button");
       remove.type="button";remove.textContent="×";remove.setAttribute("aria-label","Remove "+name);
-      remove.onclick=()=>{photos=photos.filter(item=>item!==photo);wrap.remove();ready();saveDraft();};
+      remove.onclick=()=>{
+        photos=photos.filter(item=>item!==photo);
+        saveDraft();
+        const following=[];
+        for (let next=wrap.nextElementSibling; next; next=next.nextElementSibling) following.push(next);
+        (following[0]?.querySelector("button") || document.querySelector("#files")).focus();
+        if (!motionAllowed() || !wrap.animate) {wrap.remove();return;}
+        const before=following.map(item=>item.getBoundingClientRect());
+        wrap.animate([{opacity:1,transform:"none"},{opacity:0,transform:"translateY(-8px) scale(.96)"}],
+          {duration:motionMs("--duration-fast"),easing:motionEase("--ease-standard")}).finished.then(()=>{
+          wrap.remove();
+          following.forEach((item,i)=>{
+            const after=item.getBoundingClientRect();
+            item.animate([{transform:`translate(${before[i].left-after.left}px,${before[i].top-after.top}px)`},{transform:"none"}],
+              {duration:motionMs("--duration-base"),easing:motionEase("--ease-standard")});
+          });
+        });
+      };
       wrap.append(img,remove);document.querySelector("#attachments")?.append(wrap);
     }
-    function ready() {
-      if (!document.querySelector("#begin")) return;
-      document.querySelector("#begin").disabled =
-        !brief.trim() && !photos.length;
+    // The brief flattens onto the Brief bar of the rail, so the idea visibly becomes the first layer of the stack.
+    function settleBrief(form) {
+      const paper = form.querySelector(".paper");
+      const bar = document.querySelector(".research-progress li.now i");
+      if (!motionAllowed() || !paper.animate || !bar) {transition(false); return;}
+      const fast = motionMs("--duration-fast"), base = motionMs("--duration-base"), standard = motionEase("--ease-standard");
+      const flightDelay = 100;
+      const from = paper.getBoundingClientRect(), to = bar.getBoundingClientRect();
+      const fading = [form.querySelector("h1"), form.querySelector(".research-strokes"), ...paper.children, ...form.querySelectorAll(".under-sheet")];
+      fading.forEach(el => el.animate([{opacity:1},{opacity:0}], {duration:fast, easing:standard, fill:"both"}));
+      const ink = document.createElement("i");
+      ink.className = "settle-ink";
+      ink.setAttribute("aria-hidden", "true");
+      paper.append(ink);
+      ink.animate([{opacity:0},{opacity:1}], {duration:fast, delay:flightDelay, easing:standard, fill:"both"});
+      // The stack lifts above the sticky chrome (z-index 50) so the sheet can land on the rail.
+      paper.parentElement.style.zIndex = "60";
+      paper.style.transformOrigin = "0 0";
+      paper.animate([
+        {transform:"none"},
+        {transform:`translate(${to.left - from.left}px,${to.top - from.top}px) scale(${to.width / from.width},${to.height / from.height})`},
+      ], {duration:base, delay:flightDelay, easing:standard, fill:"both"}).finished.then(() => { if (form.isConnected) transition(false); });
     }
     function transition(execution) {
       screen(
@@ -2104,7 +2239,8 @@ window.VSScrub = (function () {
     app.oninput = (e) => {
       if (e.target.id === "thought") {
         brief = e.target.value;
-        ready();
+        fitBrief(e.target);
+        document.querySelector("#brief-error").textContent = "";
       }
       if (e.target.dataset.note !== undefined)
         notes[e.target.dataset.note] = e.target.value;
@@ -2133,6 +2269,7 @@ window.VSScrub = (function () {
       const files = [...e.target.files];
       e.target.value = "";
       const problems = [];
+      let landingOrder = 0;
       for (const f of files) {
         if (!/^image\/(png|jpeg|gif|webp|avif)$/.test(f.type)) {
           problems.push(f.name + " could not be added. Choose PNG, JPEG, GIF, WebP, or AVIF.");
@@ -2150,7 +2287,8 @@ window.VSScrub = (function () {
           await preview.decode();
           const photo = {url,name:f.name};
           photos.push(photo);
-          appendPhoto(photo);
+          appendPhoto(photo, landingOrder++);
+          document.querySelector("#brief-error").textContent = "";
         } catch {
           problems.push(f.name + " could not be read. Try another copy.");
         }
@@ -2158,14 +2296,18 @@ window.VSScrub = (function () {
       const status = document.querySelector("#upload-status");
       if (status) status.textContent = problems.join(" ");
       saveDraft();
-      ready();
     };
     app.onsubmit = (e) => {
       e.preventDefault();
       if (e.target.id === "pad") {
-        e.target.classList.add("collapse");
-        document.querySelector("#begin").disabled = true;
-        setTimeout(() => transition(false), 450);
+        if (e.target.dataset.settling) return;
+        if (!brief.trim() && !photos.length) {
+          document.querySelector("#brief-error").textContent = "Write an idea or add a reference image.";
+          document.querySelector("#thought").focus();
+          return;
+        }
+        e.target.dataset.settling = "true";
+        settleBrief(e.target);
       } else if (e.target.id === "chat") {
         const a = currentAnswer();
         if (!a) {
@@ -2181,6 +2323,12 @@ window.VSScrub = (function () {
     app.onclick = (e) => {
       const b = e.target.closest("button");
       if (!b) return;
+      if (b.dataset.otherTab === "reload") location.reload();
+      if (b.dataset.otherTab === "keep") {
+        otherTabChange = null;
+        showOtherTabNotice();
+        saveDraft();
+      }
       if (b.hasAttribute("data-back")) {
         clearInterval(pendingTransition);
         if (document.querySelector(".plane")) {
