@@ -736,9 +736,9 @@
     .detail-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}.detail-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(16px,3vw,40px);align-items:start}
     .detail-grid .study{height:clamp(140px,25vh,240px);margin:0 0 8px}.detail-grid .mini-page,.detail-grid .sticky{zoom:1.55}.detail-grid h3{margin:0;font:400 clamp(26px,3vw,44px)/1.06 Georgia,serif}.detail label{display:block;font-weight:600;margin-top:18px}.detail textarea{width:100%;min-height:84px;margin:6px 0 10px;resize:vertical;padding:10px;border:1px solid var(--line-2);border-radius:5px;background:var(--surface);color:var(--ink);font:inherit}
     main:has(.conversation){padding:clamp(16px,3vw,40px)}.conversation{width:min(720px,100%);margin:0 auto}.conversation>[data-back]{margin:0 0 20px}.conversation .muted{margin:0}.conversation .paper{padding:clamp(18px,3vw,32px)}.conversation .choice-context{margin-bottom:20px}
-    #app:has(.result-view){padding:0;margin:0;max-width:none}.result-view{height:calc(100dvh - var(--research-chrome));display:flex;flex-direction:column}.result-view>.row{flex:none;justify-content:flex-start;margin:0;gap:12px;padding:8px 16px;border-bottom:1px solid var(--line)}.result-view h2{margin:0;font-size:20px}.result-view .actions{margin-left:auto;align-items:center}.result-view>iframe{display:block;width:100%;height:auto;flex:1;min-height:0;margin:0;border:0;border-radius:0}.handoff-split{display:inline-flex;position:relative}.handoff-split>.primary:first-child{border-radius:6px 0 0 6px}.handoff-split>.primary:nth-child(2){border-radius:0 6px 6px 0;border-left:1px solid var(--surface);padding-inline:9px}.handoff-menu{position:absolute;right:0;top:calc(100% + 4px);z-index:4;min-width:max-content}.polish-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;background:var(--surface-2);border-bottom:1px solid var(--line)}.polish-tools label{display:flex;align-items:center;gap:4px}
+    #app:has(.result-view){padding:0;margin:0;max-width:none}.result-view{height:calc(100dvh - var(--research-chrome));display:flex;flex-direction:column}.result-view>.row{flex:none;justify-content:flex-start;margin:0;gap:12px;padding:8px 16px;border-bottom:1px solid var(--line)}.result-view h2{margin:0;font-size:20px}.result-view .actions{margin-left:auto;align-items:center}.result-view>iframe{display:block;width:100%;height:auto;flex:1;min-height:0;margin:0;border:0;border-radius:0}.handoff-split{display:inline-flex;position:relative}.handoff-split>.primary:first-child{border-radius:6px 0 0 6px}.handoff-split>.primary:nth-child(2){border-radius:0 6px 6px 0;border-left:1px solid var(--surface);padding-inline:9px}.polish-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;background:var(--surface-2);border-bottom:1px solid var(--line)}.polish-tools label{display:flex;align-items:center;gap:4px}
     @media(max-width:650px){.detail-grid{grid-template-columns:1fr}.detail-grid .study{height:110px}.detail-head{margin-bottom:8px}.plane #detail:not(:empty){padding:8px}.result-view>.row{padding:7px;gap:6px}.result-view .actions{width:100%;gap:4px}.result-view .actions button{font-size:12px;padding:8px}.result-view h2{font-size:18px}}
-    .variant-comparison{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:8px;overflow:auto}.variant-comparison article{display:flex;flex-direction:column;min-width:0}.variant-comparison iframe{width:100%;height:100%;flex:1;pointer-events:none}.result-view iframe[hidden]{display:none}@media(max-width:700px){.variant-comparison{grid-template-columns:repeat(3,minmax(245px,1fr))}}
+    .variant-comparison{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding:16px;overflow:auto}.variant-comparison article{display:flex;flex-direction:column;min-width:0}.variant-comparison iframe{width:100%;height:100%;flex:1;pointer-events:none}.result-view iframe[hidden]{display:none}
     #app:has(.conversation),#app:has(.scene){width:100%;max-width:none;margin:0;padding:0;background:var(--surface-2);min-height:calc(100dvh - var(--research-chrome))}
     #app .conversation{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);grid-template-rows:auto 1fr;min-height:calc(100dvh - var(--research-chrome));width:100%;max-width:none;margin:0}
     .workspace-row{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:8px clamp(12px,2vw,28px);border-bottom:1px solid var(--line);background:var(--surface);min-height:62px}
@@ -750,7 +750,7 @@
     #app:has(.scene)>.scene{min-height:calc(100dvh - var(--research-chrome) - 66px);margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px}
     .variant-bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:7px 16px;background:var(--surface);border-bottom:1px solid var(--line)}
     .variant-bar label,.variant-bar [role=group]{display:flex;align-items:center;gap:5px}.variant-bar button,.variant-bar select{padding:6px 8px;border-radius:5px;font:500 12px var(--font)}.variant-bar button i{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:4px}.variant-bar [aria-pressed=true]{border-color:var(--brand);background:var(--brand-soft)}#branch{margin-inline-start:auto}
-    @media(max-width:740px){#app .conversation{display:flex;flex-direction:column}.direction-board{padding:12px 16px}.direction-board h3{font-size:11px;margin-bottom:8px}.direction-cards{display:flex;overflow-x:auto}.direction-cards figure{min-width:114px}.direction-cards .study{height:46px}.questions{padding:16px;border-left:0;flex:1}.workspace-row{min-height:50px}.workspace-row h2{font-size:18px}.variant-bar{padding:6px;gap:4px}.variant-bar [role=group]{order:3;overflow-x:auto;width:100%}.variant-bar [role=group] button{white-space:nowrap}}
+    @media(max-width:740px){#app .conversation{display:flex;flex-direction:column}.direction-board{padding:12px 16px}.direction-board h3{font-size:11px;margin-bottom:8px}.direction-cards{display:flex;overflow-x:auto}.direction-cards figure{min-width:114px}.direction-cards .study{height:46px}.questions{padding:16px;border-left:0;flex:1}.workspace-row{min-height:50px}.workspace-row h2{font-size:18px}.variant-bar{padding:6px;gap:4px}.variant-bar [role=group]{order:3;width:100%}}
     #detail .gallery-detail{width:min(1240px,100%);padding:clamp(14px,2vw,28px);background:var(--surface);display:grid;gap:12px}
     .gallery-detail .detail-head{margin:0;align-items:flex-start}.gallery-detail h3{font:700 clamp(20px,2vw,26px)/1.25 var(--font);letter-spacing:-.01em;margin:2px 0}
     .screen-deck{position:relative;isolation:isolate;height:clamp(200px,53dvh,570px);margin:12px clamp(14px,3vw,42px) 6px;perspective:1200px}
@@ -1045,7 +1045,7 @@
     .gallery-feedback [role=group] button:focus-visible,.variant-bar [role=group] button:focus-visible { outline-offset:-3px; }
     .gallery-detail .detail-source,.questions>.muted { font:600 12px/1.3 var(--mono);color:var(--ink-3);letter-spacing:.1em;text-transform:uppercase; }
     .gallery-detail .screen-sheet { border-color:var(--line);border-radius:10px;box-shadow:var(--shadow-pop); }
-    @media(max-width:520px){.variant-bar [role=group] button{flex:1;min-height:40px}.research-progress ol{padding-inline:10px}}
+    @media(max-width:520px){.research-progress ol{padding-inline:10px}}
     /* Reference plane header: the subtitle says what the votes did and what Refine builds; on a phone it takes the full width under the title. */
     .plane > .row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-areas: "back title pile refine" "back sub pile refine"; column-gap: 12px; row-gap: 0; align-items: center; }
     .plane > .row > div { display: contents; }
@@ -1248,6 +1248,145 @@
       }
       .question-actions .primary { width: 100%; min-height: 44px; }
     }
+
+    /* Your mockups */
+    .result-view { position: relative; }
+    .result-view > .row { position: relative; }
+    .result-view > .row button { min-height: 36px; padding-block: 0; font: 500 14px/1.25 var(--font); }
+    .result-view h2 { display: inline-flex; align-items: center; gap: 8px; }
+    .result-view h2 .vsmark { width: 20px; height: 20px; }
+    .arrival-note {
+      display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 9999px; white-space: nowrap;
+      border: 1px solid color-mix(in srgb, var(--ok) 40%, transparent); background: var(--ok-soft); color: var(--ok); font: 500 12px/1 var(--font);
+    }
+    .handoff-split > #routes { display: inline-flex; align-items: center; justify-content: center; min-width: 36px; padding-inline: 0; }
+    .handoff-menu {
+      position: absolute; right: 0; top: calc(100% + 8px); z-index: 200; min-width: max-content; padding: 4px;
+      background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow-pop);
+    }
+    .result-view .handoff-menu [role=menuitem] {
+      display: flex; align-items: center; width: 100%; min-height: 36px; padding: 0 12px; border: 0; border-radius: 8px;
+      background: transparent; font: 500 14px/1.25 var(--font); color: var(--ink); text-align: left; white-space: nowrap;
+    }
+    .result-view .handoff-menu [role=menuitem]:hover { background: var(--surface-2); }
+    .result-view .handoff-menu [role=menuitem]:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
+    /* Out of the row's flow, so the empty alert region adds no gap. */
+    .result-view > .row > #handoff { position: absolute; }
+    #handoff:not(:empty) {
+      right: 16px; top: calc(100% + 8px); z-index: 200; display: grid; grid-template-columns: 20px 1fr; gap: 4px 8px;
+      max-width: 340px; padding: 12px 16px; background: var(--surface); border: 1px solid var(--brand-line); border-radius: 12px;
+      box-shadow: var(--shadow-pop); font: 500 14px/1.5 var(--font); color: var(--ink);
+    }
+    #handoff .handoff-icon { width: 20px; height: 20px; border-radius: 50%; background: var(--brand); color: var(--surface); font: 700 13px/20px var(--font); text-align: center; }
+    #handoff button { grid-column: 2; justify-self: start; min-height: 32px; padding: 0 12px; border-radius: 8px; font: 500 14px/1.25 var(--font); }
+    .variant-bar button, .variant-bar select { min-height: 32px; padding-block: 0; font: 500 14px/1.25 var(--font); }
+    .variant-bar label { min-width: 0; max-width: 100%; font: 500 14px/1.25 var(--font); }
+    .variant-bar select { min-width: 0; max-width: 100%; }
+    .round-pile { display: inline-flex; flex-direction: column-reverse; gap: 2px; width: 16px; margin-inline: 2px 3px; }
+    .round-pile i { position: relative; display: block; height: 3px; background: var(--ink); }
+    .round-pile i.on::after { content: ""; position: absolute; inset: 0 0 0 auto; width: 5px; background: var(--brand); }
+    /* A pick earns the red block: the pressed name becomes the mark's top bar. */
+    .variant-bar [role=group] button { position: relative; overflow: hidden; min-height: 30px; font-weight: 600; padding-inline: 8px 16px; }
+    .variant-bar [role=group] button i { margin-right: 6px; }
+    .variant-bar [role=group] button:not([aria-pressed=true]):hover { background: var(--surface-2); color: var(--ink); }
+    .variant-bar [role=group] button:active { transform: scale(.97); transition: transform var(--duration-fast) var(--ease-standard); }
+    .variant-bar [role=group] [aria-pressed=true] i { box-shadow: 0 0 0 1.5px var(--surface); }
+    .variant-bar [role=group] button::after { content: ""; position: absolute; inset: 0 0 0 auto; width: 6px; background: var(--brand); opacity: 0; transform: translateY(-100%); }
+    .variant-bar [role=group] [aria-pressed=true]::after { opacity: 1; transform: none; }
+    /* Compare: each mockup is one card, laid out at a real page width and scaled into its column. */
+    .variant-comparison article {
+      position: relative; border: 1px solid var(--line-2); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); cursor: pointer;
+    }
+    .variant-comparison article::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius); box-shadow: var(--window-shadow); opacity: 0; pointer-events: none; }
+    .variant-comparison article:hover { border-color: var(--ink-3); }
+    .variant-comparison article > button {
+      position: relative; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; padding: 8px 16px;
+      border: 0; border-bottom: 1px solid var(--line); border-radius: calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0;
+      background: var(--surface); font: 500 14px/1.25 var(--font); text-align: start; color: var(--ink);
+    }
+    .variant-comparison article:hover > button { background: var(--surface-2); }
+    .variant-comparison article > button b { display: inline-flex; align-items: center; gap: 8px; min-width: 0; font-weight: 500; }
+    .variant-comparison article > button b i { flex: none; width: 9px; height: 9px; border-radius: 50%; }
+    .variant-comparison article > button span { flex: none; color: var(--ink-2); }
+    .variant-comparison .preview-slot { flex: 1; min-height: 0; position: relative; overflow: hidden; border-radius: 0 0 calc(var(--radius) - 1px) calc(var(--radius) - 1px); background: var(--surface); }
+    /* The CSS scale property, not transform: the page-wide reduced-motion rules must not undo the fit. */
+    .variant-comparison .preview-slot iframe {
+      position: absolute; inset: 0 auto auto 0; border: 0; border-radius: 0; transform-origin: 0 0;
+      width: var(--preview-width); height: calc(100% / var(--preview-scale)); scale: var(--preview-scale);
+    }
+    .variant-comparison article[aria-current=true] { outline: 2px solid var(--brand); outline-offset: 2px; }
+    .variant-comparison article[aria-current=true] > button { background: var(--brand-soft); }
+    .variant-comparison article[aria-current=true] > button span { padding-inline-end: 20px; }
+    .variant-comparison article[aria-current=true] > button::after {
+      content: ""; position: absolute; inset-inline-end: 16px; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 2px; background: var(--brand);
+    }
+    .round-stack { flex: none; display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0 8px 8px; list-style: none; }
+    .round-stack button {
+      display: flex; align-items: center; justify-content: space-between; width: 100%; height: 32px; padding: 0 12px;
+      border: 1px solid var(--line-2); border-radius: 4px; background: var(--surface); box-shadow: var(--shadow);
+      font: 600 12px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2);
+    }
+    .round-stack button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .round-stack button i { flex: none; width: 10px; height: 10px; border-radius: 2px; background: var(--brand); }
+    @media (max-width: 740px) {
+      .result-view > .row button, .variant-bar button, .variant-bar select, .variant-bar label { font-size: 12px; }
+      .variant-bar [role=group] { overflow: visible; }
+      .variant-bar [role=group] button { flex: 1 1 0; min-width: 0; white-space: normal; line-height: 1.25; text-align: left; justify-content: flex-start; padding: 6px 14px 6px 8px; }
+      .variant-bar [role=group] button i { flex: none; }
+    }
+    /* The narrowest phones need the dot's width to keep each name on two lines. */
+    @media (max-width: 360px) { .variant-bar [role=group] button i { display: none; } }
+    @media (max-width: 700px) {
+      .variant-comparison { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 8px; overflow: hidden; }
+      .variant-comparison article > button { justify-content: center; min-height: 48px; padding: 4px 8px; font: 500 12px/1.25 var(--font); text-align: center; text-wrap: balance; }
+      .variant-comparison article > button b i { display: none; }
+      .variant-comparison article > button span { display: none; }
+      .variant-comparison article[aria-current=true] > button::after { top: 0; inset-inline-end: 0; width: 8px; height: 12px; margin: 0; border-radius: 0 calc(var(--radius) - 1px) 0 2px; }
+    }
+    @media (max-width: 650px) {
+      .result-view .actions { flex-wrap: nowrap; }
+      .result-view .actions > button { flex: 1 1 auto; padding-inline: 6px; }
+      .handoff-split { flex: 1 1 auto; }
+      .handoff-split > #polish { flex: 1 1 auto; padding-inline: 6px; }
+      #handoff:not(:empty) { right: 7px; left: 7px; max-width: none; }
+      /* The phone keeps the nearest earlier round; Back already names it. */
+      .round-stack li:nth-child(n+2) { display: none; }
+    }
+    @media (pointer: coarse) {
+      .result-view > .row button, .variant-bar button, .variant-bar select { min-height: 44px; }
+      .variant-bar [role=group] button { min-height: 42px; }
+      .handoff-split > #routes { min-width: 44px; }
+      .result-view .handoff-menu [role=menuitem] { min-height: 44px; }
+      .round-stack button { height: 44px; }
+    }
+    /* View transitions on the mockups screen. The page never runs them under reduced motion. */
+    @keyframes vs-fade-in { from { opacity: 0; } }
+    @keyframes vs-fade-out { to { opacity: 0; } }
+    @keyframes vs-sink { to { transform: translateY(12px) scale(.96); opacity: 0; } }
+    @keyframes vs-drop { from { transform: translateY(-32px); opacity: 0; } }
+    @keyframes vs-rise { from { transform: translateY(16px); opacity: 0; } }
+    @keyframes vs-bar-drop { from { transform: translateY(-8px); opacity: 0; } }
+    @keyframes vs-lift { to { transform: translateY(-16px); opacity: 0; } }
+    .vs-moving::view-transition-old(root), .vs-moving::view-transition-new(root) { animation-duration: var(--duration-fast); animation-timing-function: var(--ease-standard); }
+    .vs-moving::view-transition-group(mockup) { animation-duration: var(--duration-base); animation-timing-function: var(--ease-standard); overflow: clip; z-index: 2; }
+    .vs-choose::view-transition-group(mockup) { box-shadow: var(--window-shadow); }
+    .vs-choose::view-transition-old(mockup) { animation: none; }
+    .vs-choose::view-transition-new(mockup) { animation: vs-fade-in var(--duration-fast) var(--ease-standard) both; }
+    .vs-settle::view-transition-new(mockup) { animation: none; }
+    .vs-settle::view-transition-old(mockup) { animation: vs-fade-out var(--duration-base) var(--ease-standard) both; }
+    .vs-moving::view-transition-group(rest-0), .vs-moving::view-transition-group(rest-1), .vs-moving::view-transition-group(rest-2) { z-index: 1; }
+    .vs-moving::view-transition-old(rest-0), .vs-moving::view-transition-old(rest-1), .vs-moving::view-transition-old(rest-2),
+    .vs-moving::view-transition-new(rest-0), .vs-moving::view-transition-new(rest-1), .vs-moving::view-transition-new(rest-2) { animation: none; }
+    .vs-branch::view-transition-group(parent-card) { z-index: 0; }
+    .vs-branch::view-transition-old(parent-card) { animation: vs-sink var(--duration-base) var(--ease-standard) both; }
+    .vs-branch::view-transition-group(card-0), .vs-branch::view-transition-group(card-1), .vs-branch::view-transition-group(card-2) { z-index: 1; }
+    .vs-branch::view-transition-new(card-0), .vs-branch::view-transition-new(card-1), .vs-branch::view-transition-new(card-2) { animation: vs-drop var(--duration-base) var(--ease-decelerate) both; }
+    .vs-branch::view-transition-new(card-1) { animation-delay: 60ms; }
+    .vs-branch::view-transition-new(card-2) { animation-delay: 120ms; }
+    .vs-branch::view-transition-new(pile-bar) { animation: vs-bar-drop var(--duration-base) var(--ease-decelerate) 120ms both; }
+    .vs-branch::view-transition-new(round-bar) { animation: vs-rise var(--duration-base) var(--ease-decelerate) both; }
+    .vs-lift::view-transition-group(outgoing) { z-index: 1; }
+    .vs-lift::view-transition-old(outgoing) { animation: vs-lift var(--duration-fast) var(--ease-standard) both; }
 
   </style>
   <div class="vs-chrome">
@@ -2289,23 +2428,46 @@ window.VSScrub = (function () {
         {duration: motionMs("--duration-fast"), easing: motionEase("--ease-standard"), fill: "forwards"}).finished);
       Promise.all(fades).then(next, () => {});
     }
+    // The build's three mockups land on each other like the bars of the mark, then spread into their columns.
     function fanMockups() {
-      const group = document.querySelector(".variant-comparison");
+      const view = document.querySelector(".result-view"), group = view.querySelector(".variant-comparison");
+      const note = document.createElement("span");
+      note.className = "arrival-note";
+      note.setAttribute("role", "status");
+      view.querySelector("h2").after(note);
+      requestAnimationFrame(() => { note.textContent = `${rounds[roundIndex].options.length} mockups ready`; });
       if (!group || !motionAllowed()) return;
+      const base = motionMs("--duration-base"), fast = motionMs("--duration-fast");
+      const decelerate = motionEase("--ease-decelerate"), standard = motionEase("--ease-standard");
+      // On a phone the columns are narrow, so the pile would hide nothing; the sheets rise in place instead.
+      const bold = !matchMedia("(max-width: 740px)").matches;
+      const beat = bold ? 90 : 60, blockAt = bold ? 700 : base;
       const columns = [...group.querySelectorAll("article")];
-      const lead = group.scrollWidth > group.clientWidth ? 0 : 1;
-      const leadLeft = columns[lead].getBoundingClientRect().left;
-      columns.forEach((column, i) => {
-        const isLead = i === lead;
-        column.style.position = "relative";
-        column.style.zIndex = isLead ? 2 : 1;
-        const dx = leadLeft - column.getBoundingClientRect().left;
-        column.animate([
-          {transform: `translate(${dx}px,${isLead ? 16 : 24}px) rotate(${(i - lead) * 2}deg) scale(${isLead ? 1 : .97})`, opacity: 0},
-          {opacity: 1, offset: .3},
-          {transform: "none", opacity: 1},
-        ], {duration: motionMs("--duration-slow"), delay: isLead ? 0 : 80, easing: motionEase("--ease-decelerate"), fill: "backwards"});
+      const panel = group.getBoundingClientRect(), centre = panel.left + panel.width / 2;
+      group.inert = true;
+      const moves = columns.map((column, i) => {
+        if (!bold) return column.animate([{opacity: 0, transform: "translateY(8px)"}, {opacity: 1, transform: "none"}],
+          {duration: base, delay: beat * i, easing: decelerate, fill: "backwards"}).finished;
+        const box = column.getBoundingClientRect();
+        const dx = centre - (box.left + box.width / 2), top = 28 + 24 * i;
+        const total = 730 + 40 * i - beat * i, landed = base / total, spread = (480 + 40 * i - beat * i) / total;
+        Object.assign(column.style, {position: "relative", zIndex: i + 1, transformOrigin: "50% 0"});
+        column.animate([{opacity: 0, offset: 0}, {opacity: 1, offset: landed}, {opacity: 1, offset: spread}, {opacity: 0, offset: 1}],
+          {pseudoElement: "::after", duration: total, delay: beat * i, fill: "backwards"});
+        return column.animate([
+          {offset: 0, opacity: 0, transform: `translate(${dx}px,${top - 28}px) scale(.8)`, easing: decelerate},
+          {offset: landed, opacity: 1, transform: `translate(${dx}px,${top}px) scale(.8)`},
+          {offset: spread, opacity: 1, transform: `translate(${dx}px,${top}px) scale(.8)`, easing: standard},
+          {offset: 1, opacity: 1, transform: "none"},
+        ], {duration: total, delay: beat * i, fill: "backwards"}).finished.then(() => Object.assign(column.style, {position: "", zIndex: "", transformOrigin: ""}));
       });
+      const [bottom, middle, top] = view.querySelectorAll("h2 .vsmark g rect");
+      [bottom, middle, top].forEach((bar, i) => bar.animate([{opacity: 0, transform: "translateY(-12px)"}, {opacity: 1, transform: "none"}],
+        {duration: base, delay: beat * i, easing: decelerate, fill: "backwards"}));
+      view.querySelector("h2 .vsmark > rect").animate([{opacity: 0, transform: "translateY(-16px)"}, {opacity: 1, transform: "none"}],
+        {duration: fast, delay: blockAt, easing: standard, fill: "backwards"});
+      note.animate({opacity: [0, 1]}, {duration: fast, delay: blockAt, easing: standard, fill: "backwards"});
+      Promise.all(moves).then(() => { group.inert = false; }, () => { group.inert = false; });
     }
     // The finished stack deals the board: the axes draw, then the cards fly from the stack, bottom row first.
     function revealPlane() {
@@ -2741,18 +2903,219 @@ window.VSScrub = (function () {
     function makeRound(parent = null) {
       const base = parent || {layout:0, tone:0, space:24, type:0, emphasis:0};
       const depth = parent ? parent.depth + 1 : 0;
+      const set = parent ? rounds.filter(r => r.parent === roundIndex && r.parentChoice === rounds[roundIndex].selected).length : 0;
       const options = [0,1,2].map((i) => {
         if (!parent) return {...base,depth,layout:i,tone:i,type:i,name:layouts[i]};
         const next = {...base,depth};
-        next.contrast=(base.contrast || 0) + 1;
+        next.contrast=(base.contrast || 0) + 1 + set;
         // Each child changes a different aspect and carries the other decisions forward.
-        if (i === 0) {next.layout=(base.layout+1)%3;next.name=layouts[next.layout]+" composition";}
-        if (i === 1) {next.tone=(base.tone+1)%palette.length;next.type=(base.type+1)%3;next.name="New type and palette";}
-        if (i === 2) {next.space=base.space===36?18:base.space+6;next.emphasis=(base.emphasis+1)%3;next.name="Alternate hierarchy";}
+        // A repeat Generate from the same pick offsets every change, so it never returns the same three.
+        if (i === 0) {next.layout=(base.layout+1+set%2)%3;next.name=layouts[next.layout]+" composition";}
+        if (i === 1) {
+          next.tone=(base.tone+1+set)%palette.length;next.type=(base.type+1+set)%3;
+          next.name=set ? `${typeNames[next.type]} type, ${paletteNames[next.tone]}` : "New type and palette";
+        }
+        if (i === 2) {
+          for (let step = 0; step <= set; step++) next.space=next.space===36?18:next.space+6;
+          next.emphasis=(base.emphasis+1+set)%3;
+          next.name=set ? emphasisNames[next.emphasis] : "Alternate hierarchy";
+        }
         return next;
       });
-      rounds.push({options,selected:0,parent:parent ? roundIndex : null,parentChoice:parent ? rounds[roundIndex].selected : null});
+      rounds.push({options,selected:0,set,parent:parent ? roundIndex : null,parentChoice:parent ? rounds[roundIndex].selected : null});
       roundIndex=rounds.length-1;
+    }
+    const typeNames = ["Serif", "Sans", "Mono"];
+    const paletteNames = ["teal", "plum", "indigo", "ochre", "moss"];
+    const emphasisNames = ["Even headings", "Larger cards", "Bold headings"];
+    const roundLabel = (r, i) => r.parent === null ? `${i + 1} · first three`
+      : `${i + 1} · from ${rounds[r.parent].options[r.parentChoice].name} in round ${r.parent + 1}${r.set ? ` · set ${r.set + 1}` : ""}`;
+    function roundChain(index) {
+      const chain = [];
+      for (let r = rounds[index]; r.parent !== null && chain.length < 3; r = rounds[r.parent]) chain.push({round: r.parent, choice: r.parentChoice});
+      return chain;
+    }
+    function roundPile() {
+      const shown = Math.min(rounds.length, 5);
+      const first = Math.max(0, Math.min(roundIndex, rounds.length - shown));
+      return `<span class="round-pile" aria-hidden="true">${Array.from({length: shown}, (_, i) => `<i${first + i === roundIndex ? ' class="on"' : ""}></i>`).join("")}</span>`;
+    }
+    function roundStack() {
+      const chain = roundChain(roundIndex);
+      if (!chain.length) return "";
+      return `<ol class="round-stack" aria-label="Earlier rounds">${chain.map(({round, choice}) =>
+        `<li><button type="button" data-round="${round}"><span>Round ${round + 1} · ${esc(rounds[round].options[choice].name)}</span><i aria-hidden="true"></i></button></li>`).join("")}</ol>`;
+    }
+    const branchLabel = (round) => `Generate 3 from ${round.options[round.selected].name}`;
+    const MOCKUP_MARK = `<svg class="vsmark" viewBox="0 0 64 64" aria-hidden="true"><g fill="currentColor"><rect x="6" y="44" width="52" height="16"/><rect x="6" y="24" width="52" height="16"/><rect x="6" y="4" width="40" height="16"/></g><rect x="46" y="4" width="12" height="16" fill="var(--brand)"/></svg>`;
+    const CHEVRON = `<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    const mainPreview = () => document.querySelector(".result-view > iframe:not(.ghost)");
+    const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+    // A view transition waits for its update, so a preview that never loads must not hold the screen frozen.
+    const framesLoaded = (frames, cap = 500) => Promise.race([
+      Promise.all(frames.map(frame => new Promise(resolve => frame.addEventListener("load", resolve, {once: true})))), sleep(cap)]);
+    function viewTransition(update, {before, ready, className} = {}) {
+      if (!document.startViewTransition || !motionAllowed()) return Promise.resolve(update());
+      const root = document.documentElement;
+      before?.();
+      root.classList.add("vs-moving", className);
+      const transition = document.startViewTransition(update);
+      transition.ready.then(() => ready?.(), () => {});
+      return transition.finished.catch(() => {}).finally(() => {
+        root.classList.remove("vs-moving", className);
+        document.querySelectorAll("[data-transition-name]").forEach(el => { el.style.viewTransitionName = ""; delete el.dataset.transitionName; });
+      });
+    }
+    function nameForTransition(el, name) {
+      if (!el) return;
+      el.style.viewTransitionName = name;
+      el.dataset.transitionName = "";
+    }
+    const animatePseudo = (pseudoElement, keyframes, options) =>
+      document.documentElement.animate(keyframes, {pseudoElement, fill: "both", ...options});
+    let previewObserver;
+    // Each preview lays out at a real page width and is scaled into its column, so a split layout shows as a split.
+    function fitPreviews(group) {
+      const width = Math.min(960, document.querySelector(".result-view").clientWidth);
+      group.querySelectorAll(".preview-slot").forEach(slot => {
+        slot.style.setProperty("--preview-width", width + "px");
+        slot.style.setProperty("--preview-scale", slot.clientWidth / width);
+      });
+    }
+    function markArticle(article, selected) {
+      const option = rounds[roundIndex].options[article.dataset.option];
+      const button = article.querySelector("button");
+      if (selected) article.setAttribute("aria-current", "true");
+      else article.removeAttribute("aria-current");
+      button.setAttribute("aria-pressed", String(selected));
+      button.setAttribute("aria-label", selected ? `${option.name} · Selected` : `Choose ${option.name}`);
+      button.querySelector("span").textContent = selected ? "Selected" : "Choose →";
+    }
+    function openCompare() {
+      const round = rounds[roundIndex], preview = mainPreview(), toggle = document.querySelector("#compare-three");
+      const group = document.createElement("div");
+      group.className = "variant-comparison";
+      group.innerHTML = round.options.map((option, i) => `<article data-option="${i}"><button data-variant="${i}"><b><i style="background:${palette[option.tone][0]}"></i>${esc(option.name)}</b><span></span></button><div class="preview-slot"><iframe sandbox tabindex="-1" title="${esc(option.name)} preview"></iframe></div></article>`).join("");
+      preview.after(group);
+      preview.hidden = true;
+      group.querySelectorAll("article").forEach((article, i) => markArticle(article, i === round.selected));
+      group.querySelectorAll("iframe").forEach((frame, i) => frame.srcdoc = variantHtml(round.options[i]));
+      fitPreviews(group);
+      previewObserver?.disconnect();
+      previewObserver = new ResizeObserver(() => fitPreviews(group));
+      previewObserver.observe(group);
+      toggle.setAttribute("aria-expanded", "true");
+      toggle.textContent = "Back to selected";
+      comparing = true;
+      saveDraft();
+      return group;
+    }
+    function closeCompare() {
+      const toggle = document.querySelector("#compare-three");
+      previewObserver?.disconnect();
+      document.querySelector(".variant-comparison")?.remove();
+      const preview = mainPreview();
+      if (preview.srcdoc !== output) preview.srcdoc = output;
+      preview.hidden = false;
+      toggle.setAttribute("aria-expanded", "false");
+      toggle.textContent = "Compare all 3";
+      comparing = false;
+      saveDraft();
+      return preview;
+    }
+    // A pick updates the screen in place, so focus stays on the pressed button and the preview can fade across.
+    function setPick(index) {
+      const round = rounds[roundIndex], before = round.selected;
+      round.selected = index;
+      output = selectedOutput();
+      if (before !== index) document.querySelector(".arrival-note")?.remove();
+      document.querySelectorAll(".variant-bar [data-variant]").forEach(button => button.setAttribute("aria-pressed", String(Number(button.dataset.variant) === index)));
+      document.querySelector("#branch").textContent = branchLabel(round);
+      document.querySelectorAll(".variant-comparison article").forEach(article => markArticle(article, Number(article.dataset.option) === index));
+      saveDraft();
+      return before;
+    }
+    function pickInPlace(index) {
+      const before = setPick(index);
+      if (before === index) return;
+      const old = mainPreview();
+      if (!motionAllowed()) { old.srcdoc = output; return; }
+      const base = motionMs("--duration-base"), fast = motionMs("--duration-fast");
+      const button = (i) => document.querySelector(`.variant-bar [data-variant="${i}"]`);
+      button(index).animate([{transform: "translateY(-100%)", opacity: 0}, {transform: "none", opacity: 1}],
+        {pseudoElement: "::after", duration: base, easing: motionEase("--ease-decelerate")});
+      button(before).animate([{transform: "none", opacity: 1}, {transform: "none", opacity: 0}],
+        {pseudoElement: "::after", duration: fast, easing: motionEase("--ease-standard")});
+      const fresh = old.cloneNode(false);
+      fresh.srcdoc = output;
+      Object.assign(old.style, {position: "absolute", top: old.offsetTop + "px", left: old.offsetLeft + "px", width: old.offsetWidth + "px", height: old.offsetHeight + "px", pointerEvents: "none", zIndex: 1});
+      old.classList.add("ghost");
+      old.setAttribute("aria-hidden", "true");
+      old.tabIndex = -1;
+      old.before(fresh);
+      framesLoaded([fresh]).then(() => old.animate({opacity: [1, 0]}, {duration: fast, easing: motionEase("--ease-standard"), fill: "forwards"}).finished)
+        .then(() => old.remove(), () => old.remove());
+    }
+    // Choosing from Compare: the picked preview grows into the full view while the other two tuck behind it.
+    function chooseMockup(index) {
+      const articles = [...document.querySelectorAll(".variant-comparison article")];
+      const chosenLeft = articles[index].getBoundingClientRect().left;
+      const tucks = articles.map(article => (chosenLeft - article.getBoundingClientRect().left) * .45);
+      return viewTransition(async () => {
+        setPick(index);
+        const preview = closeCompare();
+        nameForTransition(preview, "mockup");
+        await framesLoaded([preview]);
+      }, {
+        className: "vs-choose",
+        before: () => articles.forEach((article, n) => n === index
+          ? nameForTransition(article.querySelector(".preview-slot"), "mockup")
+          : nameForTransition(article, `rest-${n}`)),
+        ready: () => articles.forEach((_, n) => n !== index && animatePseudo(`::view-transition-old(rest-${n})`,
+          [{transform: "none", opacity: 1}, {opacity: 1, offset: .6}, {transform: `translateX(${tucks[n]}px) scale(.94)`, opacity: 0}],
+          {duration: motionMs("--duration-base"), easing: motionEase("--ease-standard")})),
+      }).then(() => document.querySelector(`.variant-bar [data-variant="${index}"]`)?.focus());
+    }
+    // Opening Compare: the current mockup settles into its column and the other two are dealt out from under it.
+    function dealOutCompare() {
+      const preview = mainPreview(), selected = rounds[roundIndex].selected;
+      let deals = [];
+      return viewTransition(async () => {
+        const group = openCompare();
+        preview.style.viewTransitionName = "";
+        const articles = [...group.querySelectorAll("article")];
+        const selectedLeft = articles[selected].getBoundingClientRect().left;
+        articles.forEach((article, n) => n === selected
+          ? nameForTransition(article.querySelector(".preview-slot"), "mockup")
+          : nameForTransition(article, `rest-${n}`));
+        deals = articles.map(article => (selectedLeft - article.getBoundingClientRect().left) * .45);
+        await framesLoaded([...group.querySelectorAll("iframe")]);
+      }, {
+        className: "vs-settle",
+        before: () => nameForTransition(preview, "mockup"),
+        ready: () => deals.forEach((dx, n) => n !== selected && animatePseudo(`::view-transition-new(rest-${n})`,
+          [{transform: `translateX(${dx}px) scale(.94)`, opacity: 0}, {transform: "none", opacity: 1}],
+          {duration: motionMs("--duration-base"), delay: 45 * Math.abs(n - selected), easing: motionEase("--ease-decelerate")})),
+      });
+    }
+    // Generate: the picked mockup sinks back as a layer and the next round's three land on top of it.
+    function branchRound() {
+      const round = rounds[roundIndex];
+      const outgoing = document.querySelector(".variant-comparison article[aria-current] .preview-slot") || mainPreview();
+      return viewTransition(async () => {
+        makeRound(round.options[round.selected]);
+        result(true);
+        document.querySelectorAll(".variant-comparison article").forEach((article, n) => nameForTransition(article, `card-${n}`));
+        nameForTransition(document.querySelector(".round-pile i:last-child"), "pile-bar");
+        nameForTransition(document.querySelector(".round-stack li"), "round-bar");
+        await framesLoaded([...document.querySelectorAll(".variant-comparison iframe")]);
+      }, {className: "vs-branch", before: () => nameForTransition(outgoing, "parent-card")});
+    }
+    // An earlier round is already underneath: the current preview lifts away to show it.
+    function changeRound(index, focus) {
+      const outgoing = document.querySelector(".variant-comparison") || mainPreview();
+      return viewTransition(() => { roundIndex = index; result(); }, {className: "vs-lift", before: () => nameForTransition(outgoing, "outgoing")})
+        .then(() => document.querySelector(focus)?.focus());
     }
     function variantHtml(option) {
       const [ink,paper]=palette[option.tone];
@@ -2776,11 +3139,12 @@ window.VSScrub = (function () {
       if (!rounds.length) makeRound();
       const round=rounds[roundIndex];
       output=selectedOutput();
-      screen("HTML mockup",`<section class="result-view"><div class="row">${backButton}<h2>Your mockups</h2><div class="actions"><button id="restart">Start over</button><button id="download">Download HTML</button><div class="handoff-split"><button class="primary" id="polish">Continue to Polish</button><button class="primary" id="routes" aria-label="More handoff options" aria-expanded="false">▾</button><button class="handoff-menu" id="review" hidden>Skip to VStack Review →</button></div></div></div>
-        <nav class="variant-bar" aria-label="Design alternatives"><label>Round <select id="round">${rounds.map((r,i)=>`<option value="${i}" ${roundIndex===i?"selected":""}>${i+1}${r.parent!==null?" · from "+(r.parent+1)+(r.parentChoice!=null?" / "+rounds[r.parent].options[r.parentChoice].name:""):""}</option>`).join("")}</select></label><div role="group" aria-label="Pick a mockup">${round.options.map((option,i)=>`<button data-variant="${i}" aria-pressed="${round.selected===i}"><i style="background:${palette[option.tone][0]}"></i>${option.name}</button>`).join("")}</div><button id="compare-three" aria-expanded="false">Compare all 3</button><button id="branch">Generate 3 from this ↗</button></nav>
-        <iframe sandbox title="Generated HTML mockup"></iframe><div id="handoff" role="status"></div></section>`);
-      document.querySelector(".result-view iframe").srcdoc=output;
-      if(compareFirst) document.querySelector("#compare-three").click();
+      const back = round.parent === null ? backButton : `<button type="button" data-back>← Round ${round.parent + 1}</button>`;
+      screen("HTML mockup",`<section class="result-view"><div class="row">${back}<h2>${MOCKUP_MARK}Your mockups</h2><div class="actions"><button id="restart">Start over</button><button id="download">Download HTML</button><div class="handoff-split"><button class="primary" id="polish">Continue to Polish</button><button class="primary" id="routes" aria-label="More handoff options" aria-haspopup="menu" aria-expanded="false">${CHEVRON}</button><div class="handoff-menu" role="menu" hidden><button role="menuitem" id="review">Skip to Visual Stack Review ↗</button></div></div></div><div id="handoff" role="alert"></div></div>
+        <nav class="variant-bar" aria-label="Design alternatives"><label>Round ${roundPile()}<select id="round">${rounds.map((r,i)=>`<option value="${i}" ${roundIndex===i?"selected":""}>${esc(roundLabel(r, i))}</option>`).join("")}</select></label><div role="group" aria-label="Pick a mockup">${round.options.map((option,i)=>`<button data-variant="${i}" aria-pressed="${round.selected===i}"><i style="background:${palette[option.tone][0]}"></i>${esc(option.name)}</button>`).join("")}</div><button id="compare-three" aria-expanded="false">Compare all 3</button><button id="branch">${esc(branchLabel(round))}</button></nav>
+        <iframe sandbox title="Generated HTML mockup"></iframe>${roundStack()}</section>`);
+      mainPreview().srcdoc=output;
+      if(compareFirst) openCompare();
     }
     function polishOutput() {
       const style = (polishPrefs.spacing ? "article,details{padding:clamp(18px,3vw,32px)}.cards{gap:20px}" : "")+
@@ -2789,17 +3153,41 @@ window.VSScrub = (function () {
     }
     function polishScreen() {
       output=polishOutput();
-      screen("Mockup polish",`<section class="result-view"><div class="row"><button id="to-variants">← Variants</button><h2>Polish your mockup</h2><div class="actions"><button id="download">Download HTML</button><button class="primary" id="review">Continue to VStack Review →</button></div></div>
-      <div class="polish-tools"><label><input type="checkbox" data-polish="spacing" ${polishPrefs.spacing?"checked":""}> Roomier cards</label><label><input type="checkbox" data-polish="readable" ${polishPrefs.readable?"checked":""}> Reading measure</label><details><summary>Full VStack Polish audit</summary><p>Download this HTML, attach it in your agent, and run <code>/vstack:polish</code> at Showcase level.</p></details></div><iframe sandbox title="Generated HTML mockup"></iframe><div id="handoff" role="status"></div></section>`);
+      screen("Mockup polish",`<section class="result-view"><div class="row"><button id="to-variants">← Variants</button><h2>Polish your mockup</h2><div class="actions"><button id="download">Download HTML</button><button class="primary" id="review">Continue to Visual Stack Review ↗</button></div></div>
+      <div class="polish-tools"><label><input type="checkbox" data-polish="spacing" ${polishPrefs.spacing?"checked":""}> Roomier cards</label><label><input type="checkbox" data-polish="readable" ${polishPrefs.readable?"checked":""}> Reading measure</label><details><summary>Full Visual Stack Polish audit</summary><p>Download this HTML, attach it in your agent, and run <code>/vstack:polish</code> at Showcase level.</p></details></div><iframe sandbox title="Generated HTML mockup"></iframe><div id="handoff" role="status"></div></section>`);
       document.querySelector(".result-view iframe").srcdoc=output;
     }
+    function openHandoffMenu() {
+      const menu = document.querySelector(".handoff-menu");
+      menu.hidden = false;
+      document.querySelector("#routes").setAttribute("aria-expanded", "true");
+      menu.querySelector("[role=menuitem]").focus();
+    }
+    function closeHandoffMenu(returnFocus) {
+      const menu = document.querySelector(".handoff-menu"), toggle = document.querySelector("#routes");
+      if (!menu || menu.hidden) return;
+      menu.hidden = true;
+      toggle.setAttribute("aria-expanded", "false");
+      if (returnFocus) toggle.focus();
+    }
+    document.addEventListener("pointerdown", e => { if (!e.target.closest(".handoff-split")) closeHandoffMenu(false); });
+    document.addEventListener("focusin", e => { if (!e.target.closest(".handoff-split")) closeHandoffMenu(false); });
+    // A click inside the sandboxed preview never reaches this document; the window losing focus is the only sign of it.
+    window.addEventListener("blur", () => closeHandoffMenu(false));
     document.addEventListener("keydown", e => {
       // The answer field grows to show a whole sentence, but Enter still answers the question as the one-line field did.
       if (e.key === "Enter" && !e.shiftKey && !e.isComposing && e.target.id === "reply") {
         e.preventDefault();
         e.target.form.requestSubmit();
       }
-      if (e.key === "Escape" && !document.querySelector(".handoff-menu")?.hidden && document.querySelector("#routes")) { document.querySelector("#review").hidden=true;document.querySelector("#routes").setAttribute("aria-expanded","false");document.querySelector("#routes").focus(); }
+      if (e.key === "Escape") {
+        closeHandoffMenu(true);
+        document.querySelector(".row > #handoff")?.replaceChildren();
+      }
+      if (e.key === "ArrowDown" && e.target.id === "routes") {
+        e.preventDefault();
+        openHandoffMenu();
+      }
       if (e.key === "Escape" && document.querySelector("#detail .detail")) {
         document.querySelector("#detail [data-back]").click();
       }
@@ -2822,7 +3210,7 @@ window.VSScrub = (function () {
       if (e.target.id === "reason") document.querySelector("#reason-status").textContent = e.target.value.trim() ? "Comment saved" : "";
     };
     app.onchange = async (e) => {
-      if(e.target.id==="round"){roundIndex=Number(e.target.value);result();return;}
+      if(e.target.id==="round"){changeRound(Number(e.target.value), "#round");return;}
       if(e.target.dataset.polish){polishPrefs[e.target.dataset.polish]=e.target.checked;output=polishOutput();document.querySelector(".result-view iframe").srcdoc=output;saveDraft();return;}
       if (e.target.name === "choice") {
         const input = document.querySelector("#reply");
@@ -2902,6 +3290,9 @@ window.VSScrub = (function () {
     };
     app.onclick = (e) => {
       if (e.target.id === "detail" && active !== null) { leaveDetail(); return; }
+      // The whole Compare card picks its mockup; its header button stays the one focusable control.
+      const card = e.target.closest(".variant-comparison article");
+      if (card && !e.target.closest("button")) { card.querySelector("button").click(); return; }
       const b = e.target.closest("button");
       if (!b) return;
       if (b.dataset.otherTab === "reload") location.reload();
@@ -2912,6 +3303,10 @@ window.VSScrub = (function () {
       }
       if (b.hasAttribute("data-back")) {
         clearInterval(pendingTransition);
+        if (stage.textContent === "HTML mockup" && rounds[roundIndex].parent !== null) {
+          changeRound(rounds[roundIndex].parent, ".result-view [data-back]");
+          return;
+        }
         if (document.querySelector(".plane")) {
           if (active !== null) {
             leaveDetail();
@@ -2967,24 +3362,22 @@ window.VSScrub = (function () {
           plane();
         }
       }
-      if (b.dataset.variant!==undefined){rounds[roundIndex].selected=Number(b.dataset.variant);result();document.querySelector(`[data-variant="${b.dataset.variant}"]`).focus();}
-      if (b.id==="compare-three"){
-        const preview=document.querySelector(".result-view > iframe");
-        const existing=document.querySelector(".variant-comparison");
-        if(existing){existing.remove();preview.hidden=false;b.setAttribute("aria-expanded","false");b.textContent="Compare all 3";}
-        else {
-          const round=rounds[roundIndex];
-          const group=document.createElement("div");group.className="variant-comparison";
-          group.innerHTML=round.options.map((option,i)=>`<article><button data-variant="${i}">Choose ${option.name} →</button><iframe sandbox tabindex="-1" title="${option.name} preview"></iframe></article>`).join("");
-          preview.after(group);preview.hidden=true;
-          group.querySelectorAll("iframe").forEach((frame,i)=>frame.srcdoc=variantHtml(round.options[i]));
-          b.setAttribute("aria-expanded","true");b.textContent="Back to selected";
-        }
-        comparing = preview.hidden;
-        saveDraft();
+      if (b.dataset.variant !== undefined) {
+        const index = Number(b.dataset.variant);
+        if (document.querySelector(".variant-comparison")) chooseMockup(index);
+        else pickInPlace(index);
       }
-      if (b.id==="branch"){const r=rounds[roundIndex];makeRound(r.options[r.selected]);result(true);}
-      if (b.id==="routes"){const menu=document.querySelector("#review");menu.hidden=!menu.hidden;b.setAttribute("aria-expanded",String(!menu.hidden));if(!menu.hidden)menu.focus();}
+      if (b.id === "compare-three") {
+        if (document.querySelector(".variant-comparison")) chooseMockup(rounds[roundIndex].selected);
+        else dealOutCompare();
+      }
+      if (b.dataset.round !== undefined) changeRound(Number(b.dataset.round), "#round");
+      if (b.id === "branch") branchRound();
+      if (b.id === "routes") {
+        if (document.querySelector(".handoff-menu").hidden) openHandoffMenu();
+        else closeHandoffMenu(false);
+      }
+      if (b.id === "retry-review") openReview();
       if (b.id==="polish") polishScreen();
       if (b.id==="to-variants") result();
       if (b.id === "refine") {
@@ -3030,10 +3423,12 @@ window.VSScrub = (function () {
       if (b.id === "review") openReview();
     };
     async function openReview() {
+      closeHandoffMenu(false);
+      const status = document.querySelector("#handoff");
+      status.replaceChildren();
       const popup = window.open("about:blank", "_blank");
       if (!popup) {
-        document.querySelector("#handoff").textContent =
-          "Allow the review tab to open, then try again.";
+        status.innerHTML = '<span class="handoff-icon" aria-hidden="true">!</span><span>The review tab could not open. Allow pop-ups for this page, then try again.</span><button type="button" id="retry-review">Try again</button>';
         return;
       }
       const bytes = Uint8Array.from(
