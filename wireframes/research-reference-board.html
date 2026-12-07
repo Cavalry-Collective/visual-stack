@@ -258,7 +258,6 @@
       .research-strokes.enter ~ .paper-stack .under-sheet.far { animation-delay: 440ms; }
       .attachment.landing { transform-origin: 50% 100%; animation: ref-land var(--duration-base) var(--ease-decelerate) both; animation-delay: calc(var(--i, 0) * 60ms); }
       .detail { animation: show-detail 160ms ease-out both; }
-      .question-progress .current { animation: fill-step 180ms ease-out both; }
       .finished-mark.enter { animation: show-check 220ms ease-out both; }
     }
     @keyframes stack-in { from { transform: translateY(-10px); opacity: 0; } }
@@ -267,7 +266,6 @@
     @keyframes sheet-out { from { transform: none; opacity: 0; } }
     @keyframes ref-land { from { transform: translateY(-14px) rotate(-5deg) scale(1.06); opacity: 0; } }
     @keyframes show-detail { from { transform: translateY(10px); opacity: .65; } }
-    @keyframes fill-step { from { transform: scaleX(.2); } }
     @keyframes show-check { from { opacity: .3; transform: scale(.7); } }
     main:has(.plane) {
       max-width: none;
@@ -722,7 +720,7 @@
     .map-nav button:focus-visible,.map-nav button:hover { background:var(--brand-soft); }
     .detail .study { height:130px; margin:6px 0 14px; }.detail p { margin:10px 0; }.detail .source-note { color:var(--ink-3); font:500 11px var(--mono); }
     .choice-context { display:flex; gap:6px; flex-wrap:wrap;margin:8px 0 18px; }.choice-context span { display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:20px;padding:4px 9px;background:var(--surface);font-size:12px; }.choice-context i{width:9px;height:9px;background:var(--tint);border-radius:50%}
-    .conversation legend {font:700 clamp(20px,2vw,24px)/1.3 var(--font);letter-spacing:-.01em;}.conversation .choice {border-radius:6px;}
+    .conversation legend {font:700 clamp(20px,2vw,24px)/1.3 var(--font);letter-spacing:-.01em;}.conversation .choice {border-radius:var(--radius);}
     @media(min-width:901px){.map-nav {display:none}}
     @media(max-width:900px){.map-footer {flex-direction:column;align-items:flex-start;gap:0}.map-nav {width:100%;overflow-x:auto}.map-nav button {min-height:44px;flex-shrink:0}}
     @media(max-width:520px){.plane .tile{width:205px}.map-footer{padding:2px 6px}.map-footer>span{display:none}.sheet{margin:9vh auto}#pad footer{flex-direction:column;align-items:stretch;gap:8px}#pad footer .upload,#pad footer button{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px}.map-scroll .tile .info{display:none}}
@@ -1186,6 +1184,69 @@
       .gallery-context nav { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 8px; }
       #view-caption { text-align: center; }
       #enlarge-view { display: none; }
+    }
+    /* Narrow the brief */
+    .workspace-row .why { display: block; font: 400 12px/1.3 var(--font); color: var(--ink-3); margin-top: 2px; }
+    .conversation legend { padding: 0; max-width: 100%; }
+    .conversation legend:focus { outline: 0; }
+    .conversation legend, .direction-board p, .direction-board figcaption, .direction-board .avoiding li, .answer-layers .layer-answer { overflow-wrap: anywhere; }
+    .conversation textarea#reply {
+      display: block; width: 100%; margin: 10px 0; padding: 12px;
+      border: 1px solid var(--line-2); border-radius: var(--radius); background: var(--surface); color: var(--ink);
+      font: inherit; line-height: 1.5; resize: none; field-sizing: content; min-height: 48px; max-height: 40dvh;
+    }
+    .conversation textarea#reply[hidden] { display: none; }
+    .conversation textarea#reply::placeholder { color: var(--ink-3); }
+    .conversation .choice:has(input:focus-visible) { outline: 2px solid var(--brand); outline-offset: 2px; }
+    .conversation .choice input:focus-visible { outline: 0; }
+    /* Two classes outrank the later grey hover, and the inset shadow doubles the border to the guide's 2px selected outline without moving the row. */
+    .conversation .choice:has(:checked), .conversation .choice:has(:checked):hover { background: var(--brand-soft); border-color: var(--brand); box-shadow: inset 0 0 0 1px var(--brand); }
+    .direction-board .avoiding { margin: 12px 0 0; padding: 0; list-style: none; font: 400 12px/1.5 var(--font); color: var(--ink-2); }
+    .direction-board .avoiding b { font: 600 11px/1.5 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); margin-right: 8px; }
+    .direction-board .avoiding q { color: var(--ink-3); }
+    .answer-layers { display: grid; gap: 4px; margin: 16px 0 0; padding: 0; list-style: none; }
+    .answer-layers button {
+      display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: baseline; gap: 8px;
+      width: 100%; min-height: 36px; padding: 8px 12px; text-align: left;
+      background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius); color: var(--ink); font: 400 14px/1.4 var(--font);
+    }
+    .answer-layers button:hover { background: var(--surface-2); border-color: var(--line-2); }
+    .answer-layers .layer-number { font: 400 12px var(--mono); color: var(--ink-3); }
+    .answer-layers .layer-name { font-weight: 500; color: var(--ink-2); }
+    .answer-layers .layer-edit { font-weight: 500; color: var(--brand); }
+    @media (pointer: coarse) { .answer-layers button { min-height: 44px; } }
+    .direction-cards figure { position: relative; transition: transform var(--duration-fast) var(--ease-standard); }
+    .direction-cards figure::after {
+      content: ""; position: absolute; top: -1px; right: -1px; width: 14px; height: 18px;
+      background: var(--brand); border-radius: 0 var(--radius) 0 0; opacity: 0; transform: scaleY(0); transform-origin: top;
+      transition: transform var(--duration-fast) var(--ease-decelerate), opacity var(--duration-fast) var(--ease-decelerate);
+    }
+    .direction-cards figure.lead { border-color: var(--brand); transform: translateY(-4px); }
+    .direction-cards figure.lead::after { opacity: 1; transform: scaleY(1); }
+    .direction-cards .lead-tag {
+      display: none; position: absolute; left: 14px; top: 14px; padding: 0 8px;
+      border: 1px solid var(--brand-line); border-radius: 9999px; background: var(--brand-soft); color: var(--ink);
+      font: 500 12px/18px var(--font);
+    }
+    .direction-cards figure.lead .lead-tag { display: inline-block; }
+    .brief-toggle { margin-top: 8px; min-height: 44px; }
+    .questions #chat { padding-bottom: 0; }
+    @media (max-width: 740px) {
+      #brief-text { margin: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+      #brief-text.open { display: block; }
+      .direction-board .avoiding { margin-top: 8px; }
+      /* The phone strip clips a lifted card. */
+      .direction-cards figure.lead { transform: none; }
+      .direction-cards figure { flex: 0 0 148px; min-width: 0; }
+      /* The study drawings are laid out for a box about 105px high, so the phone scales the whole drawing down instead of cropping it. */
+      @supports (zoom: 1) { .direction-cards .study { zoom: .6; height: 106px; } }
+      /* Continue stays on screen on every question, so picking an answer never looks like a dead end. It sits outside the form because a sticky bar cannot rise above its parent's top, and the answer bars can push the form below the fold. */
+      .question-actions {
+        position: sticky; bottom: 0; z-index: 1; margin: 16px -16px -16px;
+        padding: 12px 16px max(12px, env(safe-area-inset-bottom));
+        background: var(--surface); border-top: 1px solid var(--line);
+      }
+      .question-actions .primary { width: 100%; min-height: 44px; }
     }
 
   </style>
@@ -1919,6 +1980,8 @@ window.VSScrub = (function () {
     const backButton = '<button type="button" data-back>← Back</button>';
     let pendingTransition,
       replyDrafts = [], customReplies = [], comparing = false;
+    // The answers the current mockups were built from, so a rebuild after a changed answer can say so.
+    let mockupAnswers = "", rebuiltNotice = false;
     let draftDB;
     const rootStyle = () => getComputedStyle(document.documentElement);
     const motionMs = (token) => parseFloat(rootStyle().getPropertyValue(token)) || 0;
@@ -1939,7 +2002,7 @@ window.VSScrub = (function () {
       const store = tx.objectStore("drafts");
       const kept = Boolean(brief.trim() || photos.length);
       if (kept) {
-        store.put({brief, photos, votes, rounds, roundIndex, polishPrefs, notes, answers, replyDrafts, customReplies, comparing, active, viewIndex, stage:stage.textContent}, "current");
+        store.put({brief, photos, votes, rounds, roundIndex, polishPrefs, notes, answers, replyDrafts, customReplies, mockupAnswers, comparing, active, viewIndex, stage:stage.textContent}, "current");
       } else store.delete("current");
       // Dispatch the write before a reload can close this document.
       tx.commit?.();
@@ -2001,6 +2064,7 @@ window.VSScrub = (function () {
           const resume = () => {
             ({brief,photos,votes,notes,answers,replyDrafts,active} = draft);
             customReplies=draft.customReplies || [];
+            mockupAnswers=draft.mockupAnswers || "";
             comparing=Boolean(draft.comparing);
             rounds=draft.rounds || []; roundIndex=draft.roundIndex || 0; polishPrefs=draft.polishPrefs || polishPrefs;
             switch(draft.stage) {
@@ -2213,7 +2277,11 @@ window.VSScrub = (function () {
     function leaveScene(scene, execution) {
       const next = () => {
         if (!scene.isConnected) return;
-        if (execution) { result(true); fanMockups(); } else revealPlane();
+        if (execution) {
+          result(true); fanMockups();
+          if (rebuiltNotice) VSShell.toast("Mockups rebuilt with your new answers.");
+          rebuiltNotice = false;
+        } else revealPlane();
       };
       if (!motionAllowed()) { next(); return; }
       const leaving = execution ? [scene] : scene.querySelectorAll(":scope > h2, .work, .muted, .scene-label, .scene-brief");
@@ -2522,20 +2590,16 @@ window.VSScrub = (function () {
         .filter(({ i }) => ["More like this", "Steer"].includes(votes[i]));
     }
     function question() {
-      const kept = picks();
       return [
-        kept.length
+        picks().length
           ? "Which pattern should lead the design?"
           : "What direction should replace the ideas you passed on?",
-        "Who needs “" +
-          (answers[0]?.a || "").slice(0, 75) +
-          "”, and what should they see first?",
+        "Who will use this first?",
         "For that audience, what is the primary action on the first screen?",
       ][answers.length];
     }
-    function chat() {
-      const step = answers.length;
-      const options = [
+    function stepOptions(step) {
+      return [
         picks().length
           ? picks().map(({ r }) => r[1] + " · " + r[2])
           : [
@@ -2550,19 +2614,97 @@ window.VSScrub = (function () {
         ],
         ["Approve a direction", "Compare alternatives", "Save a reference"],
       ][step];
+    }
+    const disliked = () => refs.map((r, i) => ({ r, i })).filter(({ i }) => votes[i] === "Less like this");
+    // An option's text after " · " restates the reference, so a bar keeps only the name; a written answer stays whole.
+    const shortAnswer = (step, a) => stepOptions(step).includes(a) ? a.split(" · ")[0] : a;
+    const layerNames = () => [picks().length ? "Lead pattern" : "New direction", "Audience", "Primary action"];
+    // entry: "refine" (from the plane), "continue", "back" or "edit"; none for a resume, which restores without motion.
+    function chat(entry) {
+      const step = answers.length;
+      const options = stepOptions(step);
       const draft = replyDrafts[step] || "";
       const custom = customReplies[step] || Boolean(draft && !options.includes(draft));
+      const kept = picks();
+      const avoiding = disliked().length ? `<ul class="avoiding">${disliked().map(({r, i}) => `<li><b>Avoiding</b>${esc(r[0])} · ${esc(r[1])}${notes[i]?.trim() ? ` <q>${esc(notes[i].trim())}</q>` : ""}</li>`).join("")}</ul>` : "";
+      const names = layerNames();
+      const layers = answers.length ? `<ol class="answer-layers" aria-label="Your answers so far">${answers.map(({a}, i) => `<li><button type="button" data-edit="${i}"><span class="layer-number">${i + 1}</span><span class="layer-name">${names[i]}</span><span class="layer-answer">${esc(shortAnswer(i, a))}</span><span class="layer-edit">Edit</span></button></li>`).join("")}</ol>` : "";
       screen(
         "Refinement",
-        `<section class="conversation"><div class="workspace-row">${backButton}<h2>Narrow the brief</h2></div>
-        <aside class="direction-board"><h3>${picks().length?"Your references":"Your starting point"}</h3>${picks().length?`<div class="direction-cards">${picks().map(({r,i})=>`<figure>${study(i)}<figcaption>${esc(r[0])} · ${esc(r[1])}</figcaption></figure>`).join("")}</div>`:`<p>${esc(brief)}</p>`}</aside><div class="questions">
-        <p class="muted">Question ${step + 1} of 3</p><div class="question-progress" aria-hidden="true">${[0, 1, 2].map(i => `<i class="${i === step ? "filled current" : i < step ? "filled" : ""}"></i>`).join("")}</div>
-        <form class="paper" id="chat"><fieldset><legend>${esc(question())}</legend>
-        ${options.map((value) => `<label class="choice"><input type="radio" name="choice" required value="${esc(value)}" ${!custom && draft === value ? "checked" : ""}>${esc(value)}</label>`).join("")}
-        <label class="choice"><input type="radio" name="choice" value="" required ${custom ? "checked" : ""}>Write my own answer</label>
-        <input id="reply" aria-describedby="answer-error" aria-label="Custom answer" placeholder="Your answer…" value="${custom ? esc(draft) : ""}" ${custom ? "required" : "hidden disabled"}>
-        <div id="answer-error" role="alert"></div></fieldset><button class="primary">${step === 2 ? "Build 3 HTML mockups →" : "Continue →"}</button></form></div></section>`,
+        `<section class="conversation"><div class="workspace-row">${backButton}<div class="titles"><h2>Narrow the brief</h2><small class="why">Three answers shape your three mockups.</small></div></div>
+        <aside class="direction-board"><h3>${kept.length?"Your references":"Your starting point"}</h3>${kept.length?`<div class="direction-cards">${kept.map(({r,i})=>`<figure data-option="${esc(r[1] + " · " + r[2])}">${study(i)}<span class="lead-tag">Lead</span><figcaption>${esc(r[0])} · ${esc(r[1])}</figcaption></figure>`).join("")}</div>`:`<p id="brief-text">${esc(brief)}</p><button type="button" class="brief-toggle" aria-expanded="false" aria-controls="brief-text" hidden>Show full brief</button>`}${avoiding}</aside><div class="questions">
+        <p class="muted">Question ${step + 1} of 3</p><div class="question-progress" aria-hidden="true">${[0, 1, 2].map(i => `<i class="${i === step ? "filled current" : i < step ? "filled" : ""}"></i>`).join("")}</div>${layers}
+        <form class="paper" id="chat" novalidate><fieldset><legend tabindex="-1">${esc(question())}</legend>
+        ${options.map((value) => `<label class="choice"><input type="radio" name="choice" value="${esc(value)}" ${!custom && draft === value ? "checked" : ""}>${esc(value)}</label>`).join("")}
+        <label class="choice"><input type="radio" name="choice" value="" ${custom ? "checked" : ""}>Write my own answer</label>
+        <textarea id="reply" rows="1" aria-describedby="answer-error" aria-label="Custom answer" placeholder="Your answer…" ${custom ? "" : "hidden disabled"}>${custom ? esc(draft) : ""}</textarea>
+        <div id="answer-error" role="alert"></div></fieldset></form><div class="question-actions"><button class="primary" form="chat">${step === 2 ? "Build 3 HTML mockups →" : "Continue →"}</button></div></div></section>`,
       );
+      const reply = document.querySelector("#reply");
+      if (!reply.hidden) fitBrief(reply);
+      markLead(step === 0 ? currentAnswer() : answers[0].a);
+      const briefText = document.querySelector("#brief-text");
+      if (briefText) document.querySelector(".brief-toggle").hidden = briefText.scrollHeight <= briefText.clientHeight;
+      if (entry === "continue" || entry === "back" || entry === "edit") {
+        const checked = document.querySelector('input[name="choice"]:checked');
+        (checked || document.querySelector("#chat legend")).focus({preventScroll:true});
+      }
+      if (!motionAllowed() || !document.body.animate) return;
+      if (entry === "refine") landPicks();
+      if (entry === "continue") enterQuestion(1);
+      if (entry === "back" || entry === "edit") enterQuestion(-1);
+    }
+    // The lead pick takes the mark's red block, so the board shows what answer 1 means. A written answer marks no card.
+    function markLead(answer) {
+      let lead = null;
+      document.querySelectorAll(".direction-cards figure").forEach(figure => {
+        const isLead = figure.dataset.option === answer;
+        figure.classList.toggle("lead", isLead);
+        if (isLead) lead = figure;
+      });
+      return lead;
+    }
+    // Each answer settles into a bar above the next question; going back reverses the direction the form arrives from.
+    function enterQuestion(direction) {
+      const base = motionMs("--duration-base"), decelerate = motionEase("--ease-decelerate");
+      const form = document.querySelector("#chat");
+      if (direction > 0) {
+        document.querySelector(".answer-layers li:last-child")?.animate(
+          [{opacity: 0, transform: "translateY(12px)"}, {opacity: 1, transform: "none"}], {duration: base, easing: decelerate, fill: "backwards"});
+        document.querySelector(".question-progress .current").animate(
+          [{transform: "scaleX(.2)"}, {transform: "none"}], {duration: base, easing: decelerate, fill: "backwards"});
+      }
+      form.animate([{opacity: 0, transform: `translateY(${8 * direction}px)`}, {opacity: 1, transform: "none"}],
+        {duration: base, delay: direction > 0 ? 80 : 0, easing: decelerate, fill: "backwards"});
+    }
+    // The liked references arrive as one stack and deal out into their places, so the picks visibly carry over from the plane.
+    function landPicks() {
+      const decelerate = motionEase("--ease-decelerate");
+      const figures = [...document.querySelectorAll(".direction-cards figure")];
+      if (!figures.length) {
+        document.querySelector("#brief-text").animate([{opacity: 0, transform: "translateY(-8px)"}, {opacity: 1, transform: "none"}],
+          {duration: motionMs("--duration-base"), easing: decelerate, fill: "backwards"});
+        return;
+      }
+      // The phone strip clips anything above the cards, so the stack does not drop in from above there.
+      const drop = matchMedia("(max-width: 740px)").matches ? 0 : -12;
+      const first = figures[0].getBoundingClientRect();
+      const step = figures.length > 1 ? Math.min(0.1, 0.3 / (figures.length - 1)) : 0;
+      figures.forEach((figure, i) => {
+        const own = figure.getBoundingClientRect();
+        const pile = `translate(${first.left - own.left + 6 * i}px, ${first.top - own.top - 6 * i}px)`;
+        figure.style.zIndex = i + 1;
+        figure.animate([
+          {offset: 0, opacity: 0, transform: `${pile} translateY(${drop}px)`, easing: decelerate},
+          {offset: 0.3, opacity: 1, transform: pile},
+          {offset: 0.3 + i * step, opacity: 1, transform: pile, easing: decelerate},
+          {offset: 1, opacity: 1, transform: "none"},
+        ], {duration: 400, fill: "backwards"}).finished.then(() => { figure.style.zIndex = ""; }, () => {});
+      });
+    }
+    function clearAnswerError() {
+      document.querySelector("#answer-error").textContent = "";
+      document.querySelector("#reply").removeAttribute("aria-invalid");
     }
     function currentAnswer() {
       const chosen = document.querySelector('input[name="choice"]:checked');
@@ -2576,7 +2718,10 @@ window.VSScrub = (function () {
         : action === "Save a reference" ? "collection"
         : action === "Approve a direction" ? "review"
         : selected.some(({i}) => i === 2 || i === 5) ? "collection" : "review";
-      const cards = selected.map(({r,i}) => ({index:i,name:r[0],title:r[1],body:notes[i] || r[2],features:r[3],source:r[4],color:r[5]}));
+      const leadName = answers[0].a.split(" · ")[0];
+      const cards = selected.map(({r,i}) => ({index:i,name:r[0],title:r[1],body:notes[i] || r[2],features:r[3],source:r[4],color:r[5],lead:r[1] === leadName}))
+        .sort((a, b) => b.lead - a.lead);
+      const avoiding = disliked().map(({r, i}) => `<p>Avoiding: ${esc(r[0])}${notes[i]?.trim() ? " — " + esc(notes[i].trim()) : ""}</p>`).join("");
       if (!cards.length) cards.push({name:"Your brief",title:"New direction",body:answers[0].a,features:"",source:"",color:"#d2cec0"});
       const sectionTitle = {compare:"Compare directions",collection:"Reference collection",review:"Direction for review"}[layout];
       const reference = photos[0] ? `<img class="cover" alt="Uploaded project reference" src="${esc(photos[0].url)}">` : "";
@@ -2588,8 +2733,8 @@ window.VSScrub = (function () {
       }
       return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><style>${studyStyles}
         *{box-sizing:border-box}body{margin:0;color:#242725;background:#f8f7f2;font:16px/1.5 system-ui,sans-serif}main{max-width:1140px;margin:auto;padding:clamp(18px,4vw,58px)}h1,h2,h3,p{margin:0;overflow-wrap:anywhere}header{display:flex;align-items:center;gap:9px;padding:14px clamp(18px,4vw,58px);border-bottom:1px solid #cfcec5;font:600 12px system-ui}.mark{width:15px;height:15px;display:inline-block;background:repeating-linear-gradient(#363c35 0 3px,transparent 3px 5px)}.intro{display:grid;grid-template-columns:minmax(0,2fr) minmax(160px,1fr);align-items:end;gap:28px;padding:16px 0 32px;border-bottom:1px solid #bfc2b7}.intro h1{font:normal clamp(38px,5vw,74px)/.98 Georgia,serif;letter-spacing:-.055em}.audience{margin-top:10px;color:#515a4f}.cover{width:100%;max-height:185px;object-fit:cover;border-radius:4px}.intro a{display:inline-block;background:#303b32;color:white;padding:9px 15px;border-radius:3px;text-decoration:none}.content{padding:24px 0}.content h2{font:normal 29px Georgia;margin-bottom:18px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:12px}article{position:relative;padding:20px;background:white;border:1px solid #cccec5;border-top:6px solid var(--tint)}article small,.label{font:600 10px/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.1em;color:#536052}article h3{font:normal 25px/1.1 Georgia;margin:8px 0}article p{margin:8px 0}a{color:#334f3c}summary{cursor:pointer;font-weight:600}details{margin:20px 0;padding:14px 0;border-block:1px solid #d1d2ca}details p{padding:10px 0}.compare article{border-top-width:10px}.compare article dl{border-top:1px solid #d1d2ca;padding-top:10px}.compare dt{font-weight:bold;font-size:12px}.compare dd{margin:4px 0 12px}.collection .cards{grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr))}.collection article::before{content:"";display:block;height:70px;background:repeating-linear-gradient(135deg,var(--tint) 0 8px,transparent 8px 9px);margin:-12px -12px 12px}.review .cards{display:block}.review article{margin:8px 0;border-top-width:1px;border-left:5px solid var(--tint)}@media(max-width:580px){.intro{grid-template-columns:1fr;gap:12px}}
-        article .study{height:108px;margin:-12px -12px 14px}.collection article::before{display:none}.pick{display:flex;gap:6px;align-items:center;margin-top:12px}.pick input{width:18px;height:18px;accent-color:#344637}.pick b{display:none}.pick:has(input:checked) b{display:inline}.pick:has(input:checked) span{display:none}.review article:has(:checked){border-left-color:#344637;background:#f2f7ee}.collection article:has(:checked){outline:2px solid #344637}.collection .study{height:150px}.review article .study{float:right;width:clamp(100px,25%,180px);height:100px;margin:0 0 10px 18px}.review article{display:flow-root}.compare .cards{align-items:stretch}.compare article{display:flex;flex-direction:column}.compare article a{margin-top:auto}
-        </style><body class="${layout}"><header><i class="mark" aria-hidden="true"></i>${esc(sectionTitle)}</header><main><section class="intro"><div><h1>${esc(title)}</h1><p class="audience">${esc(answers[1].a)}</p></div><div>${reference}<a href="#directions">${esc(action)} ↓</a></div></section><section class="content" id="directions"><h2>${sectionTitle}</h2><div class="cards">${cards.map(c=>`<article style="--tint:${c.color}">${c.index !== undefined ? study(c.index) : ""}<small>${esc(c.name)}</small><h3>${esc(c.title)}</h3>${layout==="compare" ? `<dl><dt>Direction</dt><dd>${esc(c.body)}</dd><dt>Pattern</dt><dd>${esc(c.features || c.title)}</dd></dl>` : `<p>${esc(c.body)}</p>`}${c.source ? `<a href="${c.source}" target="_blank" rel="noopener">View source ↗</a>` : ""}${cardControl(c)}</article>`).join("")}</div><details><summary>Design brief</summary><p>${esc(answers[0].a)}</p></details></section></main></body></html>`;
+        article .study{height:108px;margin:-12px -12px 14px}.collection article::before{display:none}.pick{display:flex;gap:6px;align-items:center;margin-top:12px}.pick input{width:18px;height:18px;accent-color:#344637}.pick b{display:none}.pick:has(input:checked) b{display:inline}.pick:has(input:checked) span{display:none}.review article:has(:checked){border-left-color:#344637;background:#f2f7ee}.collection article:has(:checked){outline:2px solid #344637}.collection .study{height:150px}.review article .study{float:right;width:clamp(100px,25%,180px);height:100px;margin:0 0 10px 18px}.review article{display:flow-root}.compare .cards{align-items:stretch}.compare article{display:flex;flex-direction:column}.compare article a{margin-top:auto}.leads{font:600 12px/1.5 system-ui,sans-serif;color:var(--accent);margin:0 0 8px}article.lead small::after{content:" · Lead pattern"}
+        </style><body class="${layout}"><header><i class="mark" aria-hidden="true"></i>${esc(sectionTitle)}</header><main><section class="intro"><div><p class="leads">Leads with ${esc(leadName)}</p><h1>${esc(title)}</h1><p class="audience">${esc(answers[1].a)}</p></div><div>${reference}<a href="#directions">${esc(action)} ↓</a></div></section><section class="content" id="directions"><h2>${sectionTitle}</h2><div class="cards">${cards.map(c=>`<article${c.lead ? ' class="lead"' : ""} style="--tint:${c.color}">${c.index !== undefined ? study(c.index) : ""}<small>${esc(c.name)}</small><h3>${esc(c.title)}</h3>${layout==="compare" ? `<dl><dt>Direction</dt><dd>${esc(c.body)}</dd><dt>Pattern</dt><dd>${esc(c.features || c.title)}</dd></dl>` : `<p>${esc(c.body)}</p>`}${c.source ? `<a href="${c.source}" target="_blank" rel="noopener">View source ↗</a>` : ""}${cardControl(c)}</article>`).join("")}</div><details><summary>Design brief</summary><p>${esc(answers[0].a)}</p>${avoiding}</details></section></main></body></html>`;
     }
     const layouts = ["Editorial", "Gallery", "Workbench"];
     const palette = [["#244f50","#eff5ef"],["#674651","#faf1ed"],["#3c4472","#f0f1f9"],["#68512e","#faf6e9"],["#405637","#f1f6eb"]];
@@ -2613,7 +2758,7 @@ window.VSScrub = (function () {
       const [ink,paper]=palette[option.tone];
       const composition=[
         ".intro{padding-block:4vh 5vh}.intro h1{max-width:17ch}.content{border-top:4px double var(--accent)}",
-        ".intro{padding:24px;border-radius:12px;background:var(--accent);color:white}.intro .audience{color:white}.intro a{background:white;color:var(--accent)}.content .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))}.content article .study{float:none;width:100%;height:140px;margin:0 0 12px}",
+        ".intro{padding:24px;border-radius:12px;background:var(--accent);color:white}.intro .audience,.intro .leads{color:white}.intro a{background:white;color:var(--accent)}.content .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))}.content article .study{float:none;width:100%;height:140px;margin:0 0 12px}",
         "@media(min-width:680px){main{display:grid;grid-template-columns:minmax(200px,29%) 1fr;gap:32px}.intro{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;border:0;border-right:1px solid #c5c9c4;padding:24px 22px 24px 0}.intro h1{font-size:clamp(34px,4vw,55px)}.content{padding-top:24px}}header{background:var(--accent);color:white}"
       ][option.layout];
       const type=["Georgia,serif","system-ui,sans-serif","ui-monospace,monospace"][option.type];
@@ -2649,6 +2794,11 @@ window.VSScrub = (function () {
       document.querySelector(".result-view iframe").srcdoc=output;
     }
     document.addEventListener("keydown", e => {
+      // The answer field grows to show a whole sentence, but Enter still answers the question as the one-line field did.
+      if (e.key === "Enter" && !e.shiftKey && !e.isComposing && e.target.id === "reply") {
+        e.preventDefault();
+        e.target.form.requestSubmit();
+      }
       if (e.key === "Escape" && !document.querySelector(".handoff-menu")?.hidden && document.querySelector("#routes")) { document.querySelector("#review").hidden=true;document.querySelector("#routes").setAttribute("aria-expanded","false");document.querySelector("#routes").focus(); }
       if (e.key === "Escape" && document.querySelector("#detail .detail")) {
         document.querySelector("#detail [data-back]").click();
@@ -2665,7 +2815,8 @@ window.VSScrub = (function () {
       if (e.target.id === "reason" && active !== null) notes[active] = e.target.value;
       if (e.target.id === "reply") {
         replyDrafts[answers.length] = e.target.value;
-        document.querySelector("#answer-error").textContent = "";
+        clearAnswerError();
+        fitBrief(e.target);
       }
       saveDraft();
       if (e.target.id === "reason") document.querySelector("#reason-status").textContent = e.target.value.trim() ? "Comment saved" : "";
@@ -2676,11 +2827,14 @@ window.VSScrub = (function () {
       if (e.target.name === "choice") {
         const input = document.querySelector("#reply");
         input.hidden = input.disabled = Boolean(e.target.value);
-        input.required = !input.hidden;
-        customReplies[answers.length] = input.required;
-        if (input.required) input.focus();
+        customReplies[answers.length] = !input.hidden;
+        if (!input.hidden) {input.focus(); fitBrief(input);}
         replyDrafts[answers.length] = currentAnswer();
-        document.querySelector("#answer-error").textContent = "";
+        clearAnswerError();
+        if (answers.length === 0) {
+          const lead = markLead(e.target.value);
+          if (lead && matchMedia("(max-width: 740px)").matches) lead.scrollIntoView({block: "nearest", inline: "nearest"});
+        }
         saveDraft();
         return;
       }
@@ -2731,12 +2885,19 @@ window.VSScrub = (function () {
         const a = currentAnswer();
         if (!a) {
           document.querySelector("#answer-error").textContent = "Write an answer or choose an option.";
-          document.querySelector("#reply").focus();
+          const reply = document.querySelector("#reply");
+          if (reply.hidden) document.querySelector('input[name="choice"]').focus();
+          else {reply.setAttribute("aria-invalid", "true"); reply.focus();}
           return;
         }
         replyDrafts[answers.length] = a;
         answers.push({ q: question(), a });
-        if (answers.length === 3) transition(true); else chat();
+        if (answers.length === 3) {
+          const answered = answers.map(({a}) => a).join("\n");
+          rebuiltNotice = Boolean(mockupAnswers) && mockupAnswers !== answered;
+          mockupAnswers = answered;
+          transition(true);
+        } else chat("continue");
       }
     };
     app.onclick = (e) => {
@@ -2761,10 +2922,21 @@ window.VSScrub = (function () {
           if (reply) replyDrafts[answers.length] = currentAnswer();
           if (answers.length) {
             answers.pop();
-            chat();
+            chat("back");
           } else plane();
         }
         return;
+      }
+      if (b.dataset.edit !== undefined) {
+        replyDrafts[answers.length] = currentAnswer();
+        answers.length = Number(b.dataset.edit);
+        chat("edit");
+        return;
+      }
+      if (b.classList.contains("brief-toggle")) {
+        const open = document.querySelector("#brief-text").classList.toggle("open");
+        b.setAttribute("aria-expanded", String(open));
+        b.textContent = open ? "Show less" : "Show full brief";
       }
       if (b.dataset.locate !== undefined) {
         const target = document.querySelector(`[data-card="${b.dataset.locate}"]`);
@@ -2818,7 +2990,7 @@ window.VSScrub = (function () {
       if (b.id === "refine") {
         const map = document.querySelector(".plane");
         if (matchMedia("(prefers-reduced-motion: reduce)").matches || !map.animate) {
-          chat();
+          chat("refine");
         } else {
           map.inert = true;
           const cards = [...map.querySelectorAll(".tile")];
@@ -2829,7 +3001,7 @@ window.VSScrub = (function () {
               { opacity: 0, transform: kept ? "translateY(-18px) scale(.95)" : "scale(.8)" },
             ], { duration: kept ? 230 : 150, easing: "ease-in", fill: "forwards" }).finished;
           });
-          Promise.allSettled(animations).then(() => { if (map.isConnected) chat(); });
+          Promise.allSettled(animations).then(() => { if (map.isConnected) chat("refine"); });
         }
       }
       if (
@@ -2841,7 +3013,7 @@ window.VSScrub = (function () {
         votes = {};
         notes = {}; rounds = []; roundIndex = 0; polishPrefs={spacing:true,readable:true};
         answers = [];
-        replyDrafts = []; customReplies = []; comparing = false;
+        replyDrafts = []; customReplies = []; mockupAnswers = ""; comparing = false;
         active = null;
         output = "";
         pad();
