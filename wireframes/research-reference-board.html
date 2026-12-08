@@ -1100,7 +1100,7 @@
     /* The comment field is always open, so a note is one click away and reads as invited. */
     .vote-note { position: relative; display: block; text-align: start; }
     .vote-note label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-    .vote-note textarea { display: block; width: 100%; min-height: 44px; height: 44px; margin: 0; resize: none; field-sizing: fixed; }
+    .vote-note textarea { display: block; width: 100%; min-height: 44px; height: 44px; margin: 0; padding: 10px 12px; box-sizing: border-box; font-size: 16px; line-height: 22px; resize: none; field-sizing: fixed; overflow-y: auto; }
 
     .vote-panel #reason-status { position: absolute; inset-inline-end: 10px; bottom: 4px; color: var(--ink-3); font: 500 12px/1 var(--font); pointer-events: none; }
     /* The dialog closes from one icon button in its corner. */
