@@ -754,6 +754,14 @@
     #app:has(.scene)>.scene{min-height:calc(100dvh - var(--research-chrome) - 66px);margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px}
     .variant-bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:7px 16px;background:var(--surface);border-bottom:1px solid var(--line)}
     .variant-bar label,.variant-bar [role=group]{display:flex;align-items:center;gap:5px}.variant-bar button,.variant-bar select{padding:6px 8px;border-radius:5px;font:500 12px var(--font)}.variant-bar button i{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:4px}.variant-bar [aria-pressed=true]{border-color:var(--brand);background:var(--brand-soft)}#branch{margin-inline-start:auto}
+    .vary-form{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:end;padding:10px 16px 12px;background:var(--surface);border-bottom:1px solid var(--line)}
+    .vary-form[hidden]{display:none}
+    .vary-form label{grid-column:1/-1;font:600 12px/1.4 var(--font);color:var(--ink-2)}
+    .vary-form textarea{grid-column:1;min-height:40px;max-height:120px;resize:vertical;padding:9px 11px;border:1px solid var(--line-2);border-radius:8px;background:var(--surface);color:var(--ink);font:400 14px/1.45 var(--font);field-sizing:content}
+    .vary-form button{min-height:40px}
+    .vary-applied{margin:0;padding:6px 16px;background:var(--surface-2,var(--surface));border-bottom:1px solid var(--line);color:var(--ink-2);font:400 13px/1.45 var(--font);overflow-wrap:anywhere}
+    .vary-applied b{color:var(--ink);font-weight:600}
+    @media(max-width:740px){.vary-form{grid-template-columns:1fr 1fr;padding:10px}.vary-form textarea{grid-column:1/-1}.vary-applied{padding:6px 10px}}
     @media(max-width:740px){#app .conversation{display:flex;flex-direction:column}.direction-board{padding:12px 16px}.direction-board h3{font-size:11px;margin-bottom:8px}.direction-cards{display:flex;overflow-x:auto}.direction-cards figure{min-width:114px}.direction-cards .study{height:46px}.questions{padding:16px;border-left:0;flex:1}.workspace-row{min-height:50px}.workspace-row h2{font-size:18px}.variant-bar{padding:6px;gap:4px}.variant-bar [role=group]{order:3;width:100%}}
     #detail .gallery-detail{width:min(1240px,100%);padding:clamp(14px,2vw,28px);background:var(--surface);display:grid;gap:12px}
     .gallery-detail .detail-head{margin:0;align-items:flex-start}.gallery-detail h3{font:700 clamp(20px,2vw,26px)/1.25 var(--font);letter-spacing:-.01em;margin:2px 0}
@@ -2924,7 +2932,32 @@ window.VSScrub = (function () {
     }
     const layouts = ["Editorial", "Gallery", "Workbench"];
     const palette = [["#244f50","#eff5ef"],["#674651","#faf1ed"],["#3c4472","#f0f1f9"],["#68512e","#faf6e9"],["#405637","#f1f6eb"]];
-    function makeRound(parent = null) {
+    // Plain words a reviewer might use, mapped to the one aspect each names. Anything else stays a note in the brief.
+    const STEERS = [
+      [/\bserif\b/i, {type: 0}, "serif type"], [/\b(sans|sans-serif|modern|clean)\b/i, {type: 1}, "sans type"],
+      [/\b(mono|monospace|technical|code)\b/i, {type: 2}, "mono type"],
+      [/\b(dark|darker|moody|deep)\b/i, {tone: 2}, "a darker palette"], [/\b(warm|warmer|earthy|ochre|orange|yellow)\b/i, {tone: 3}, "a warm palette"],
+      [/\b(calm|calmer|cool|green|moss|natural)\b/i, {tone: 4}, "a calm green palette"], [/\b(teal|blue-green)\b/i, {tone: 0}, "teal"],
+      [/\b(pink|plum|purple|rose)\b/i, {tone: 1}, "plum"], [/\b(blue|indigo|navy)\b/i, {tone: 2}, "indigo"],
+      [/\b(spacious|roomy|airy|roomier|breathing|more space|less cramped)\b/i, {space: 36}, "more space"],
+      [/\b(dense|denser|compact|tighter|less space)\b/i, {space: 18}, "tighter spacing"],
+      [/\b(bold|bolder|stronger|punchy|louder)\b/i, {emphasis: 2}, "bolder headings"],
+      [/\b(bigger cards|larger cards|more visual|bigger images|bigger pictures)\b/i, {emphasis: 1}, "larger cards"],
+      [/\b(quiet|quieter|subtle|minimal|softer)\b/i, {emphasis: 0}, "quieter headings"],
+      [/\b(editorial|article|story)\b/i, {layout: 0}, "an editorial layout"], [/\b(gallery|grid|tiles)\b/i, {layout: 1}, "a gallery layout"],
+      [/\b(workbench|sidebar|split|two columns?)\b/i, {layout: 2}, "a sidebar layout"],
+    ];
+    function readSteer(note) {
+      const steer = {}, applied = [];
+      for (const [pattern, change, words] of STEERS) {
+        const key = Object.keys(change)[0];
+        if (key in steer || !pattern.test(note)) continue;
+        Object.assign(steer, change); applied.push(words);
+      }
+      return {steer, applied};
+    }
+    function makeRound(parent = null, note = "") {
+      const {steer, applied} = readSteer(note);
       const base = parent || {layout:0, tone:0, space:24, type:0, emphasis:0};
       const depth = parent ? parent.depth + 1 : 0;
       const set = parent ? rounds.filter(r => r.parent === roundIndex && r.parentChoice === rounds[roundIndex].selected).length : 0;
@@ -2944,16 +2977,18 @@ window.VSScrub = (function () {
           next.emphasis=(base.emphasis+1+set)%3;
           next.name=set ? emphasisNames[next.emphasis] : "Alternate hierarchy";
         }
+        Object.assign(next, steer);
+        next.note = note;
         return next;
       });
-      rounds.push({options,selected:0,set,parent:parent ? roundIndex : null,parentChoice:parent ? rounds[roundIndex].selected : null});
+      rounds.push({options,selected:0,set,note,applied,parent:parent ? roundIndex : null,parentChoice:parent ? rounds[roundIndex].selected : null});
       roundIndex=rounds.length-1;
     }
     const typeNames = ["Serif", "Sans", "Mono"];
     const paletteNames = ["teal", "plum", "indigo", "ochre", "moss"];
     const emphasisNames = ["Even headings", "Larger cards", "Bold headings"];
     const roundLabel = (r, i) => r.parent === null ? `${i + 1} · first three`
-      : `${i + 1} · from ${rounds[r.parent].options[r.parentChoice].name} in round ${r.parent + 1}${r.set ? ` · set ${r.set + 1}` : ""}`;
+      : `${i + 1} · from ${rounds[r.parent].options[r.parentChoice].name} in round ${r.parent + 1}${r.set ? ` · set ${r.set + 1}` : ""}${r.note ? ` · “${r.note.length > 28 ? r.note.slice(0, 27) + "…" : r.note}”` : ""}`;
     function roundChain(index) {
       const chain = [];
       for (let r = rounds[index]; r.parent !== null && chain.length < 3; r = rounds[r.parent]) chain.push({round: r.parent, choice: r.parentChoice});
@@ -2969,6 +3004,28 @@ window.VSScrub = (function () {
       if (!chain.length) return "";
       return `<ol class="round-stack" aria-label="Earlier rounds">${chain.map(({round, choice}) =>
         `<li><button type="button" data-round="${round}"><span>Round ${round + 1} · ${esc(rounds[round].options[choice].name)}</span><i aria-hidden="true"></i></button></li>`).join("")}</ol>`;
+    }
+    function varyForm(round) {
+      const name = esc(round.options[round.selected].name);
+      return `<form class="vary-form" id="vary" hidden><label for="vary-note">How should the next three differ from ${name}? <span class="muted">Optional</span></label><textarea id="vary-note" rows="1" placeholder="For example: darker, serif headings, more space"></textarea><button type="button" id="vary-cancel">Cancel</button><button class="primary" type="submit">Generate 3 →</button></form>`;
+    }
+    function appliedLine(round) {
+      if (!round.note) return "";
+      const what = round.applied?.length ? `Applied ${round.applied.join(", ")}.` : "Kept in each mockup’s design brief.";
+      return `<p class="vary-applied"><b>Varied by:</b> “${esc(round.note)}” · ${what}</p>`;
+    }
+    function openVary() {
+      const form = document.querySelector("#vary");
+      form.hidden = false;
+      document.querySelector("#branch").setAttribute("aria-expanded", "true");
+      document.querySelector("#vary-note").focus();
+    }
+    function closeVary(returnFocus) {
+      const form = document.querySelector("#vary");
+      if (!form || form.hidden) return;
+      form.hidden = true;
+      document.querySelector("#branch").setAttribute("aria-expanded", "false");
+      if (returnFocus) document.querySelector("#branch").focus();
     }
     const branchLabel = (round) => `Generate 3 from ${round.options[round.selected].name}`;
     const MOCKUP_MARK = `<svg class="vsmark" viewBox="0 0 64 64" aria-hidden="true"><g fill="currentColor"><rect x="6" y="44" width="52" height="16"/><rect x="6" y="24" width="52" height="16"/><rect x="6" y="4" width="40" height="16"/></g><rect x="46" y="4" width="12" height="16" fill="var(--brand)"/></svg>`;
@@ -3055,6 +3112,8 @@ window.VSScrub = (function () {
       if (before !== index) document.querySelector(".arrival-note")?.remove();
       document.querySelectorAll(".variant-bar [data-variant]").forEach(button => button.setAttribute("aria-pressed", String(Number(button.dataset.variant) === index)));
       document.querySelector("#branch").textContent = branchLabel(round);
+      const varyLabel = document.querySelector('label[for="vary-note"]');
+      if (varyLabel) varyLabel.firstChild.textContent = `How should the next three differ from ${round.options[index].name}? `;
       document.querySelectorAll(".variant-comparison article").forEach(article => markArticle(article, Number(article.dataset.option) === index));
       saveDraft();
       return before;
@@ -3123,11 +3182,11 @@ window.VSScrub = (function () {
       });
     }
     // Generate: the picked mockup sinks back as a layer and the next round's three land on top of it.
-    function branchRound() {
+    function branchRound(note = "") {
       const round = rounds[roundIndex];
       const outgoing = document.querySelector(".variant-comparison article[aria-current] .preview-slot") || mainPreview();
       return viewTransition(async () => {
-        makeRound(round.options[round.selected]);
+        makeRound(round.options[round.selected], note);
         result(true);
         document.querySelectorAll(".variant-comparison article").forEach((article, n) => nameForTransition(article, `card-${n}`));
         nameForTransition(document.querySelector(".round-pile i:last-child"), "pile-bar");
@@ -3152,7 +3211,8 @@ window.VSScrub = (function () {
       const emphasis=["",".content .study{min-height:145px}.content h3{font-size:30px}",".intro h1{font-weight:700}.content h2{border-bottom:2px solid var(--accent);padding-bottom:10px}"][option.emphasis];
       const edge=option.contrast ? `article{border-radius:${[2,8,16,0,12][option.contrast%5]}px}.intro{column-gap:${16+option.contrast%8*4}px}` : "";
       const css=`:root{--accent:${ink}}body{background:${paper}}.intro h1{font-family:${type}}main{padding:clamp(16px,4vw,${option.space*2}px)}article{padding:${option.space}px}a{color:var(--accent)}.intro a{background:var(--accent)}${composition}${emphasis}${edge}`;
-      return build().replace("</style>",()=>css+"</style>");
+      const varied = option.note ? `<p><b>Varied by:</b> ${esc(option.note)}</p>` : "";
+      return build().replace("</style>",()=>css+"</style>").replace("</details>",()=>varied+"</details>");
     }
     function selectedOutput() {
       const round = rounds[roundIndex];
@@ -3165,7 +3225,7 @@ window.VSScrub = (function () {
       output=selectedOutput();
       const back = round.parent === null ? backButton : `<button type="button" data-back>← Round ${round.parent + 1}</button>`;
       screen("HTML mockup",`<section class="result-view"><div class="row">${back}<h2>${MOCKUP_MARK}Your mockups</h2><div class="actions"><button id="restart">Start over</button><button id="download">Download HTML</button><div class="handoff-split"><button class="primary" id="polish">Continue to Polish</button><button class="primary" id="routes" aria-label="More handoff options" aria-haspopup="menu" aria-expanded="false">${CHEVRON}</button><div class="handoff-menu" role="menu" hidden><button role="menuitem" id="review">Skip to Visual Stack Review ↗</button></div></div></div><div id="handoff" role="alert"></div></div>
-        <nav class="variant-bar" aria-label="Design alternatives"><label>Round ${roundPile()}<select id="round">${rounds.map((r,i)=>`<option value="${i}" ${roundIndex===i?"selected":""}>${esc(roundLabel(r, i))}</option>`).join("")}</select></label><div role="group" aria-label="Pick a mockup">${round.options.map((option,i)=>`<button data-variant="${i}" aria-pressed="${round.selected===i}"><i style="background:${palette[option.tone][0]}"></i>${esc(option.name)}</button>`).join("")}</div><button id="compare-three" aria-expanded="false">Compare all 3</button><button id="branch">${esc(branchLabel(round))}</button></nav>
+        <nav class="variant-bar" aria-label="Design alternatives"><label>Round ${roundPile()}<select id="round">${rounds.map((r,i)=>`<option value="${i}" ${roundIndex===i?"selected":""}>${esc(roundLabel(r, i))}</option>`).join("")}</select></label><div role="group" aria-label="Pick a mockup">${round.options.map((option,i)=>`<button data-variant="${i}" aria-pressed="${round.selected===i}"><i style="background:${palette[option.tone][0]}"></i>${esc(option.name)}</button>`).join("")}</div><button id="compare-three" aria-expanded="false">Compare all 3</button><button id="branch" aria-expanded="false" aria-controls="vary">${esc(branchLabel(round))}</button></nav>${varyForm(round)}${appliedLine(round)}
         <iframe sandbox title="Generated HTML mockup"></iframe>${roundStack()}</section>`);
       mainPreview().srcdoc=output;
       if(compareFirst) openCompare();
@@ -3221,11 +3281,12 @@ window.VSScrub = (function () {
     window.addEventListener("blur", () => closeHandoffMenu(false));
     document.addEventListener("keydown", e => {
       // The answer field grows to show a whole sentence, but Enter still answers the question as the one-line field did.
-      if (e.key === "Enter" && !e.shiftKey && !e.isComposing && e.target.id === "reply") {
+      if (e.key === "Enter" && !e.shiftKey && !e.isComposing && (e.target.id === "reply" || e.target.id === "vary-note")) {
         e.preventDefault();
         e.target.form.requestSubmit();
       }
       if (e.key === "Escape") {
+        closeVary(e.target.closest?.("#vary"));
         closeHandoffMenu(true);
         clearHandoffNote();
         if (document.querySelector(".handed-dialog")) closeHandedDialog();
@@ -3305,6 +3366,11 @@ window.VSScrub = (function () {
       saveDraft();
     };
     app.onsubmit = (e) => {
+      if (e.target.id === "vary") {
+        e.preventDefault();
+        branchRound(document.querySelector("#vary-note").value.trim().replace(/\s+/g, " "));
+        return;
+      }
       e.preventDefault();
       if (e.target.id === "pad") {
         if (e.target.dataset.settling) return;
@@ -3419,7 +3485,8 @@ window.VSScrub = (function () {
         else dealOutCompare();
       }
       if (b.dataset.round !== undefined) changeRound(Number(b.dataset.round), "#round");
-      if (b.id === "branch") branchRound();
+      if (b.id === "branch") { if (document.querySelector("#vary").hidden) openVary(); else closeVary(true); }
+      if (b.id === "vary-cancel") closeVary(true);
       if (b.id === "routes") {
         if (document.querySelector(".handoff-menu").hidden) openHandoffMenu();
         else closeHandoffMenu(false);
