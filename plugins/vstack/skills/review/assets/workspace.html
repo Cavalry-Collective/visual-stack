@@ -469,6 +469,11 @@ body.phase #hiNew{display:inline-flex}
   #btnSend .wide{display:none}
   #btnSend .narrow{display:inline}
 }
+/* A phone shows every size at a fraction of its width, so the switch earns
+   less than Send does, and the bar has no room for both. */
+@media (max-width:480px){
+  #sizeSwitch{display:none}
+}
 
 /* Send is the loop; approve is the way out of it. Same control, because they
    are the same decision made two ways — one more round, or done. The split
@@ -1967,6 +1972,7 @@ const STR = {
     instructions: 'Instructions for {agent}', close: 'Close', copy: 'Copy',
     hintLocal: 'Sending writes the review and wakes {agent}.', hintArtifact: 'Copy this and paste it into the {agent} conversation.',
     copyClose: 'Copy & close', copied: 'Copied', sendFail: 'Could not reach the server',
+    copiedComments: n => `Copied ${n} comment${n === 1 ? '' : 's'}. Paste it into {agent}.`,
     working: n => `Sent ${n} comment${n > 1 ? 's' : ''} — {agent} is working…`,
     hiNew: 'Highlight new', hiNewTitle: 'Outline what this phase adds over the one before it',
     phaseCur: 'the full design', phaseOf: n => `Phase ${n}`,
@@ -2110,6 +2116,7 @@ const STR = {
     instructions: '给 {agent} 的说明', close: '关闭', copy: '复制',
     hintLocal: '发送后会写入评审并唤醒 {agent}。', hintArtifact: '复制后粘贴到 {agent} 对话中。',
     copyClose: '复制并关闭', copied: '已复制', sendFail: '无法连接服务器',
+    copiedComments: n => `已复制 ${n} 条批注，粘贴到 {agent} 即可。`,
     working: n => `已发送 ${n} 条批注 — {agent} 处理中…`,
     hiNew: '高亮新增', hiNewTitle: '标出本阶段相对上一阶段新增的部分',
     phaseCur: '完整设计', phaseOf: n => `阶段 ${n}`,
@@ -5432,11 +5439,12 @@ async function openSend (only) {
   const going2 = candidates.filter(a => !sent(a) && hasSubstance(a) && isOpen(a));
   if (!going2.length) return;
   if (S.runtime === 'artifact') {
-    const pending = buildFeedback();
-    await copy(pending.markdown);
     // Copied out is out: the words are on their way to Claude in a paste, and
-    // editing them here afterwards would change only this screen.
+    // editing them here afterwards would change only this screen. They are
+    // marked first because the brief lists only what has been let go of.
     for (const a of going2) a.sentAt = at;
+    const brief = buildFeedback();
+    await copy(brief.markdown, T('copiedComments')(brief.counts.total));
     save(); render();
     return;
   }
@@ -5595,12 +5603,12 @@ function showDone () {
   $('#doneBody').textContent = T('approvedBody');
   $('#doneScreen').classList.add('on');
 }
-async function copy (t) {
-  try { await navigator.clipboard.writeText(t); toast(T('copied')) }
+async function copy (t, said = T('copied')) {
+  try { await navigator.clipboard.writeText(t); toast(said) }
   catch {
     const ta = document.createElement('textarea');
     ta.value = t; document.body.appendChild(ta); ta.select();
-    document.execCommand('copy'); ta.remove(); toast(T('copied'));
+    document.execCommand('copy'); ta.remove(); toast(said);
   }
 }
 function toast (m) { VSShell.toast(m) }

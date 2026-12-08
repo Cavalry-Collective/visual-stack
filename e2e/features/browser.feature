@@ -124,3 +124,12 @@ Feature: The workspace in a real browser
     And the reviewer confirms clearing
     Then the workspace still shows the comment "Still thinking about this"
     And the record of "Make it pop" is closed and marked dismissed
+
+  @browser
+  Scenario: B13 — shared as an Artifact on a phone, Copy hands over what was written
+    When the review is bundled as an Artifact and opened on a phone
+    Then the Copy button fits on the phone screen
+    When the reviewer clicks the Artifact page and writes "Make it pop"
+    And the reviewer presses Copy
+    Then the copied brief lists 1 open comment, "Make it pop"
+    And the workspace says 1 comment was copied

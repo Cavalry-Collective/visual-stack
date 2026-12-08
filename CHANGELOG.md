@@ -8,6 +8,18 @@ The version in `plugins/vstack/.claude-plugin/plugin.json` is what your host
 compares against to decide an update is available. See the release checklist in
 [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
+## 6.27.1 — 2026-12-08
+
+**Fixed**
+
+- **Copy for Claude from a shared review.** In a review opened as an Artifact
+  or off disk, Copy now hands over the comments you wrote. Before, the brief
+  said "0 open comment(s)" and greyed the button out. The toast says how many
+  comments it copied.
+- **The review workspace on a phone.** The screen-size switch is hidden below
+  480px wide, so Copy and its menu fit on screen instead of running off the
+  right edge.
+
 ## 6.27.0 — 2026-12-05
 
 **Added**
