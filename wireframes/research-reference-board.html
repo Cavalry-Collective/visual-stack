@@ -1115,7 +1115,7 @@
     .axis-label.lit, .map-edge.lit { color: var(--ink); background: var(--surface); box-shadow: var(--shadow); }
     .axis-label.lit { border-radius: 4px; padding: 4px 8px; }
     .axis-label.lit::before, .map-edge.lit::before { content: ""; display: inline-block; width: 6px; height: 8px; margin-inline-end: 6px; background: var(--brand); }
-    /* Resting on a tile shows the stack of screens under it during the wait before the detail opens. */
+    /* Resting on a tile shows the stack of screens under it, so a click reads as opening them. */
     .plane .tile .peek { position: absolute; inset: 0; z-index: -1; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line-2); box-shadow: var(--shadow); opacity: 0; pointer-events: none; transition: transform var(--duration-fast) var(--ease-standard), opacity var(--duration-fast) var(--ease-standard); }
     .plane .tile:has(> button:focus-visible) { transform: translateY(-4px); }
     .plane .tile:has(> button:focus-visible) .peek { opacity: 1; transition-duration: var(--duration-base); transition-timing-function: var(--ease-decelerate); }
@@ -2620,11 +2620,8 @@ window.VSScrub = (function () {
       north.style.left = south.style.left = x + "px";
       west.style.top = east.style.top = y + "px";
     }
-    let hoverTimer, suppressHover = false, voteAtOpen = null, lastPointer = null;
-    // The card under a resting mouse is not :hover yet when the plane is redrawn, so closing tests the last pointer position instead.
-    addEventListener("pointermove", e => { if (e.pointerType === "mouse") lastPointer = {x: e.clientX, y: e.clientY}; }, true);
+    let voteAtOpen = null;
     function openDetail(index) {
-      clearTimeout(hoverTimer);
       if (active !== null) return;
       active = index;
       // The browser's Back closes the reference instead of leaving the board.
@@ -2638,10 +2635,8 @@ window.VSScrub = (function () {
       const leanBefore = leanings();
       voteAtOpen = null;
       active = null;
-      suppressHover = false;
       plane();
       if (before !== voteState(votes[index])) restack(index, before, leanBefore);
-      suppressHover = Boolean(lastPointer && document.elementFromPoint(lastPointer.x, lastPointer.y)?.closest("[data-card]"));
       document.querySelector(`[data-card="${index}"]`)?.focus({preventScroll:true});
     }
     // Uses up the history entry openDetail pushed, so Forward does not reopen the reference.
@@ -2763,16 +2758,6 @@ window.VSScrub = (function () {
       for (const sibling of panel.parentElement.children) if (sibling !== panel) sibling.inert = true;
       panel.querySelector("[data-back]").focus({preventScroll:true});
     }
-    app.addEventListener("pointerover", e => {
-      const card = e.target.closest("[data-card]");
-      if (!card || card.contains(e.relatedTarget) || e.pointerType !== "mouse" || suppressHover || active !== null) return;
-      clearTimeout(hoverTimer);
-      hoverTimer = setTimeout(() => { if (card.isConnected && card.matches(":hover")) openDetail(Number(card.dataset.card)); }, 350);
-    });
-    app.addEventListener("pointerout", e => {
-      const card = e.target.closest("[data-card]");
-      if (card && !card.contains(e.relatedTarget)) { clearTimeout(hoverTimer); suppressHover = false; }
-    });
     app.addEventListener("keydown",e => {
       if (active !== null && e.target.tagName !== "TEXTAREA" && ["ArrowRight","ArrowLeft"].includes(e.key)) {
         const step = e.key === "ArrowRight" ? 1 : -1;
