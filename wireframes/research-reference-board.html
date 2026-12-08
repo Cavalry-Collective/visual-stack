@@ -1066,7 +1066,7 @@
     /* Every screenshot of the reference at once, side by side, each kept whole at its own shape. */
     /* All shots share one height: what the dialog leaves after its heading and controls (about 420px), or less when their widths at that height would not fit the row. */
     .gallery-detail .screen-strip { --ratio-sum: 4.8; --shot-count: 3; position: relative; flex: none; container-type: inline-size; display: flex; justify-content: center; gap: 12px; margin: 0; padding: 8px 0 0; list-style: none; }
-    .screen-shot { --ratio: 1.6; --shot-h: min(clamp(140px, 100dvh - var(--research-chrome) - 560px, 536px), (100cqw - (var(--shot-count) - 1) * 12px) / var(--ratio-sum)); flex: 0 0 calc(var(--ratio) * var(--shot-h)); min-width: 0; display: flex; flex-direction: column; gap: 6px; margin: 0; }
+    .screen-shot { --ratio: 1.6; --shot-h: min(clamp(140px, 100dvh - var(--research-chrome) - 450px, 536px), (100cqw - (var(--shot-count) - 1) * 12px) / var(--ratio-sum)); flex: 0 0 calc(var(--ratio) * var(--shot-h)); min-width: 0; display: flex; flex-direction: column; gap: 6px; margin: 0; }
     /* A zoomed shot takes the controls' room too; the same click or Escape brings them back. */
     .screen-shot[data-zoomed] { --shot-h: min(100dvh - var(--research-chrome) - 300px, 100cqw / var(--ratio)); }
     .gallery-detail:has(.screen-shot[data-zoomed]) .gallery-footer { display: none; }
@@ -1075,19 +1075,17 @@
     .screen-shot .figcaption { flex: none; overflow: hidden; color: var(--ink-2); font: 500 12px/1.4 var(--font); white-space: nowrap; text-overflow: ellipsis; }
     .screen-strip:has([data-zoomed]) > .screen-shot:not([data-zoomed]) { display: none; }
     .screen-shot[data-zoomed] > button { cursor: zoom-out; }
-    /* A pick earns the red block of the mark, on the top edge of the picture area. */
-    .gallery-detail .screen-strip::after { content: ""; position: absolute; z-index: 1; top: 2px; right: 28px; width: 56px; height: 12px; border-radius: 2px; background: var(--brand); opacity: 0; transform: translateX(28px); pointer-events: none; transition: opacity var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard); }
-    .gallery-detail[data-vote="More like this"] .screen-strip::after { opacity: 1; transform: none; transition-duration: var(--duration-base); transition-timing-function: var(--ease-decelerate); }
     .rate-group button { transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard); }
     .rate-group button:hover:not([aria-pressed=true]) { background: var(--surface-2); }
     .rate-group button svg { transition: transform var(--duration-fast) var(--ease-standard); }
     .rate-group button:active svg { transform: scale(.86); }
     /* Voting is the dialog's main action: its own panel under the screenshots, with large equal choices, the outcome and the next reference together. */
-    .vote-panel { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; gap: 12px; padding: 20px 16px; border-radius: var(--radius); background: var(--surface-2); }
-    .vote-panel h4 { margin: 0; font: 700 20px/1.25 var(--font); color: var(--ink); }
+    /* One row on wide screens: question, comment, then the vote, so the panel stays short. */
+    .vote-panel { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 12px 16px; border-radius: var(--radius); background: var(--surface-2); }
+    .vote-panel h4 { margin: 0; font: 700 16px/1.25 var(--font); color: var(--ink); }
     /* Voting is the dialog's primary action, so its two choices are drawn as large, equal primary-weight buttons. */
-    .vote-panel .rate-group { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: min(100%, 480px); border: 0; box-shadow: none; background: none; overflow: visible; }
-    .vote-panel .rate-group button { min-height: 52px; gap: 8px; border: 2px solid var(--ink); border-radius: var(--radius); background: var(--surface); font: 700 16px/1.25 var(--font); color: var(--ink); }
+    .vote-panel .rate-group { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; border: 0; box-shadow: none; background: none; overflow: visible; }
+    .vote-panel .rate-group button { min-width: 124px; min-height: 44px; gap: 8px; border: 2px solid var(--ink); border-radius: var(--radius); background: var(--surface); font: 700 16px/1.25 var(--font); color: var(--ink); }
     .vote-panel .rate-group button:last-child { border-inline-end: 2px solid var(--ink); }
     .vote-panel .rate-group button:not([aria-pressed=true]):hover { background: var(--surface-2); }
     .vote-panel .rate-group [data-reaction="More like this"][aria-pressed=true] { border-color: var(--ok); background: var(--ok); color: var(--surface); }
@@ -1100,12 +1098,11 @@
     @media (pointer: coarse) { .detail-overline a { padding-block: 14px; margin-block: -14px; } }
     .detail-progress { color: var(--ink-3); font: 500 12px/1.25 var(--font); white-space: nowrap; }
     /* The comment field is always open, so a note is one click away and reads as invited. */
-    .vote-note { display: grid; gap: 4px; width: min(100%, 480px); text-align: start; }
-    .vote-note label { font: 500 14px/1.25 var(--font); color: var(--ink-2); }
-    .vote-note label span { color: var(--ink-3); font-weight: 400; }
-    .vote-note textarea { min-height: 44px; margin: 0; }
-    .vote-panel textarea { margin: 4px 0 0; }
-    .vote-panel #reason-status { display: block; min-height: 18px; color: var(--ink-3); font: 500 12px/1.5 var(--font); }
+    .vote-note { position: relative; display: block; text-align: start; }
+    .vote-note label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .vote-note textarea { display: block; width: 100%; min-height: 44px; height: 44px; margin: 0; resize: none; field-sizing: fixed; }
+
+    .vote-panel #reason-status { position: absolute; inset-inline-end: 10px; bottom: 4px; color: var(--ink-3); font: 500 12px/1 var(--font); pointer-events: none; }
     /* The dialog closes from one icon button in its corner. */
     .detail-head .close-detail { flex: none; width: var(--control-height); padding: 0; }
     @media (max-width: 650px) {
@@ -1115,7 +1112,8 @@
       .screen-shot, .screen-shot[data-zoomed] { flex: none; }
       /* Full height on a phone: the dialog covers the whole chrome, which takes a second line for the board's Refine. */
       .plane #detail:not(:empty) { inset: 0; z-index: 60; }
-      .vote-panel .rate-group, .vote-note { width: 100%; }
+      .vote-panel { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 12px; }
+      .vote-panel .rate-group button { min-width: 0; }
     }
     /* Narrow the brief */
     .conversation legend { padding: 0; max-width: 100%; }
@@ -2874,7 +2872,7 @@ window.VSScrub = (function () {
       panel.innerHTML = `<section class="detail gallery-detail" role="dialog" aria-modal="true" aria-labelledby="product-title" data-vote="${votes[active] || ""}">
         <div class="detail-head"><div><p class="detail-overline"><small class="detail-source">${name}</small><a href="${source || url}" target="_blank" rel="noopener">Source ↗</a></p><div class="detail-title"><h3 id="product-title">${title}</h3><small class="detail-progress">${ratedCount()} of ${refs.length} rated</small></div></div><button data-back class="close-detail" aria-label="Close" title="Close"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button></div>
         <ul class="screen-strip" aria-label="Screenshots">${frames.map((f, i)=>`<li class="screen-shot"${shotRatios.has(`${active}:${i}`) ? ` style="--ratio:${shotRatios.get(`${active}:${i}`)}"` : ""}><button type="button" data-zoom aria-pressed="false" aria-label="Enlarge: ${esc(f.caption)}"><img alt="${esc(f.caption)}" src="${f.image}"></button><span class="figcaption">${esc(f.caption)}</span></li>`).join("")}</ul>
-        <div class="gallery-footer"><section class="vote-panel" aria-labelledby="vote-question"><h4 id="vote-question">Would you use this pattern?</h4><div class="vote-note"><label for="reason">Comment <span>optional</span></label><textarea id="reason" placeholder="What stood out? Your notes shape the mockups.">${esc(notes[active]||"")}</textarea><small id="reason-status" role="status"></small></div>${rateGroup(active, 20, true)}<p class="vote-announce" role="status"></p></section></div></section>`;
+        <div class="gallery-footer"><section class="vote-panel" aria-labelledby="vote-question"><h4 id="vote-question">Would you use this pattern?</h4><div class="vote-note"><label for="reason">Optional comment</label><textarea id="reason" placeholder="Optional comment: what stood out?">${esc(notes[active]||"")}</textarea><small id="reason-status" role="status"></small></div>${rateGroup(active, 20, true)}<p class="vote-announce" role="status"></p></section></div></section>`;
       panel.querySelectorAll(".screen-shot img").forEach((img, i) => {
         const key = `${active}:${i}`;
         if (!shotRatios.has(key)) img.decode().then(() => {
