@@ -669,7 +669,7 @@
     main:has(.conversation){padding:clamp(16px,3vw,40px)}.conversation{width:min(720px,100%);margin:0 auto}.conversation>[data-back]{margin:0 0 20px}.conversation .muted{margin:0}.conversation .paper{padding:clamp(18px,3vw,32px)}.conversation .choice-context{margin-bottom:20px}
     #app:has(.result-view){padding:0;margin:0;max-width:none}.result-view{height:calc(100dvh - var(--research-chrome));display:flex;flex-direction:column}.result-view>iframe{display:block;width:100%;height:auto;flex:1;min-height:0;margin:0;border:0;border-radius:0}.polish-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;background:var(--surface-2);border-bottom:1px solid var(--line)}.polish-tools label{display:flex;align-items:center;gap:4px}
     @media(max-width:650px){.detail-grid{grid-template-columns:1fr}.detail-grid .study{height:110px}.detail-head{margin-bottom:8px}.plane #detail:not(:empty){padding:8px}}
-    .variant-comparison{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding:16px;overflow:auto}.variant-comparison article{display:flex;flex-direction:column;min-width:0}.variant-comparison iframe{width:100%;height:100%;flex:1;pointer-events:none}.result-view iframe[hidden]{display:none}
+    .result-view iframe[hidden]{display:none}
     #app:has(.conversation),#app:has(.scene){width:100%;max-width:none;margin:0;padding:0;background:var(--surface-2);min-height:calc(100dvh - var(--research-chrome))}
     #app .conversation{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);grid-template-rows:auto 1fr;min-height:calc(100dvh - var(--research-chrome));width:100%;max-width:none;margin:0}
     .direction-board{padding:clamp(18px,4vw,60px);background:radial-gradient(var(--line-2) .8px,transparent 1px) 0 0/17px 17px;min-width:0}
@@ -678,15 +678,8 @@
     .questions{padding:clamp(18px,4vw,60px);background:var(--surface);border-left:1px solid var(--line);min-width:0}.questions #chat{border:0;box-shadow:none;padding:16px 0;background:transparent}
     #app:has(.scene)>.scene{margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px}
     .variant-bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:7px 16px;background:var(--surface);border-bottom:1px solid var(--line)}
-    .variant-bar label,.variant-bar [role=group]{display:flex;align-items:center;gap:4px}.variant-bar button i{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:4px}.variant-bar [aria-pressed=true]{border-color:var(--brand);background:var(--brand-soft)}#branch{margin-inline-start:auto}
-    .vary-form{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:end;padding:10px 16px 12px;background:var(--surface);border-bottom:1px solid var(--line)}
-    .vary-form[hidden]{display:none}
-    .vary-form label{grid-column:1/-1;font:500 14px/1.25 var(--font);color:var(--ink-2)}
-    .vary-form textarea{grid-column:1;max-height:120px;resize:vertical}
-    .vary-applied{margin:0;padding:6px 16px;background:var(--surface-2,var(--surface));border-bottom:1px solid var(--line);color:var(--ink-2);font:400 14px/1.5 var(--font);overflow-wrap:anywhere}
-    .vary-applied b{color:var(--ink);font-weight:500}
-    @media(max-width:740px){.vary-form{grid-template-columns:1fr 1fr;padding:10px}.vary-form textarea{grid-column:1/-1}.vary-applied{padding:6px 10px}}
-    @media(max-width:740px){#app .conversation{display:flex;flex-direction:column}.direction-board{padding:12px 16px}.direction-board h3{margin-bottom:8px}.direction-cards{display:flex;overflow-x:auto}.direction-cards figure{min-width:114px}.direction-cards .study{height:46px}.questions{padding:16px;border-left:0;flex:1}.variant-bar{padding:6px;gap:4px}.variant-bar [role=group]{order:3;width:100%}}
+    .variant-bar label{display:flex;align-items:center;gap:4px}
+    @media(max-width:740px){#app .conversation{display:flex;flex-direction:column}.direction-board{padding:12px 16px}.direction-board h3{margin-bottom:8px}.direction-cards{display:flex;overflow-x:auto}.direction-cards figure{min-width:114px}.direction-cards .study{height:46px}.questions{padding:16px;border-left:0;flex:1}.variant-bar{padding:6px;gap:4px}}
     #detail .gallery-detail{width:min(1240px,100%);padding:clamp(14px,2vw,28px);background:var(--surface);display:grid;gap:12px}
     .gallery-detail .detail-head{margin:0;align-items:flex-start}.gallery-detail h3{font:700 20px/1.25 var(--font);letter-spacing:-.01em;margin:2px 0}
     .gallery-footer{display:flex;flex-direction:column;gap:8px}.vote-panel summary{padding-block:4px;font:500 14px/1.25 var(--font);color:var(--ink-2);cursor:pointer}.vote-panel textarea{width:100%;min-height:56px}
@@ -961,19 +954,18 @@
     .research-progress { height: var(--research-rail); }
     .research-progress ol { height:100%; align-content:center; }
     body { font-variant-numeric:tabular-nums; -webkit-font-smoothing:antialiased; }
-    .rate-group, .variant-bar [role=group] {
+    .rate-group {
       display:inline-flex; align-items:stretch; gap:0; overflow:auto;
       border:1px solid var(--line-2); border-radius:var(--control-radius); background:var(--surface); box-shadow:var(--shadow);
     }
-    .rate-group button, .variant-bar [role=group] button {
+    .rate-group button {
       display:inline-flex; align-items:center; justify-content:center; border:0; border-radius:0;
       border-inline-end:1px solid var(--line-2); background:transparent; color:var(--ink-2); font-weight:500;
     }
-    .rate-group button:last-child, .variant-bar [role=group] button:last-child { border-inline-end:0; }
-    .rate-group [data-reaction="More like this"][aria-pressed=true] { background:var(--ok);color:var(--surface); }
-    .rate-group [data-reaction="Less like this"][aria-pressed=true] { background:var(--ink-2);color:var(--surface); }
-    .variant-bar [role=group] [aria-pressed=true] { background:var(--ink);color:var(--surface); }
-    .rate-group button:focus-visible,.variant-bar [role=group] button:focus-visible { outline-offset:-3px; }
+    .rate-group button:last-child { border-inline-end:0; }
+    .rate-group [data-choice=up][aria-pressed=true] { background:var(--ok);color:var(--surface); }
+    .rate-group [data-choice=down][aria-pressed=true] { background:var(--ink-2);color:var(--surface); }
+    .rate-group button:focus-visible { outline-offset:-3px; }
     .gallery-detail .detail-source,.questions>.muted { font:500 12px/1.25 var(--mono);color:var(--ink-3);letter-spacing:.06em;text-transform:uppercase; }
     @media(max-width:520px){.research-progress ol{padding-inline:10px}}
     /* The brief and the sample notice stay above the board, so references can be checked against what was asked. */
@@ -1099,8 +1091,8 @@
     .vote-panel .rate-group button { min-width: 124px; min-height: 44px; gap: 8px; border: 2px solid var(--ink); border-radius: var(--radius); background: var(--surface); font: 700 16px/1.25 var(--font); color: var(--ink); }
     .vote-panel .rate-group button:last-child { border-inline-end: 2px solid var(--ink); }
     .vote-panel .rate-group button:not([aria-pressed=true]):hover { background: var(--surface-2); }
-    .vote-panel .rate-group [data-reaction="More like this"][aria-pressed=true] { border-color: var(--ok); background: var(--ok); color: var(--surface); }
-    .vote-panel .rate-group [data-reaction="Less like this"][aria-pressed=true] { border-color: var(--ink-2); background: var(--ink-2); color: var(--surface); }
+    .vote-panel .rate-group [data-choice=up][aria-pressed=true] { border-color: var(--ok); background: var(--ok); color: var(--surface); }
+    .vote-panel .rate-group [data-choice=down][aria-pressed=true] { border-color: var(--ink-2); background: var(--ink-2); color: var(--surface); }
     /* Screen readers still hear the vote; the pressed button shows it on screen. */
     .vote-announce { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     .detail-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
@@ -1253,41 +1245,59 @@
     .round-pile { display: inline-flex; flex-direction: column-reverse; gap: 2px; width: 16px; margin-inline: 2px 3px; }
     .round-pile i { position: relative; display: block; height: 3px; background: var(--ink); }
     .round-pile i.on::after { content: ""; position: absolute; inset: 0 0 0 auto; width: 5px; background: var(--brand); }
-    /* A pick earns the red block: the pressed name becomes the mark's top bar. */
-    .variant-bar [role=group] button { position: relative; overflow: hidden; min-height: 30px; padding-inline: 8px 16px; }
-    .variant-bar [role=group] button i { margin-right: 6px; }
-    .variant-bar [role=group] button:not([aria-pressed=true]):hover { background: var(--surface-2); color: var(--ink); }
-    .variant-bar [role=group] button:active { transform: scale(.97); transition: transform var(--duration-fast) var(--ease-standard); }
-    .variant-bar [role=group] [aria-pressed=true] i { box-shadow: 0 0 0 1.5px var(--surface); }
-    .variant-bar [role=group] button::after { content: ""; position: absolute; inset: 0 0 0 auto; width: 6px; background: var(--brand); opacity: 0; transform: translateY(-100%); }
-    .variant-bar [role=group] [aria-pressed=true]::after { opacity: 1; transform: none; }
-    /* Compare: each mockup is one card, laid out at a real page width and scaled into its column. */
-    .variant-comparison article {
-      position: relative; border: 1px solid var(--line-2); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); cursor: pointer;
+    /* Keep or discard: the round's mockups side by side, each laid out at a real page width and scaled into its card, with its decision under it. */
+    .mockup-decide {
+      flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(var(--open, 3), minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); grid-auto-rows: auto;
+      gap: 16px; padding: 8px clamp(12px, 2vw, 28px) 16px; overflow: auto;
     }
-    .variant-comparison article::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius); box-shadow: var(--window-shadow); opacity: 0; pointer-events: none; }
-    .variant-comparison article:hover { border-color: var(--ink-3); }
-    .variant-comparison article > button {
-      position: relative; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: var(--control-height); padding: 8px 16px;
-      border: 0; border-bottom: 1px solid var(--line); border-radius: calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0;
-      background: var(--surface); font: 500 14px/1.25 var(--font); text-align: start; color: var(--ink);
-    }
-    .variant-comparison article:hover > button { background: var(--surface-2); }
-    .variant-comparison article > button b { display: inline-flex; align-items: center; gap: 8px; min-width: 0; font-weight: 500; }
-    .variant-comparison article > button b i { flex: none; width: 9px; height: 9px; border-radius: 50%; }
-    .variant-comparison article > button span { flex: none; color: var(--ink-2); }
-    .variant-comparison .preview-slot { flex: 1; min-height: 0; position: relative; overflow: hidden; border-radius: 0 0 calc(var(--radius) - 1px) calc(var(--radius) - 1px); background: var(--surface); }
+    .mockup-decide.all-folded { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; align-content: start; }
+    .mockup-card { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; border: 1px solid var(--line-2); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
+    .mockup-card::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius); box-shadow: var(--window-shadow); opacity: 0; pointer-events: none; }
+    .mockup-card[data-decision=keep] { border-color: var(--ok); box-shadow: 0 0 0 1px var(--ok), var(--shadow); }
+    .mockup-card .card-head { flex: none; display: flex; flex-direction: column; gap: 2px; padding: 8px 16px; border-bottom: 1px solid var(--line); }
+    .mockup-card .card-open { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: var(--control-height-sm); padding: 0; border: 0; border-radius: 4px; background: none; font: 700 16px/1.25 var(--font); color: var(--ink); text-align: start; }
+    .mockup-card .card-open b { display: inline-flex; align-items: center; gap: 8px; min-width: 0; font-weight: 700; }
+    .mockup-card .card-open b i { flex: none; width: 9px; height: 9px; border-radius: 50%; }
+    .mockup-card .card-open span { flex: none; font: 500 14px/1.25 var(--font); color: var(--brand); }
+    .mockup-card .card-open:hover { background: none; }
+    .mockup-card .card-open:hover span { text-decoration: underline; }
+    .mockup-card .card-head small { font: 400 12px/1.25 var(--font); color: var(--ink-3); }
+    .mockup-card .preview-slot { flex: 1; min-height: 160px; position: relative; overflow: hidden; background: var(--surface); cursor: zoom-in; }
     /* The CSS scale property, not transform: the page-wide reduced-motion rules must not undo the fit. */
-    .variant-comparison .preview-slot iframe {
-      position: absolute; inset: 0 auto auto 0; border: 0; border-radius: 0; transform-origin: 0 0;
+    .mockup-card .preview-slot iframe {
+      position: absolute; inset: 0 auto auto 0; border: 0; border-radius: 0; pointer-events: none; transform-origin: 0 0;
       width: var(--preview-width); height: calc(100% / var(--preview-scale)); scale: var(--preview-scale);
     }
-    .variant-comparison article[aria-current=true] { outline: 2px solid var(--brand); outline-offset: 2px; }
-    .variant-comparison article[aria-current=true] > button { background: var(--brand-soft); }
-    .variant-comparison article[aria-current=true] > button span { padding-inline-end: 20px; }
-    .variant-comparison article[aria-current=true] > button::after {
-      content: ""; position: absolute; inset-inline-end: 16px; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 2px; background: var(--brand);
-    }
+    /* The reference dialog's vote panel, stacked: the comment, then Keep and Discard. */
+    .mockup-vote { flex: none; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 12px; border-top: 1px solid var(--line); border-radius: 0 0 calc(var(--radius) - 1px) calc(var(--radius) - 1px); }
+    .mockup-vote .rate-group button { min-width: 0; }
+    .mockup-card .fold-bar { display: none; }
+    /* Discarded: the card folds into a slim bar under the others, which take its space. */
+    .mockup-card[data-decision=discard] { grid-column: 1 / -1; order: 1; border-color: var(--line); background: var(--surface-2); box-shadow: none; }
+    .mockup-card[data-decision=discard] > :not(.fold-bar) { display: none; }
+    .mockup-card[data-decision=discard] .fold-bar { display: flex; align-items: center; gap: 12px; min-height: var(--control-height); padding: 4px 4px 4px 16px; }
+    .fold-bar p { flex: 1; min-width: 0; margin: 0; font: 400 14px/1.25 var(--font); color: var(--ink-2); overflow-wrap: anywhere; }
+    .fold-bar b { font-weight: 500; color: var(--ink); }
+    .fold-bar button { flex: none; min-height: var(--control-height-sm); padding: 0 var(--control-padding-x-sm); }
+    .decide-count { font: 500 14px/1.25 var(--font); color: var(--ink-2); white-space: nowrap; }
+    .decide-count.complete { color: var(--ok); }
+    .decide-count.complete::before { content: "✓ "; }
+    .decide .page-title h2 { white-space: normal; }
+    .page-sub.round-from { display: block; }
+    .round-from b { font-weight: 500; color: var(--ink); }
+    /* Open: one mockup full size, with its name and decision above it. */
+    .open-bar { flex: none; display: flex; align-items: center; gap: 12px; padding: 8px clamp(12px, 2vw, 28px); border-bottom: 1px solid var(--line); background: var(--surface); }
+    .open-bar[hidden] { display: none; }
+    .open-bar p { flex: 1; min-width: 0; margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
+    .open-bar p b { font: 700 16px/1.25 var(--font); color: var(--ink); }
+    .open-bar p small { font: 400 12px/1.25 var(--font); color: var(--ink-3); }
+    .open-bar .rate-group { flex: none; }
+    .open-bar .rate-group button { gap: 6px; min-height: var(--control-height-sm); padding: 0 var(--control-padding-x-sm); }
+    .result-view.is-open > :is(.mockup-decide, .variant-bar, .round-stack), .result-view.is-open .page-head > [data-back] { display: none; }
+    .handoff-menu .menu-label { margin: 0; padding: 4px 12px; font: 500 12px/1.25 var(--font); color: var(--ink-3); }
+    /* A secondary split: neutral halves divided by the control border. */
+    .split > .caret:not(.primary) { border-left-color: var(--line-2); }
+    .split > .btn:first-child:not(.primary) { border-right: 0; }
     .round-stack { flex: none; display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0 8px 8px; list-style: none; }
     .round-stack button {
       display: flex; align-items: center; justify-content: space-between; width: 100%; height: var(--control-height-sm); min-height: 0; padding: 0 12px;
@@ -1296,20 +1306,17 @@
     }
     .round-stack button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .round-stack button i { flex: none; width: 10px; height: 10px; border-radius: 2px; background: var(--brand); }
+    /* Phone: the cards stack, so each decision keeps the full width and the folded bars read as rows. */
     @media (max-width: 740px) {
       .variant-bar button, .variant-bar select, .variant-bar label { font-size: 12px; }
-      .variant-bar [role=group] { overflow: visible; }
-      .variant-bar [role=group] button { flex: 1 1 0; min-width: 0; white-space: normal; line-height: 1.25; text-align: left; justify-content: flex-start; padding: 6px 14px 6px 8px; }
-      .variant-bar [role=group] button i { flex: none; }
-    }
-    /* The narrowest phones need the dot's width to keep each name on two lines. */
-    @media (max-width: 360px) { .variant-bar [role=group] button i { display: none; } }
-    @media (max-width: 700px) {
-      .variant-comparison { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 8px; overflow: hidden; }
-      .variant-comparison article > button { justify-content: center; min-height: var(--control-height); padding: 4px 8px; font: 500 12px/1.25 var(--font); text-align: center; text-wrap: balance; }
-      .variant-comparison article > button b i { display: none; }
-      .variant-comparison article > button span { display: none; }
-      .variant-comparison article[aria-current=true] > button::after { top: 0; inset-inline-end: 0; width: 8px; height: 12px; margin: 0; border-radius: 0 calc(var(--radius) - 1px) 0 2px; }
+      .mockup-decide { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-auto-rows: max-content; align-content: start; gap: 12px; padding: 8px 12px 12px; }
+      .mockup-card .preview-slot { flex: none; height: min(52vh, 420px); }
+      /* The screen scrolls as one page while choosing; the open view keeps the fixed frame so the preview fills it. */
+      .result-view.decide:not(.is-open) { height: auto; min-height: calc(100dvh - var(--research-chrome)); }
+      .result-view.decide:not(.is-open) > .mockup-decide { flex: none; overflow: visible; }
+      .result-view.is-open .page-sub { display: none; }
+      .open-bar { flex-wrap: wrap; gap: 8px; padding: 8px 12px; }
+      .open-bar p { order: 1; flex-basis: 100%; }
     }
     @media (max-width: 650px) {
       /* The phone keeps the nearest earlier round; Back already names it. */
@@ -1317,8 +1324,7 @@
     }
     @media (pointer: coarse) {
       .variant-bar button, .variant-bar select { min-height: 44px; }
-      .variant-bar [role=group] button { min-height: 44px; }
-      .handoff-menu [role=menuitem], .map-nav button, .variant-comparison article > button { min-height: 44px; }
+      .handoff-menu [role=menuitem], .map-nav button, .mockup-card .card-open, .fold-bar button, .open-bar .rate-group button { min-height: 44px; }
       .round-stack button { height: 44px; }
     }
     /* View transitions on the mockups screen. The page never runs them under reduced motion. */
@@ -1336,9 +1342,9 @@
     .vs-choose::view-transition-new(mockup) { animation: vs-fade-in var(--duration-fast) var(--ease-standard) both; }
     .vs-settle::view-transition-new(mockup) { animation: none; }
     .vs-settle::view-transition-old(mockup) { animation: vs-fade-out var(--duration-base) var(--ease-standard) both; }
-    .vs-moving::view-transition-group(rest-0), .vs-moving::view-transition-group(rest-1), .vs-moving::view-transition-group(rest-2) { z-index: 1; }
-    .vs-moving::view-transition-old(rest-0), .vs-moving::view-transition-old(rest-1), .vs-moving::view-transition-old(rest-2),
-    .vs-moving::view-transition-new(rest-0), .vs-moving::view-transition-new(rest-1), .vs-moving::view-transition-new(rest-2) { animation: none; }
+    .vs-fold::view-transition-group(card-0), .vs-fold::view-transition-group(card-1), .vs-fold::view-transition-group(card-2) { animation-duration: var(--duration-base); animation-timing-function: var(--ease-standard); }
+    .vs-fold::view-transition-old(card-0), .vs-fold::view-transition-old(card-1), .vs-fold::view-transition-old(card-2),
+    .vs-fold::view-transition-new(card-0), .vs-fold::view-transition-new(card-1), .vs-fold::view-transition-new(card-2) { height: 100%; object-fit: cover; object-position: top; animation-duration: var(--duration-base); animation-timing-function: var(--ease-standard); }
     .vs-branch::view-transition-group(parent-card) { z-index: 0; }
     .vs-branch::view-transition-old(parent-card) { animation: vs-sink var(--duration-base) var(--ease-standard) both; }
     .vs-branch::view-transition-group(card-0), .vs-branch::view-transition-group(card-1), .vs-branch::view-transition-group(card-2) { z-index: 1; }
@@ -1396,7 +1402,7 @@
       #top { row-gap: 8px; }
       .page-bar .btn, .page-primary .btn { position: relative; height: var(--control-height); }
       .page-bar .btn::after, .page-primary .btn::after { content: ""; position: absolute; inset: min(0px, calc((100% - 44px) / 2)) 0; }
-      .page-primary .split > .caret { width: 36px; }
+      :is(.page-bar, .page-primary) .split > .caret { width: 36px; }
     }
 
     /* Controls. One button and one field for the board, sized by the design guide: 36px by default, 32px in dense toolbars, 8px radius, 14px medium text. The top bar and the notices keep the shell's .btn, which owns them. */
@@ -1434,8 +1440,8 @@
     :where(textarea, input)::placeholder { color: var(--ink-3); }
     /* Touch: a button keeps its drawn size and its hit box reaches 44px. Controls already 44px on touch, or with their own ::after, are left out. */
     @media (pointer: coarse) {
-      :where(button:not(.btn, .cog, .switch, .seg button, .vs-update button, .variant-bar *, .variant-comparison *, .map-nav *, .tile *, .screen-shot *, .answer-layers *, .round-stack *, .handoff-menu *, .rate-group *, .rating-meter *), .upload) { position: relative; }
-      :where(button:not(.btn, .cog, .switch, .seg button, .vs-update button, .variant-bar *, .variant-comparison *, .map-nav *, .tile *, .screen-shot *, .answer-layers *, .round-stack *, .handoff-menu *, .rate-group *, .rating-meter *), .upload)::after { content: ""; position: absolute; inset: min(0px, calc((100% - 44px) / 2)) 0; }
+      :where(button:not(.btn, .cog, .switch, .seg button, .vs-update button, .variant-bar *, .mockup-card *, .map-nav *, .tile *, .screen-shot *, .answer-layers *, .round-stack *, .handoff-menu *, .rate-group *, .rating-meter *), .upload) { position: relative; }
+      :where(button:not(.btn, .cog, .switch, .seg button, .vs-update button, .variant-bar *, .mockup-card *, .map-nav *, .tile *, .screen-shot *, .answer-layers *, .round-stack *, .handoff-menu *, .rate-group *, .rating-meter *), .upload)::after { content: ""; position: absolute; inset: min(0px, calc((100% - 44px) / 2)) 0; }
       .attachment button::after { inset: -10px; }
       .rate-group button { min-height: 44px; }
       .vote-panel summary { padding-block: 13px; }
@@ -2214,7 +2220,7 @@ window.VSScrub = (function () {
     // The screen's Back and title, the first line of its content under the step rail.
     const pageHead = (back, title, after = "") => `<div class="page-head">${back}<div class="page-title"><h2>${title}</h2>${after}</div></div>`;
     let pendingTransition,
-      replyDrafts = [], customReplies = [], comparing = false;
+      replyDrafts = [], customReplies = [], openMockup = null;
     // The answers the current mockups were built from, so a rebuild after a changed answer can say so.
     let mockupAnswers = "", rebuiltNotice = false;
     let draftDB;
@@ -2234,7 +2240,7 @@ window.VSScrub = (function () {
       const store = tx.objectStore("drafts");
       const kept = Boolean(brief.trim() || photos.length);
       if (kept) {
-        store.put({brief, photos, votes, rounds, roundIndex, polishPrefs, handedToReview, notes, answers, replyDrafts, customReplies, mockupAnswers, comparing, active, stage}, "current");
+        store.put({brief, photos, votes, rounds, roundIndex, polishPrefs, handedToReview, notes, answers, replyDrafts, customReplies, mockupAnswers, openMockup, active, stage}, "current");
       } else store.delete("current");
       // Dispatch the write before a reload can close this document.
       tx.commit?.();
@@ -2271,12 +2277,11 @@ window.VSScrub = (function () {
           ({brief,photos,votes,notes,answers,replyDrafts,active} = draft);
           customReplies=draft.customReplies || [];
           mockupAnswers=draft.mockupAnswers || "";
-          comparing=Boolean(draft.comparing);
+          openMockup=draft.openMockup ?? null;
           rounds=draft.rounds || []; roundIndex=draft.roundIndex || 0; polishPrefs=draft.polishPrefs || polishPrefs; handedToReview=draft.handedToReview || "";
           switch(draft.stage) {
             case "Mockup polish": polishScreen(); break;
-            case "HTML mockup": result(comparing); break;
-            case "Execution preview": result(true); break;
+            case "HTML mockup": case "Execution preview": result(); break;
             case "Refinement": {
               chat();
               // On a phone the restored answer sits below the fold and reads as lost; the keyboard stays closed.
@@ -2312,7 +2317,7 @@ window.VSScrub = (function () {
       votes = {};
       notes = {}; rounds = []; roundIndex = 0; polishPrefs={spacing:true,readable:true}; handedToReview = "";
       answers = [];
-      replyDrafts = []; customReplies = []; mockupAnswers = ""; comparing = false;
+      replyDrafts = []; customReplies = []; mockupAnswers = ""; openMockup = null;
       active = null;
       output = "";
       pad();
@@ -2498,7 +2503,7 @@ window.VSScrub = (function () {
       const next = () => {
         if (!scene.isConnected) return;
         if (execution) {
-          result(true); fanMockups();
+          openMockup = null; result(); fanMockups();
           if (rebuiltNotice) VSShell.toast("Mockups rebuilt with your new answers.");
           rebuiltNotice = false;
         } else revealPlane();
@@ -2511,7 +2516,7 @@ window.VSScrub = (function () {
     }
     // The build's three mockups land on each other like the bars of the mark, then spread into their columns.
     function fanMockups() {
-      const view = document.querySelector(".result-view"), group = view.querySelector(".variant-comparison");
+      const view = document.querySelector(".result-view"), group = view.querySelector(".mockup-decide");
       const note = document.createElement("span");
       note.className = "arrival-note";
       note.setAttribute("role", "status");
@@ -2606,7 +2611,7 @@ window.VSScrub = (function () {
     // labelled: the open reference shows the words beside the thumbs; the card shows the thumbs alone.
     function rateGroup(index, iconSize, labelled = false) {
       return `<div role="group" class="rate-group" aria-label="Rate ${refs[index][1]}">${[["More like this", "Like"], ["Less like this", "Dislike"]].map(([reaction, label], i) =>
-        `<button type="button" data-rate="${index}" data-reaction="${reaction}"${labelled ? "" : ` aria-label="${label}" title="${label}"`} aria-pressed="${votes[index] === reaction}">${thumbIcon(i === 1, iconSize)}${labelled ? label : ""}</button>`).join("")}</div>`;
+        `<button type="button" data-rate="${index}" data-reaction="${reaction}" data-choice="${i ? "down" : "up"}"${labelled ? "" : ` aria-label="${label}" title="${label}"`} aria-pressed="${votes[index] === reaction}">${thumbIcon(i === 1, iconSize)}${labelled ? label : ""}</button>`).join("")}</div>`;
     }
     const ratedCount = () => refs.filter((_, i) => voteState(votes[i])).length;
     const allRated = () => ratedCount() === refs.length;
@@ -3105,42 +3110,83 @@ window.VSScrub = (function () {
       }
       return {steer, applied};
     }
-    function makeRound(parent = null, note = "") {
-      const {steer, applied} = readSteer(note);
-      const base = parent || {layout:0, tone:0, space:24, type:0, emphasis:0};
-      const depth = parent ? parent.depth + 1 : 0;
-      const set = parent ? rounds.filter(r => r.parent === roundIndex && r.parentChoice === rounds[roundIndex].selected).length : 0;
-      const options = [0,1,2].map((i) => {
-        if (!parent) return {...base,depth,layout:i,tone:i,type:i,name:layouts[i]};
-        const next = {...base,depth};
-        next.contrast=(base.contrast || 0) + 1 + set;
-        // Each child changes a different aspect and carries the other decisions forward.
-        // A repeat Generate from the same pick offsets every change, so it never returns the same three.
-        if (i === 0) {next.layout=(base.layout+1+set%2)%3;next.name=layouts[next.layout]+" composition";}
-        if (i === 1) {
-          next.tone=(base.tone+1+set)%palette.length;next.type=(base.type+1+set)%3;
-          next.name=set ? `${typeNames[next.type]} type, ${paletteNames[next.tone]}` : "New type and palette";
-        }
-        if (i === 2) {
-          for (let step = 0; step <= set; step++) next.space=next.space===36?18:next.space+6;
-          next.emphasis=(base.emphasis+1+set)%3;
-          next.name=set ? emphasisNames[next.emphasis] : "Alternate hierarchy";
-        }
-        Object.assign(next, steer);
-        next.note = note;
-        return next;
-      });
-      rounds.push({options,selected:0,set,note,applied,parent:parent ? roundIndex : null,parentChoice:parent ? rounds[roundIndex].selected : null});
-      roundIndex=rounds.length-1;
-    }
     const typeNames = ["Serif", "Sans", "Mono"];
     const paletteNames = ["teal", "plum", "indigo", "ochre", "moss"];
-    const emphasisNames = ["Even headings", "Larger cards", "Bold headings"];
-    const roundLabel = (r, i) => r.parent === null ? `${i + 1} · first three`
-      : `${i + 1} · from ${rounds[r.parent].options[r.parentChoice].name} in round ${r.parent + 1}${r.set ? ` · set ${r.set + 1}` : ""}${r.note ? ` · “${r.note.length > 28 ? r.note.slice(0, 27) + "…" : r.note}”` : ""}`;
+    const decisionOf = (round, i) => round.decisions?.[i] || "";
+    const keptIndexes = (round) => round.options.map((_, i) => i).filter(i => decisionOf(round, i) === "keep");
+    const discardedIndexes = (round) => round.options.map((_, i) => i).filter(i => decisionOf(round, i) === "discard");
+    const decidedCount = (round) => round.options.filter((_, i) => decisionOf(round, i)).length;
+    const nameList = (names) => names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
+    const aspectLine = (option) => `${layouts[option.layout]} layout · ${typeNames[option.type].toLowerCase()} type · ${paletteNames[option.tone]}`;
+    // The first round deals one option per layout. A later round grows from the decisions on its parent:
+    // kept options are blended, values that only discarded options used are avoided, and comments on kept options steer.
+    function makeRound(parentIndex = null) {
+      if (parentIndex === null) {
+        const options = [0,1,2].map(i => ({layout:i, tone:i, type:i, space:24, emphasis:0, name:layouts[i]}));
+        rounds.push({options, selected:0, set:0, decisions:{}, comments:{}, parent:null, parentChoice:null});
+        roundIndex = rounds.length - 1;
+        return;
+      }
+      const parent = rounds[parentIndex];
+      const keptAt = keptIndexes(parent), discardedAt = discardedIndexes(parent);
+      const kept = keptAt.map(i => parent.options[i]), dropped = discardedAt.map(i => parent.options[i]);
+      const comment = (i) => (parent.comments?.[i] || "").trim().replace(/\s+/g, " ");
+      const note = keptAt.map(comment).filter(Boolean).join("; ");
+      const avoiding = discardedAt.map(i => comment(i) ? `${parent.options[i].name} — ${comment(i)}` : parent.options[i].name);
+      const {steer, applied} = readSteer(note);
+      // A repeat from the same round offsets every change, so it never returns the same three.
+      const set = rounds.filter(r => r.parent === parentIndex).length;
+      const sizes = {layout: 3, tone: palette.length, type: 3, emphasis: 3};
+      // Anything discarded earlier in this line of rounds stays avoided unless it is kept now.
+      const droppedBefore = [];
+      for (let r = parent; r; r = r.parent === null ? null : rounds[r.parent]) droppedBefore.push(...discardedIndexes(r).map(i => r.options[i]));
+      const avoid = {};
+      for (const aspect of ["layout", "tone", "type"])
+        avoid[aspect] = new Set(droppedBefore.map(o => o[aspect]).filter(value => !kept.some(o => o[aspect] === value)));
+      // The next value of an aspect after `from`, skipping discarded values unless nothing else is left.
+      const step = (aspect, from) => {
+        const order = Array.from({length: sizes[aspect]}, (_, k) => (from + 1 + set + k) % sizes[aspect]).filter(value => value !== from);
+        return order.find(value => !avoid[aspect]?.has(value)) ?? order[0];
+      };
+      const contrast = Math.max(...parent.options.map(o => o.contrast || 0)) + 1 + set;
+      let options;
+      if (kept.length) {
+        const [first, second = first] = kept;
+        // Layout and hierarchy from the first kept, type and palette from the second; choices they share carry over as they are.
+        const base = {layout: first.layout, tone: second.tone, type: second.type, space: first.space, emphasis: first.emphasis, contrast, ...steer};
+        const blend = kept.length > 1 ? {...base, name: `${layouts[base.layout]} blend`} : {
+          ...base,
+          space: "space" in steer ? base.space : base.space === 36 ? 18 : base.space + 6,
+          emphasis: "emphasis" in steer ? base.emphasis : step("emphasis", base.emphasis),
+          name: `Refined ${layouts[base.layout]}`,
+        };
+        const layout = kept.find(o => o.layout !== base.layout)?.layout ?? step("layout", base.layout);
+        const recomposed = {...base, layout, name: `${layouts[layout]} ${kept.length > 1 ? "blend" : "composition"}`};
+        const tone = step("tone", base.tone);
+        const recoloured = {...base, tone, type: step("type", base.type), name: `${layouts[base.layout]} in ${paletteNames[tone]}`};
+        options = [blend, recomposed, recoloured];
+      } else {
+        // Nothing kept: three new pairings, each away from the palette and type its layout had when it was discarded.
+        const unused = [...palette.keys()].filter(t => !avoid.tone.has(t));
+        options = [0,1,2].map(i => {
+          const layout = (i + set) % 3, before = dropped.find(o => o.layout === layout) || dropped[i];
+          const tone = unused.length ? unused[(i + set) % unused.length] : (before.tone + 1 + i) % palette.length;
+          return {layout, tone, type: (before.type + 1 + set) % 3, space: 24, emphasis: (before.emphasis + 1 + i) % 3, contrast, name: `${layouts[layout]} in ${paletteNames[tone]}`};
+        });
+      }
+      options.forEach(option => Object.assign(option, {note, avoiding}));
+      rounds.push({options, selected:0, set, decisions:{}, comments:{}, applied, parent:parentIndex, parentChoice:keptAt[0] ?? null,
+        from: {kept: kept.map(o => o.name), discarded: dropped.map(o => o.name)}});
+      roundIndex = rounds.length - 1;
+    }
+    // Rounds saved before decisions existed carry a single parent choice and a vary note instead of `from`.
+    const roundOrigin = (r) => !r.from ? `from ${rounds[r.parent].options[r.parentChoice].name} in round ${r.parent + 1}`
+      : r.from.kept.length ? `from ${nameList(r.from.kept)} in round ${r.parent + 1}` : `new directions after round ${r.parent + 1}`;
+    const roundLabel = (r, i) => r.parent === null ? `${i + 1} · first three` : `${i + 1} · ${roundOrigin(r)}${r.set ? ` · set ${r.set + 1}` : ""}`;
     function roundChain(index) {
       const chain = [];
-      for (let r = rounds[index]; r.parent !== null && chain.length < 3; r = rounds[r.parent]) chain.push({round: r.parent, choice: r.parentChoice});
+      for (let r = rounds[index]; r.parent !== null && chain.length < 3; r = rounds[r.parent])
+        chain.push({round: r.parent, label: !r.from ? rounds[r.parent].options[r.parentChoice].name : r.from.kept.length ? `kept ${nameList(r.from.kept)}` : "none kept"});
       return chain;
     }
     function roundPile() {
@@ -3151,32 +3197,17 @@ window.VSScrub = (function () {
     function roundStack() {
       const chain = roundChain(roundIndex);
       if (!chain.length) return "";
-      return `<ol class="round-stack" aria-label="Earlier rounds">${chain.map(({round, choice}) =>
-        `<li><button type="button" data-round="${round}"><span>Round ${round + 1} · ${esc(rounds[round].options[choice].name)}</span><i aria-hidden="true"></i></button></li>`).join("")}</ol>`;
+      return `<ol class="round-stack" aria-label="Earlier rounds">${chain.map(({round, label}) =>
+        `<li><button type="button" data-round="${round}"><span>Round ${round + 1} · ${esc(label)}</span><i aria-hidden="true"></i></button></li>`).join("")}</ol>`;
     }
-    function varyForm(round) {
-      const name = esc(round.options[round.selected].name);
-      return `<form class="vary-form" id="vary" hidden><label for="vary-note">How should the next three differ from ${name}? <span class="muted">Optional</span></label><textarea id="vary-note" rows="1" placeholder="For example: darker, serif headings, more space"></textarea><button type="button" id="vary-cancel">Cancel</button><button class="primary" type="submit">Generate 3 →</button></form>`;
+    function carriedLine(round) {
+      if (round.parent === null) return "";
+      if (!round.from) return round.note ? `<p class="page-sub round-from"><b>From round ${round.parent + 1}:</b> varied by “${esc(round.note)}”.</p>` : "";
+      const {kept, discarded} = round.from;
+      const parts = [kept.length && `kept ${nameList(kept)}`, discarded.length && `discarded ${nameList(discarded)}`].filter(Boolean).join(", ");
+      const applied = round.applied?.length ? ` Your comments asked for ${nameList(round.applied)}.` : "";
+      return `<p class="page-sub round-from"><b>From round ${round.parent + 1}:</b> ${esc(parts)}.${applied}</p>`;
     }
-    function appliedLine(round) {
-      if (!round.note) return "";
-      const what = round.applied?.length ? `Applied ${round.applied.join(", ")}.` : "Kept in each mockup’s design brief.";
-      return `<p class="vary-applied"><b>Varied by:</b> “${esc(round.note)}” · ${what}</p>`;
-    }
-    function openVary() {
-      const form = document.querySelector("#vary");
-      form.hidden = false;
-      document.querySelector("#branch").setAttribute("aria-expanded", "true");
-      document.querySelector("#vary-note").focus();
-    }
-    function closeVary(returnFocus) {
-      const form = document.querySelector("#vary");
-      if (!form || form.hidden) return;
-      form.hidden = true;
-      document.querySelector("#branch").setAttribute("aria-expanded", "false");
-      if (returnFocus) document.querySelector("#branch").focus();
-    }
-    const branchLabel = (round) => `Generate 3 from ${round.options[round.selected].name}`;
     const mainPreview = () => document.querySelector(".result-view > iframe:not(.ghost)");
     const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
     // A view transition waits for its update, so a preview that never loads must not hold the screen frozen.
@@ -3199,154 +3230,159 @@ window.VSScrub = (function () {
       el.style.viewTransitionName = name;
       el.dataset.transitionName = "";
     }
-    const animatePseudo = (pseudoElement, keyframes, options) =>
-      document.documentElement.animate(keyframes, {pseudoElement, fill: "both", ...options});
     let previewObserver;
     // Each preview lays out at a real page width and is scaled into its column, so a split layout shows as a split.
     function fitPreviews(group) {
-      // The observer can still report once after Start over has taken the Compare cards away.
+      // The observer can still report once after Start over has taken the cards away.
       if (!group.isConnected) return;
       const width = Math.min(960, document.querySelector(".result-view").clientWidth);
       group.querySelectorAll(".preview-slot").forEach(slot => {
+        if (!slot.clientWidth) return;
         slot.style.setProperty("--preview-width", width + "px");
         slot.style.setProperty("--preview-scale", slot.clientWidth / width);
       });
     }
-    function markArticle(article, selected) {
-      const option = rounds[roundIndex].options[article.dataset.option];
-      const button = article.querySelector("button");
-      if (selected) article.setAttribute("aria-current", "true");
-      else article.removeAttribute("aria-current");
-      button.setAttribute("aria-pressed", String(selected));
-      button.setAttribute("aria-label", selected ? `${option.name} · Selected` : `Choose ${option.name}`);
-      button.querySelector("span").textContent = selected ? "Selected" : "Choose →";
+    const keepIcon = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5 10-11"/></svg>';
+    const discardIcon = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+    // A mockup's Keep and Discard, built like a reference's Like and Dislike so the two decisions read and toggle alike.
+    function decideGroup(i) {
+      const round = rounds[roundIndex], name = esc(round.options[i].name);
+      return `<div role="group" class="rate-group" aria-label="Keep or discard ${name}">${[["keep", "Keep", keepIcon, "up"], ["discard", "Discard", discardIcon, "down"]].map(([value, label, icon, choice]) =>
+        `<button type="button" data-decide="${i}" data-value="${value}" data-choice="${choice}" aria-pressed="${decisionOf(round, i) === value}">${icon}${label}</button>`).join("")}</div>`;
     }
-    function openCompare() {
-      const round = rounds[roundIndex], preview = mainPreview(), toggle = document.querySelector("#compare-three");
-      const group = document.createElement("div");
-      group.className = "variant-comparison";
-      group.innerHTML = round.options.map((option, i) => `<article data-option="${i}"><button data-variant="${i}"><b><i style="background:${palette[option.tone][0]}"></i>${esc(option.name)}</b><span></span></button><div class="preview-slot"><iframe sandbox tabindex="-1" title="${esc(option.name)} preview"></iframe></div></article>`).join("");
-      preview.after(group);
-      preview.hidden = true;
-      group.querySelectorAll("article").forEach((article, i) => markArticle(article, i === round.selected));
-      group.querySelectorAll("iframe").forEach((frame, i) => frame.srcdoc = variantHtml(round.options[i]));
-      fitPreviews(group);
-      previewObserver?.disconnect();
-      previewObserver = new ResizeObserver(() => fitPreviews(group));
-      previewObserver.observe(group);
-      toggle.setAttribute("aria-expanded", "true");
-      toggle.textContent = "Back to selected";
-      comparing = true;
-      saveDraft();
-      return group;
+    function mockupCard(option, i) {
+      const round = rounds[roundIndex], name = esc(option.name), comment = round.comments[i] || "";
+      return `<article class="mockup-card" data-option="${i}" aria-labelledby="mockup-name-${i}">
+        <div class="card-head"><button type="button" class="card-open" data-open-mockup="${i}" aria-label="Open ${name} full size"><b id="mockup-name-${i}"><i style="background:${palette[option.tone][0]}"></i>${name}</b><span aria-hidden="true">Open</span></button><small>${esc(aspectLine(option))}</small></div>
+        <div class="preview-slot" data-open-mockup="${i}"><iframe sandbox tabindex="-1" title="${name} preview"></iframe></div>
+        <section class="vote-panel mockup-vote" aria-label="Decide on ${name}"><div class="vote-note"><label for="mockup-note-${i}">Comment on ${name}</label><textarea id="mockup-note-${i}" data-mockup-note="${i}" placeholder="Optional comment: what works?">${esc(comment)}</textarea></div>${decideGroup(i)}</section>
+        <div class="fold-bar"><p><b>${name}</b> · discarded<span class="fold-note"></span></p><button type="button" data-undo="${i}" aria-label="Undo discarding ${name}">Undo</button></div>
+      </article>`;
     }
-    function closeCompare() {
-      const toggle = document.querySelector("#compare-three");
-      previewObserver?.disconnect();
-      document.querySelector(".variant-comparison")?.remove();
+    // What Download and the hand-off act on: the open mockup, else the kept one picked for Polish, else the first kept.
+    function handoffTarget() {
+      const round = rounds[roundIndex], kept = keptIndexes(round);
+      if (openMockup !== null) return openMockup;
+      if (!kept.length) return null;
+      return kept.includes(round.selected) ? round.selected : kept[0];
+    }
+    // Polish takes one mockup: the open one if it is kept, the only kept one, or the one picked from the menu.
+    function directPolish() {
+      const kept = keptIndexes(rounds[roundIndex]);
+      return kept.includes(openMockup) ? openMockup : kept.length === 1 ? kept[0] : null;
+    }
+    function chooseForHandoff(index) {
+      rounds[roundIndex].selected = index;
+      output = selectedOutput();
+    }
+    function polishSplit(kept) {
+      const round = rounds[roundIndex], picker = directPolish() === null;
+      const review = kept.map(i => `<button role="menuitem" data-review-pick="${i}">${kept.length > 1 ? `Review ${esc(round.options[i].name)} ↗` : "Skip to Visual Stack Review ↗"}</button>`).join("");
+      return `<div class="split"><button class="btn" id="polish"${picker ? ' aria-haspopup="menu" aria-expanded="false" aria-controls="polish-pick"' : ""}>Continue to Polish</button><button class="btn caret" id="routes" aria-label="More handoff options" aria-haspopup="menu" aria-expanded="false" aria-controls="routes-menu">▾</button>${picker ? `<div class="handoff-menu" id="polish-pick" role="menu" aria-label="Polish which mockup?" hidden><p class="menu-label" role="none">Polish which mockup?</p>${kept.map(i => `<button role="menuitem" data-polish-pick="${i}">${esc(round.options[i].name)}</button>`).join("")}</div>` : ""}<div class="handoff-menu" id="routes-menu" role="menu" hidden>${review}</div></div>`;
+    }
+    // The top bar follows the decisions: nothing to send until all are decided, then the next round, and Polish once something is kept.
+    function decideActions() {
+      const round = rounds[roundIndex], total = round.options.length, kept = keptIndexes(round);
+      const tools = handoffTarget() === null ? "" : '<button class="btn" id="download">Download HTML</button>';
+      const note = '<div id="handoff" role="alert"></div>';
+      if (decidedCount(round) < total) return {tools, primary: `<button class="btn primary" id="next-round" disabled>Decide all ${total}</button>${note}`};
+      if (!kept.length) return {tools, primary: `<button class="btn primary" id="next-round">Try ${total} new directions →</button>${note}`};
+      return {tools: tools + polishSplit(kept), primary: `<button class="btn primary" id="next-round">Next round from ${kept.length} kept →</button>${note}`};
+    }
+    function paintDecide() {
+      const round = rounds[roundIndex], total = round.options.length, decided = decidedCount(round);
+      const count = document.querySelector(".decide-count");
+      count.textContent = `${decided} of ${total} decided`;
+      count.classList.toggle("complete", decided === total);
+      document.querySelectorAll(".mockup-card").forEach(card => {
+        const i = Number(card.dataset.option), decision = decisionOf(round, i), comment = (round.comments[i] || "").trim();
+        if (decision) card.dataset.decision = decision;
+        else delete card.dataset.decision;
+        card.querySelector(".fold-note").textContent = comment ? ` · “${comment}”` : "";
+      });
+      document.querySelectorAll(".result-view [data-decide]").forEach(button =>
+        button.setAttribute("aria-pressed", String(decisionOf(round, Number(button.dataset.decide)) === button.dataset.value)));
+      const group = document.querySelector(".mockup-decide"), open = group.querySelectorAll(".mockup-card:not([data-decision=discard])").length;
+      group.style.setProperty("--open", Math.max(open, 1));
+      group.classList.toggle("all-folded", !open);
+      const {tools, primary} = decideActions();
+      pageBar.innerHTML = withStartOver(stage, tools);
+      armStartOver();
+      pagePrimary.innerHTML = primary;
+    }
+    // Pressing the active choice clears it. A discard folds the card into a slim bar and the others take its space.
+    function decide(index, value) {
+      const round = rounds[roundIndex], before = decisionOf(round, index), next = before === value ? "" : value;
+      if (next) round.decisions[index] = next;
+      else delete round.decisions[index];
+      document.querySelector(".arrival-note")?.remove();
+      const update = () => { paintDecide(); saveDraft(); };
+      if ((before === "discard") === (next === "discard") || openMockup !== null) { update(); return; }
+      const cards = [...document.querySelectorAll(".mockup-card")];
+      viewTransition(update, {className: "vs-fold", before: () => cards.forEach((card, n) => nameForTransition(card, `card-${n}`))})
+        .then(() => cards[index].querySelector(next === "discard" ? "[data-undo]" : '[data-decide][data-value="discard"]')?.focus({preventScroll: true}));
+    }
+    function showOpen(index) {
+      const view = document.querySelector(".result-view"), round = rounds[roundIndex], option = round.options[index];
+      openMockup = index;
+      const bar = view.querySelector(".open-bar");
+      bar.innerHTML = `<button type="button" id="back-to-three">← Back to the ${round.options.length}</button><p><b>${esc(option.name)}</b><small>${esc(aspectLine(option))}</small></p>${decideGroup(index)}`;
+      bar.hidden = false;
+      view.classList.add("is-open");
       const preview = mainPreview();
-      if (preview.srcdoc !== output) preview.srcdoc = output;
+      preview.srcdoc = variantHtml(option);
       preview.hidden = false;
-      toggle.setAttribute("aria-expanded", "false");
-      toggle.textContent = "Compare all 3";
-      comparing = false;
+      paintDecide();
       saveDraft();
       return preview;
     }
-    // A pick updates the screen in place, so focus stays on the pressed button and the preview can fade across.
-    function setPick(index) {
-      const round = rounds[roundIndex], before = round.selected;
-      round.selected = index;
-      output = selectedOutput();
-      if (before !== index) document.querySelector(".arrival-note")?.remove();
-      document.querySelectorAll(".variant-bar [data-variant]").forEach(button => button.setAttribute("aria-pressed", String(Number(button.dataset.variant) === index)));
-      document.querySelector("#branch").textContent = branchLabel(round);
-      const varyLabel = document.querySelector('label[for="vary-note"]');
-      if (varyLabel) varyLabel.firstChild.textContent = `How should the next three differ from ${round.options[index].name}? `;
-      document.querySelectorAll(".variant-comparison article").forEach(article => markArticle(article, Number(article.dataset.option) === index));
+    function hideOpen() {
+      const view = document.querySelector(".result-view"), bar = view.querySelector(".open-bar");
+      openMockup = null;
+      view.classList.remove("is-open");
+      bar.hidden = true;
+      bar.replaceChildren();
+      mainPreview().hidden = true;
+      fitPreviews(view.querySelector(".mockup-decide"));
+      paintDecide();
       saveDraft();
-      return before;
     }
-    function pickInPlace(index) {
-      const before = setPick(index);
-      if (before === index) return;
-      const old = mainPreview();
-      if (!motionAllowed()) { old.srcdoc = output; return; }
-      const base = motionMs("--duration-base"), fast = motionMs("--duration-fast");
-      const button = (i) => document.querySelector(`.variant-bar [data-variant="${i}"]`);
-      button(index).animate([{transform: "translateY(-100%)", opacity: 0}, {transform: "none", opacity: 1}],
-        {pseudoElement: "::after", duration: base, easing: motionEase("--ease-decelerate")});
-      button(before).animate([{transform: "none", opacity: 1}, {transform: "none", opacity: 0}],
-        {pseudoElement: "::after", duration: fast, easing: motionEase("--ease-standard")});
-      const fresh = old.cloneNode(false);
-      fresh.srcdoc = output;
-      Object.assign(old.style, {position: "absolute", top: old.offsetTop + "px", left: old.offsetLeft + "px", width: old.offsetWidth + "px", height: old.offsetHeight + "px", pointerEvents: "none", zIndex: 1});
-      old.classList.add("ghost");
-      old.setAttribute("aria-hidden", "true");
-      old.tabIndex = -1;
-      old.before(fresh);
-      framesLoaded([fresh]).then(() => old.animate({opacity: [1, 0]}, {duration: fast, easing: motionEase("--ease-standard"), fill: "forwards"}).finished)
-        .then(() => old.remove(), () => old.remove());
-    }
-    // Choosing from Compare: the picked preview grows into the full view while the other two tuck behind it.
-    function chooseMockup(index) {
-      const articles = [...document.querySelectorAll(".variant-comparison article")];
-      const chosenLeft = articles[index].getBoundingClientRect().left;
-      const tucks = articles.map(article => (chosenLeft - article.getBoundingClientRect().left) * .45);
+    // Opening a mockup: its preview grows into the full view; going back settles it into its card again.
+    function openMockupView(index) {
+      const slot = document.querySelector(`.mockup-card[data-option="${index}"] .preview-slot`);
       return viewTransition(async () => {
-        setPick(index);
-        const preview = closeCompare();
+        const preview = showOpen(index);
         nameForTransition(preview, "mockup");
         await framesLoaded([preview]);
-      }, {
-        className: "vs-choose",
-        before: () => articles.forEach((article, n) => n === index
-          ? nameForTransition(article.querySelector(".preview-slot"), "mockup")
-          : nameForTransition(article, `rest-${n}`)),
-        ready: () => articles.forEach((_, n) => n !== index && animatePseudo(`::view-transition-old(rest-${n})`,
-          [{transform: "none", opacity: 1}, {opacity: 1, offset: .6}, {transform: `translateX(${tucks[n]}px) scale(.94)`, opacity: 0}],
-          {duration: motionMs("--duration-base"), easing: motionEase("--ease-standard")})),
-      }).then(() => document.querySelector(`.variant-bar [data-variant="${index}"]`)?.focus());
+      }, {className: "vs-choose", before: () => nameForTransition(slot, "mockup")})
+        .then(() => document.querySelector("#back-to-three")?.focus());
     }
-    // Opening Compare: the current mockup settles into its column and the other two are dealt out from under it.
-    function dealOutCompare() {
-      const preview = mainPreview(), selected = rounds[roundIndex].selected;
-      let deals = [];
-      return viewTransition(async () => {
-        const group = openCompare();
-        preview.style.viewTransitionName = "";
-        const articles = [...group.querySelectorAll("article")];
-        const selectedLeft = articles[selected].getBoundingClientRect().left;
-        articles.forEach((article, n) => n === selected
-          ? nameForTransition(article.querySelector(".preview-slot"), "mockup")
-          : nameForTransition(article, `rest-${n}`));
-        deals = articles.map(article => (selectedLeft - article.getBoundingClientRect().left) * .45);
-        await framesLoaded([...group.querySelectorAll("iframe")]);
-      }, {
-        className: "vs-settle",
-        before: () => nameForTransition(preview, "mockup"),
-        ready: () => deals.forEach((dx, n) => n !== selected && animatePseudo(`::view-transition-new(rest-${n})`,
-          [{transform: `translateX(${dx}px) scale(.94)`, opacity: 0}, {transform: "none", opacity: 1}],
-          {duration: motionMs("--duration-base"), delay: 45 * Math.abs(n - selected), easing: motionEase("--ease-decelerate")})),
-      });
+    function closeMockupView() {
+      const index = openMockup;
+      return viewTransition(() => {
+        hideOpen();
+        nameForTransition(document.querySelector(`.mockup-card[data-option="${index}"] .preview-slot`), "mockup");
+      }, {className: "vs-settle", before: () => nameForTransition(mainPreview(), "mockup")})
+        .then(() => document.querySelector(`.mockup-card[data-option="${index}"] .card-open`)?.focus());
     }
-    // Generate: the picked mockup sinks back as a layer and the next round's three land on top of it.
-    function branchRound(note = "") {
-      const round = rounds[roundIndex];
-      const outgoing = document.querySelector(".variant-comparison article[aria-current] .preview-slot") || mainPreview();
+    // The next round: the decided round sinks back as a layer and the new three land on top of it.
+    function nextRound() {
+      const parentIndex = roundIndex, outgoing = document.querySelector(".result-view.is-open > iframe") || document.querySelector(".mockup-decide");
       return viewTransition(async () => {
-        makeRound(round.options[round.selected], note);
-        result(true);
-        document.querySelectorAll(".variant-comparison article").forEach((article, n) => nameForTransition(article, `card-${n}`));
+        makeRound(parentIndex);
+        openMockup = null;
+        result();
+        document.querySelectorAll(".mockup-card").forEach((card, n) => nameForTransition(card, `card-${n}`));
         nameForTransition(document.querySelector(".round-pile i:last-child"), "pile-bar");
         nameForTransition(document.querySelector(".round-stack li"), "round-bar");
-        await framesLoaded([...document.querySelectorAll(".variant-comparison iframe")]);
-      }, {className: "vs-branch", before: () => nameForTransition(outgoing, "parent-card")});
+        await framesLoaded([...document.querySelectorAll(".mockup-decide iframe")]);
+      }, {className: "vs-branch", before: () => nameForTransition(outgoing, "parent-card")})
+        .then(() => document.querySelector(".mockup-card .card-open")?.focus({preventScroll: true}));
     }
-    // An earlier round is already underneath: the current preview lifts away to show it.
+    // An earlier round is already underneath: the current one lifts away to show it.
     function changeRound(index, focus) {
-      const outgoing = document.querySelector(".variant-comparison") || mainPreview();
-      return viewTransition(() => { roundIndex = index; result(); }, {className: "vs-lift", before: () => nameForTransition(outgoing, "outgoing")})
+      const outgoing = document.querySelector(".result-view.is-open > iframe") || document.querySelector(".mockup-decide");
+      return viewTransition(() => { roundIndex = index; openMockup = null; result(); }, {className: "vs-lift", before: () => nameForTransition(outgoing, "outgoing")})
         .then(() => document.querySelector(focus)?.focus());
     }
     function variantHtml(option) {
@@ -3360,25 +3396,32 @@ window.VSScrub = (function () {
       const emphasis=["",".content .study{min-height:145px}.content h3{font-size:30px}",".intro h1{font-weight:700}.content h2{border-bottom:2px solid var(--accent);padding-bottom:10px}"][option.emphasis];
       const edge=option.contrast ? `article{border-radius:${[2,8,16,0,12][option.contrast%5]}px}.intro{column-gap:${16+option.contrast%8*4}px}` : "";
       const css=`:root{--accent:${ink}}body{background:${paper}}.intro h1{font-family:${type}}main{padding:clamp(16px,4vw,${option.space*2}px)}article{padding:${option.space}px}a{color:var(--accent)}.intro a{background:var(--accent)}${composition}${emphasis}${edge}`;
-      const varied = option.note ? `<p><b>Varied by:</b> ${esc(option.note)}</p>` : "";
-      return build().replace("</style>",()=>css+"</style>").replace("</details>",()=>varied+"</details>");
+      const steered = (option.note ? `<p><b>From your comments:</b> ${esc(option.note)}</p>` : "") + (option.avoiding?.length ? `<p><b>Steering away from:</b> ${esc(option.avoiding.join("; "))}</p>` : "");
+      return build().replace("</style>",()=>css+"</style>").replace("</details>",()=>steered+"</details>");
     }
     function selectedOutput() {
       const round = rounds[roundIndex];
       return variantHtml(round.options[round.selected]);
     }
-    function result(compareFirst = false) {
-      comparing = false;
+    function result() {
       if (!rounds.length) makeRound();
-      const round=rounds[roundIndex];
-      output=selectedOutput();
+      const round = rounds[roundIndex];
+      round.decisions ||= {};
+      round.comments ||= {};
+      if (!round.options[openMockup]) openMockup = null;
+      output = selectedOutput();
       const back = round.parent === null ? backButton : `<button type="button" class="btn" data-back aria-label="Back to round ${round.parent + 1}">← Round ${round.parent + 1}</button>`;
-      screen("HTML mockup",`<section class="result-view">${pageHead(back, "Your mockups")}<nav class="variant-bar" aria-label="Design alternatives"><label>Round ${roundPile()}<select id="round">${rounds.map((r,i)=>`<option value="${i}" ${roundIndex===i?"selected":""}>${esc(roundLabel(r, i))}</option>`).join("")}</select></label><div role="group" aria-label="Pick a mockup">${round.options.map((option,i)=>`<button data-variant="${i}" aria-pressed="${round.selected===i}"><i style="background:${palette[option.tone][0]}"></i>${esc(option.name)}</button>`).join("")}</div><button id="compare-three" aria-expanded="false">Compare all 3</button><button id="branch" aria-expanded="false" aria-controls="vary">${esc(branchLabel(round))}</button></nav>${varyForm(round)}${appliedLine(round)}
-        <iframe sandbox title="Generated HTML mockup"></iframe>${roundStack()}</section>`,
-        `<button class="btn" id="download">Download HTML</button>`,
-        `<div class="split"><button class="btn primary" id="polish">Continue to Polish</button><button class="btn primary caret" id="routes" aria-label="More handoff options" aria-haspopup="menu" aria-expanded="false">▾</button><div class="handoff-menu" role="menu" hidden><button role="menuitem" id="review">Skip to Visual Stack Review ↗</button></div></div><div id="handoff" role="alert"></div>`);
-      mainPreview().srcdoc=output;
-      if(compareFirst) openCompare();
+      const roundBar = rounds.length > 1 ? `<nav class="variant-bar" aria-label="Rounds"><label>Round ${roundPile()}<select id="round">${rounds.map((r,i)=>`<option value="${i}" ${roundIndex===i?"selected":""}>${esc(roundLabel(r, i))}</option>`).join("")}</select></label></nav>` : "";
+      screen("HTML mockup",`<section class="result-view decide">${pageHead(back, `Keep or discard the ${round.options.length} mockups`, `<span class="decide-count"></span><p class="page-sub">Keep what works. Your choices and comments shape the next round.</p>${carriedLine(round)}`)}${roundBar}
+        <div class="open-bar" hidden></div><div class="mockup-decide">${round.options.map(mockupCard).join("")}</div><iframe sandbox title="Generated HTML mockup" hidden></iframe>${roundStack()}</section>`);
+      const group = document.querySelector(".mockup-decide");
+      group.querySelectorAll("iframe").forEach((frame, i) => frame.srcdoc = variantHtml(round.options[i]));
+      paintDecide();
+      fitPreviews(group);
+      previewObserver?.disconnect();
+      previewObserver = new ResizeObserver(() => fitPreviews(group));
+      group.querySelectorAll(".preview-slot").forEach(slot => previewObserver.observe(slot));
+      if (openMockup !== null) showOpen(openMockup);
     }
     const QUICK_FIX_TARGETS = {spacing: "article,details", readable: "article p,.audience,details p"};
     function selectedOption() {
@@ -3409,35 +3452,43 @@ window.VSScrub = (function () {
       document.querySelector(".result-view iframe").srcdoc=output;
       if (handed) document.querySelector(".research-progress li:last-child").classList.add("sent", "settled");
     }
-    function openHandoffMenu() {
-      const menu = document.querySelector(".handoff-menu");
+    // The split's menus: the hand-off routes, and the Polish picker when more than one mockup is kept.
+    function openHandoffMenu(menu = document.querySelector("#routes-menu")) {
+      closeHandoffMenu(false);
       clearHandoffNote();
       menu.hidden = false;
-      document.querySelector("#routes").setAttribute("aria-expanded", "true");
+      document.querySelector(`[aria-controls="${menu.id}"]`).setAttribute("aria-expanded", "true");
       menu.querySelector("[role=menuitem]").focus();
     }
     function closeHandoffMenu(returnFocus) {
-      const menu = document.querySelector(".handoff-menu"), toggle = document.querySelector("#routes");
-      if (!menu || menu.hidden) return;
+      const menu = document.querySelector(".handoff-menu:not([hidden])");
+      if (!menu) return;
+      const toggle = document.querySelector(`[aria-controls="${menu.id}"]`);
       menu.hidden = true;
       toggle.setAttribute("aria-expanded", "false");
       if (returnFocus) toggle.focus();
     }
+    function toggleHandoffMenu(id) {
+      const menu = document.querySelector(id);
+      if (menu.hidden) openHandoffMenu(menu);
+      else closeHandoffMenu(false);
+    }
     document.addEventListener("pointerdown", e => {
-      if (!e.target.closest("#pagePrimary .split")) closeHandoffMenu(false);
+      if (!e.target.closest(".split")) closeHandoffMenu(false);
       if (!e.target.closest("#pageBar, #pagePrimary")) clearHandoffNote();
     });
-    document.addEventListener("focusin", e => { if (!e.target.closest("#pagePrimary .split")) closeHandoffMenu(false); });
+    document.addEventListener("focusin", e => { if (!e.target.closest(".split")) closeHandoffMenu(false); });
     // A click inside the sandboxed preview never reaches this document; the window losing focus is the only sign of it.
     window.addEventListener("blur", () => closeHandoffMenu(false));
     document.addEventListener("keydown", e => {
       // The answer field grows to show a whole sentence, but Enter still answers the question as the one-line field did.
-      if (e.key === "Enter" && !e.shiftKey && !e.isComposing && (e.target.id === "reply" || e.target.id === "vary-note")) {
+      if (e.key === "Enter" && !e.shiftKey && !e.isComposing && e.target.id === "reply") {
         e.preventDefault();
         e.target.form.requestSubmit();
       }
       if (e.key === "Escape") {
-        closeVary(e.target.closest?.("#vary"));
+        const menuOpen = document.querySelector(".handoff-menu:not([hidden])");
+        if (!menuOpen && stage === "HTML mockup" && openMockup !== null) closeMockupView();
         closeHandoffMenu(true);
         clearHandoffNote();
         if (document.querySelector(".handed-dialog")) closeHandedDialog();
@@ -3461,6 +3512,7 @@ window.VSScrub = (function () {
       if (e.target.dataset.note !== undefined)
         notes[e.target.dataset.note] = e.target.value;
       if (e.target.id === "reason" && active !== null) notes[active] = e.target.value;
+      if (e.target.dataset.mockupNote !== undefined) rounds[roundIndex].comments[e.target.dataset.mockupNote] = e.target.value;
       if (e.target.id === "reply") {
         replyDrafts[answers.length] = e.target.value;
         clearAnswerError();
@@ -3519,11 +3571,6 @@ window.VSScrub = (function () {
       saveDraft();
     };
     app.onsubmit = (e) => {
-      if (e.target.id === "vary") {
-        e.preventDefault();
-        branchRound(document.querySelector("#vary-note").value.trim().replace(/\s+/g, " "));
-        return;
-      }
       e.preventDefault();
       if (e.target.id === "pad") {
         if (e.target.dataset.settling) return;
@@ -3557,9 +3604,9 @@ window.VSScrub = (function () {
     app.onclick = pageBar.onclick = pagePrimary.onclick = (e) => {
       if (e.target.id === "detail" && active !== null) { leaveDetail(); return; }
       if (e.target.classList.contains("handed-scrim")) { closeHandedDialog(); return; }
-      // The whole Compare card picks its mockup; its header button stays the one focusable control.
-      const card = e.target.closest(".variant-comparison article");
-      if (card && !e.target.closest("button")) { card.querySelector("button").click(); return; }
+      // A mockup's preview opens it full size; its name button is the focusable control that does the same.
+      const slot = e.target.closest(".mockup-card .preview-slot");
+      if (slot) { openMockupView(Number(slot.dataset.openMockup)); return; }
       // Anywhere on a reference card outside its rating and Source link opens it.
       const tile = e.target.closest(".plane .field .tile");
       if (tile && !e.target.closest("button, a")) { tile.querySelector("[data-card]").click(); return; }
@@ -3635,29 +3682,26 @@ window.VSScrub = (function () {
           if (completed) emphasise(document.querySelector("#refine"));
         }
       }
-      if (b.dataset.variant !== undefined) {
-        const index = Number(b.dataset.variant);
-        if (document.querySelector(".variant-comparison")) chooseMockup(index);
-        else pickInPlace(index);
-      }
-      if (b.id === "compare-three") {
-        if (document.querySelector(".variant-comparison")) chooseMockup(rounds[roundIndex].selected);
-        else dealOutCompare();
-      }
+      if (b.dataset.decide !== undefined) decide(Number(b.dataset.decide), b.dataset.value);
+      if (b.dataset.undo !== undefined) decide(Number(b.dataset.undo), "discard");
+      if (b.dataset.openMockup !== undefined) openMockupView(Number(b.dataset.openMockup));
+      if (b.id === "back-to-three") closeMockupView();
+      if (b.id === "next-round") nextRound();
       if (b.dataset.round !== undefined) changeRound(Number(b.dataset.round), "#round");
-      if (b.id === "branch") { if (document.querySelector("#vary").hidden) openVary(); else closeVary(true); }
-      if (b.id === "vary-cancel") closeVary(true);
-      if (b.id === "routes") {
-        if (document.querySelector(".handoff-menu").hidden) openHandoffMenu();
-        else closeHandoffMenu(false);
-      }
+      if (b.id === "routes") toggleHandoffMenu("#routes-menu");
+      if (b.dataset.reviewPick !== undefined) { chooseForHandoff(Number(b.dataset.reviewPick)); openReview(); }
+      if (b.dataset.polishPick !== undefined) { chooseForHandoff(Number(b.dataset.polishPick)); polishScreen(); }
       if (b.id === "retry-review") openReview();
       if (b.id === "open-review-tab") {
         if (reviewTab && !reviewTab.closed) reviewTab.focus();
         else openReview();
       }
       if (b.id === "keep-polishing") closeHandedDialog();
-      if (b.id==="polish") polishScreen();
+      if (b.id === "polish") {
+        const direct = directPolish();
+        if (direct === null) toggleHandoffMenu("#polish-pick");
+        else { chooseForHandoff(direct); polishScreen(); }
+      }
       if (b.id==="to-variants") result();
       if (b.id === "refine") {
         const map = document.querySelector(".plane");
@@ -3677,6 +3721,7 @@ window.VSScrub = (function () {
         }
       }
       if (b.id === "download") {
+        if (stage === "HTML mockup") chooseForHandoff(handoffTarget());
         const link = document.createElement("a");
         link.href = URL.createObjectURL(
           new Blob([output], { type: "text/html" }),
