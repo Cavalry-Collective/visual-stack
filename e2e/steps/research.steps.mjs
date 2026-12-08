@@ -236,6 +236,17 @@ Then('the plane shows {int} references, each in its quadrant, with no two overla
       assert.ok(apart, `references ${a + 1} and ${b + 1} overlap`)
     }
   }
+  // Each axis name sits at the middle of its own edge of the plane.
+  const labels = await this.browserPage.$$eval('.field .axis-label', items => items.map(label => {
+    const box = label.getBoundingClientRect()
+    const field = label.offsetParent.getBoundingClientRect()
+    return { end: [...label.classList].find(name => /^axis-[nswe]$/.test(name)), x: (box.left + box.right) / 2 - field.left, y: (box.top + box.bottom) / 2 - field.top, width: field.width, height: field.height }
+  }))
+  assert.equal(labels.length, 4, 'the plane names all four axis ends')
+  for (const label of labels) {
+    const side = { 'axis-n': label.y < label.height * 0.1, 'axis-s': label.y > label.height * 0.9, 'axis-w': label.x < label.width * 0.1, 'axis-e': label.x > label.width * 0.9 }[label.end]
+    assert.ok(side, `${label.end} is not on its edge`)
+  }
 })
 
 Then('each reference shows its screenshot, reason and source', async function () {
