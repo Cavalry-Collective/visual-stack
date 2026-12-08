@@ -34,9 +34,9 @@ order of the board's flow (US1, US2, US3, US4, US5), not the priority order:
 
 **Purpose**: Register the tool and the Host op that every story needs.
 
-- [ ] T001 Add `research: 'research'` to `TOOL` in `plugins/vstack/lib/workdir.mjs`. Extend the existing subject-resolution group in `plugins/vstack/skills/review/tests/workdir.mjs` with an assertion that `subjectDir(temp, TOOL.research, 'idea')` resolves to `.vstack/local/research/idea`.
-- [ ] T002 [P] Add the optional op `web_search(query) → results` to `plugins/vstack/contracts/host.md`. In the same file, state under `browser_capture` that Research needs a capture saved as a file. Add `research` to the list of bridge users in `plugins/vstack/contracts/bridge-loop.md`.
-- [ ] T003 [P] Map `web_search`, and the route that saves a capture as a file, in `plugins/vstack/skills/review/hosts/claude.md`, `plugins/vstack/skills/review/hosts/codex.md` and `plugins/vstack/skills/review/hosts/grok.md`, as research.md §9 describes.
+- [X] T001 Add `research: 'research'` to `TOOL` in `plugins/vstack/lib/workdir.mjs`. Extend the existing subject-resolution group in `plugins/vstack/skills/review/tests/workdir.mjs` with an assertion that `subjectDir(temp, TOOL.research, 'idea')` resolves to `.vstack/local/research/idea`.
+- [X] T002 [P] Add the optional op `web_search(query) → results` to `plugins/vstack/contracts/host.md`. In the same file, state under `browser_capture` that Research needs a capture saved as a file. Add `research` to the list of bridge users in `plugins/vstack/contracts/bridge-loop.md`.
+- [X] T003 [P] Map `web_search`, and the route that saves a capture as a file, in `plugins/vstack/skills/review/hosts/claude.md`, `plugins/vstack/skills/review/hosts/codex.md` and `plugins/vstack/skills/review/hosts/grok.md`, as research.md §9 describes.
 
 ---
 

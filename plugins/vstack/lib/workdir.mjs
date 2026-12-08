@@ -33,6 +33,7 @@ export const TOOL = {
   phaseBuild: 'phase-build',
   proofread: 'proofread',
   polish: 'polish',
+  research: 'research',
   /* Fallback for a JSON document opened outside any of the skills above. */
   documents: 'documents',
 }

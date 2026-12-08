@@ -26,7 +26,8 @@ Default when unset is `claude`, so existing installs keep working without this.
 | `edit` | Edit / Write tools | Change the HTML file or app source |
 | `subagent(task)` | **Agent** tool, `subagent_type: "general-purpose"` | One per group of related comments in a `DELEGATE` event. Give it the `brief-<id>.md` of each comment in its group, and tell it to change only what those comments ask for and to report back rather than publish. Leave it in the background so the round you are on carries on. Polish starts its workers the same way, one per part, each in the background. When a skill passes a model and an effort, set the Agent tool's `model` and `effort` to them |
 | `share(file)` | **Artifact** tool (favicon 🎨) | Publish the wireframe file; then `share --url <url>` |
-| `browser_capture` | Claude-in-Chrome / browser tools | Navigate, screenshot, run `harvest-reference.js` |
+| `browser_capture` | Claude-in-Chrome / browser tools | Navigate, screenshot, run `harvest-reference.js`. A Claude in Chrome screenshot is not saved as a file, so for Research save a capture as a PNG file with a headless browser: Playwright when the project has it, otherwise the installed Chrome run as `"<chrome>" --headless --screenshot=<file> --window-size=1440,900 <url>` |
+| `web_search(query)` | **WebSearch** | Read a result page with **WebFetch** |
 | `user_browser` | Claude in Chrome | See the table below. If its tools are missing, ask the user to run `/chrome` |
 
 ### `user_browser` steps

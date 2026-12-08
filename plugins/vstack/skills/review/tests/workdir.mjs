@@ -57,6 +57,11 @@ try {
     path.join(temp, '.vstack', LOCAL, 'review', 'login'),
     'a subject that exists nowhere yet lands under the current name',
   )
+  assert.equal(
+    subjectDir(temp, TOOL.research, 'idea'),
+    path.join(temp, '.vstack', LOCAL, 'research', 'idea'),
+    'a research board lands under research/',
+  )
 
   const was = path.join(temp, '.vstack', LOCAL, LEGACY[TOOL.review][0], 'checkout')
   fs.mkdirSync(was, { recursive: true })

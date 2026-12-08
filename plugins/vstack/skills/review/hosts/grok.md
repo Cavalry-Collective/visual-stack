@@ -24,7 +24,8 @@ export VSTACK_HOST=grok
 | `edit` | file edit tools (`search_replace`, `write`, …) | HTML wireframe or app source |
 | `subagent(task)` | Grok's subagent spawn tool — the one whose task id `kill_command_or_subagent` takes | One per group of related comments in a `DELEGATE` event. Give it the `brief-<id>.md` of each comment in its group, tell it to change only what those comments ask for, and let it run beside the round you are on. Polish starts its workers the same way, one per part |
 | `share(file)` | **Not available** as a public Artifact | Profile `capabilities.share: copy` — do not run the share-URL flow; UI hides “Publish a link” |
-| `browser_capture` | Browser MCP / chrome-devtools when connected | Otherwise use user screenshots per skill §2 |
+| `browser_capture` | Browser MCP / chrome-devtools when connected | Otherwise use user screenshots per skill §2. For Research, save a capture as a PNG file with a headless browser: Playwright when the project has it, otherwise the installed Chrome run as `"<chrome>" --headless --screenshot=<file> --window-size=1440,900 <url>` |
+| `web_search(query)` | Grok's web search tool | Read a result page with its page-fetch tool |
 | `user_browser` | **Not available** | Not tested against the user's signed-in browser. The proofread skill stops and says so. |
 
 ---
