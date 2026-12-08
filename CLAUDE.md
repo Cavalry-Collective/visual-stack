@@ -13,14 +13,20 @@ also ships a Codex manifest (`.codex-plugin/`) and a Grok host adapter
 (`skills/review/hosts/grok.md`).
 
 **This repo is the thing people install; nothing is installed into it.** No
-`.grok/skills/`, no `.claude/skills/`, no vendored copy of our own plugin — a
-host that discovers skills from a project directory gets instructions in its
-host adapter, not a checked-in skill directory that then has to be kept in sync.
+`.grok/skills/`, no vendored copy of our own plugin — a host that discovers
+skills from a project directory gets instructions in its host adapter, not a
+checked-in skill directory that then has to be kept in sync.
 
-`.claude/commands/` is the one exception, and it holds maintainer tooling only:
-commands for working *on* this repo, which ship to nobody and mirror no part of
-the plugin. `/ship` is the only one. A command there states no rule of its own —
-it points at the section of this file that owns the rule.
+Maintainer tooling is the one exception: tools for working *on* this repo, which
+ship to nobody and mirror no part of the plugin.
+
+- `.claude/commands/` holds `/ship`. A command there states no rule of its own —
+  it points at the section of this file that owns the rule.
+- `.claude/skills/speckit-*` and `.specify/` are GitHub Spec Kit, used to
+  specify, plan and build a new feature. Feature specs go in `specs/<feature>/`.
+  Spec Kit's constitution, `.specify/memory/constitution.md`, points at this
+  file rather than restating it. Where the two disagree, this file wins.
+- Nothing else goes in `.claude/skills/`.
 
 Plain Node ≥ 18 ES modules, standard library only. There is no package.json,
 build step, bundler, or linter. (`node_modules/` at the root appears only when
