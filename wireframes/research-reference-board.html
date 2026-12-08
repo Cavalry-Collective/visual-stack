@@ -1245,9 +1245,9 @@
     .round-pile { display: inline-flex; flex-direction: column-reverse; gap: 2px; width: 16px; margin-inline: 2px 3px; }
     .round-pile i { position: relative; display: block; height: 3px; background: var(--ink); }
     .round-pile i.on::after { content: ""; position: absolute; inset: 0 0 0 auto; width: 5px; background: var(--brand); }
-    /* Keep or discard: the round's mockups side by side, each laid out at a real page width and scaled into its card, with its decision under it. */
+    /* Keep or discard: the round's two mockups side by side, each a live page laid out at a real width and scaled into its card, with its decision under it. */
     .mockup-decide {
-      flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(var(--open, 3), minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); grid-auto-rows: auto;
+      flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(var(--open, 2), minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); grid-auto-rows: auto;
       gap: 16px; padding: 8px clamp(12px, 2vw, 28px) 16px; overflow: auto;
     }
     .mockup-decide.all-folded { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; align-content: start; }
@@ -1262,10 +1262,10 @@
     .mockup-card .card-open:hover { background: none; }
     .mockup-card .card-open:hover span { text-decoration: underline; }
     .mockup-card .card-head small { font: 400 12px/1.25 var(--font); color: var(--ink-3); }
-    .mockup-card .preview-slot { flex: 1; min-height: 160px; position: relative; overflow: hidden; background: var(--surface); cursor: zoom-in; }
+    .mockup-card .preview-slot { flex: 1; min-height: 160px; position: relative; overflow: hidden; background: var(--surface); }
     /* The CSS scale property, not transform: the page-wide reduced-motion rules must not undo the fit. */
     .mockup-card .preview-slot iframe {
-      position: absolute; inset: 0 auto auto 0; border: 0; border-radius: 0; pointer-events: none; transform-origin: 0 0;
+      position: absolute; inset: 0 auto auto 0; border: 0; border-radius: 0; transform-origin: 0 0;
       width: var(--preview-width); height: calc(100% / var(--preview-scale)); scale: var(--preview-scale);
     }
     /* The reference dialog's vote panel, stacked: the comment, then Keep and Discard. */
@@ -2423,7 +2423,7 @@ window.VSScrub = (function () {
         : `<p class="scene-label">Your brief</p><p class="scene-brief">${esc(brief) || "Image references"}</p><ol class="found" aria-label="Sample sources"></ol>`;
       screen(
         execution ? "Execution preview" : "Research preview",
-        `${pageHead(backButton, execution ? "Generate mockups" : "Research")}<section class="scene" role="status">${art}<h2>${execution ? "Building your mockups" : "Gathering sample references"}</h2><div class="work">${labels.map(label => `<span>${label}</span>`).join("")}</div><p class="muted">${execution ? "Three layouts from your picks and answers" : sampleCaption(0)}</p></section>`,
+        `${pageHead(backButton, execution ? "Generate mockups" : "Research")}<section class="scene" role="status">${art}<h2>${execution ? "Building your mockups" : "Gathering sample references"}</h2><div class="work">${labels.map(label => `<span>${label}</span>`).join("")}</div><p class="muted">${execution ? "Two layouts from your picks and answers" : sampleCaption(0)}</p></section>`,
       );
       const scene = document.querySelector(".scene");
       const steps = [...scene.querySelectorAll(".work span")];
@@ -2514,7 +2514,7 @@ window.VSScrub = (function () {
         {duration: motionMs("--duration-fast"), easing: motionEase("--ease-standard"), fill: "forwards"}).finished);
       Promise.all(fades).then(next, () => {});
     }
-    // The build's three mockups land on each other like the bars of the mark, then spread into their columns.
+    // The build's mockups land on each other like the bars of the mark, then spread into their columns.
     function fanMockups() {
       const view = document.querySelector(".result-view"), group = view.querySelector(".mockup-decide");
       const note = document.createElement("span");
@@ -2530,7 +2530,10 @@ window.VSScrub = (function () {
       const beat = bold ? 90 : 60, blockAt = bold ? 700 : base;
       const columns = [...group.querySelectorAll("article")];
       const panel = group.getBoundingClientRect(), centre = panel.left + panel.width / 2;
-      group.inert = true;
+      // Chrome never lets the wheel scroll a preview whose page loaded while its card was inert, so the cards turn inert only once their pages are in.
+      let dealt = false;
+      Promise.all([...group.querySelectorAll("iframe")].map(frame => new Promise(resolve => frame.addEventListener("load", resolve, {once: true}))))
+        .then(() => { if (!dealt) group.inert = true; });
       const moves = columns.map((column, i) => {
         if (!bold) return column.animate([{opacity: 0, transform: "translateY(8px)"}, {opacity: 1, transform: "none"}],
           {duration: base, delay: beat * i, easing: decelerate, fill: "backwards"}).finished;
@@ -2555,7 +2558,8 @@ window.VSScrub = (function () {
       mark.querySelector(":scope > rect").animate([{opacity: 0, transform: "translateY(-16px)"}, {opacity: 1, transform: "none"}],
         {duration: fast, delay: blockAt, easing: standard, fill: "backwards"});
       note.animate({opacity: [0, 1]}, {duration: fast, delay: blockAt, easing: standard, fill: "backwards"});
-      Promise.all(moves).then(() => { group.inert = false; }, () => { group.inert = false; });
+      const settle = () => { dealt = true; group.inert = false; };
+      Promise.all(moves).then(settle, settle);
     }
     // The finished stack deals the board: the axes draw, then the cards fly from the stack, bottom row first.
     function revealPlane() {
@@ -2627,9 +2631,9 @@ window.VSScrub = (function () {
       return `<span class="rating-meter${allRated() ? " complete" : ""}"><span class="meter-segs" role="group" aria-label="Rating progress">${segments}</span><span class="meter-count">${ratedCount()} of ${refs.length} rated</span></span>`;
     }
     function ratingHint() {
-      if (!allRated()) return "Like or dislike each one. Your likes shape the three mockups.";
+      if (!allRated()) return "Like or dislike each one. Your likes shape the two mockups.";
       const liked = likedCount();
-      return `All ${refs.length} rated. ${liked ? `Refine builds three mockups from your ${liked} like${liked > 1 ? "s" : ""}.` : "Refine asks what should replace them, then builds three mockups."}`;
+      return `All ${refs.length} rated. ${liked ? `Refine builds two mockups from your ${liked} like${liked > 1 ? "s" : ""}.` : "Refine asks what should replace them, then builds two mockups."}`;
     }
     // Rating every reference is the guided path; once one is liked, Refine stays reachable without finishing.
     function planeActions() {
@@ -2980,13 +2984,13 @@ window.VSScrub = (function () {
       const layers = answers.length ? `<ol class="answer-layers" aria-label="Your answers so far">${answers.map(({a}, i) => `<li><button type="button" data-edit="${i}"><span class="layer-number">${i + 1}</span><span class="layer-name">${names[i]}</span><span class="layer-answer">${esc(shortAnswer(i, a))}</span><span class="layer-edit">Edit</span></button></li>`).join("")}</ol>` : "";
       screen(
         "Refinement",
-        `<section class="conversation">${pageHead(backButton, "Narrow the brief", '<p class="page-sub">Three answers shape your three mockups.</p>')}<aside class="direction-board"><h3>${kept.length?"Your references":"Your starting point"}</h3>${kept.length?`<div class="direction-cards">${kept.map(({r,i})=>`<figure data-option="${esc(r[1] + " · " + r[2])}">${study(i)}<span class="lead-tag">Lead</span><figcaption>${esc(r[0])} · ${esc(r[1])}</figcaption></figure>`).join("")}</div>`:`<p id="brief-text">${esc(brief)}</p><button type="button" class="brief-toggle" aria-expanded="false" aria-controls="brief-text" hidden>Show full brief</button>`}${avoiding}</aside><div class="questions">
+        `<section class="conversation">${pageHead(backButton, "Narrow the brief", '<p class="page-sub">Your answers shape the two mockups.</p>')}<aside class="direction-board"><h3>${kept.length?"Your references":"Your starting point"}</h3>${kept.length?`<div class="direction-cards">${kept.map(({r,i})=>`<figure data-option="${esc(r[1] + " · " + r[2])}">${study(i)}<span class="lead-tag">Lead</span><figcaption>${esc(r[0])} · ${esc(r[1])}</figcaption></figure>`).join("")}</div>`:`<p id="brief-text">${esc(brief)}</p><button type="button" class="brief-toggle" aria-expanded="false" aria-controls="brief-text" hidden>Show full brief</button>`}${avoiding}</aside><div class="questions">
         <p class="muted">Question ${step + 1} of 3</p><div class="question-progress" aria-hidden="true">${[0, 1, 2].map(i => `<i class="${i === step ? "filled current" : i < step ? "filled" : ""}"></i>`).join("")}</div>${layers}
         <form class="paper" id="chat" novalidate><fieldset><legend tabindex="-1">${esc(question())}</legend>
         ${options.map((value) => `<label class="choice"><input type="radio" name="choice" value="${esc(value)}" ${!custom && draft === value ? "checked" : ""}>${esc(value)}</label>`).join("")}
         <label class="choice"><input type="radio" name="choice" value="" ${custom ? "checked" : ""}>Write my own answer</label>
         <textarea id="reply" rows="1" aria-describedby="answer-error" aria-label="Custom answer" placeholder="Your answer…" ${custom ? "" : "hidden disabled"}>${custom ? esc(draft) : ""}</textarea>
-        <div id="answer-error" role="alert"></div></fieldset></form><div class="question-actions"><button class="primary" form="chat">${step === 2 ? "Build 3 HTML mockups →" : "Continue →"}</button></div></div></section>`,
+        <div id="answer-error" role="alert"></div></fieldset></form><div class="question-actions"><button class="primary" form="chat">${step === 2 ? "Build 2 HTML mockups →" : "Continue →"}</button></div></div></section>`,
       );
       const reply = document.querySelector("#reply");
       if (!reply.hidden) fitBrief(reply);
@@ -3118,11 +3122,13 @@ window.VSScrub = (function () {
     const decidedCount = (round) => round.options.filter((_, i) => decisionOf(round, i)).length;
     const nameList = (names) => names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
     const aspectLine = (option) => `${layouts[option.layout]} layout · ${typeNames[option.type].toLowerCase()} type · ${paletteNames[option.tone]}`;
-    // The first round deals one option per layout. A later round grows from the decisions on its parent:
+    // Every round offers two options. The first deals the two most distinct directions: a single-column serif page in cool teal
+    // and a sidebar split in warm ochre with mono headings. A later round grows from the decisions on its parent:
     // kept options are blended, values that only discarded options used are avoided, and comments on kept options steer.
+    // Rounds saved when a round offered three keep their three options.
     function makeRound(parentIndex = null) {
       if (parentIndex === null) {
-        const options = [0,1,2].map(i => ({layout:i, tone:i, type:i, space:24, emphasis:0, name:layouts[i]}));
+        const options = [{layout:0, tone:0, type:0}, {layout:2, tone:3, type:2}].map(o => ({...o, space:24, emphasis:0, name:layouts[o.layout]}));
         rounds.push({options, selected:0, set:0, decisions:{}, comments:{}, parent:null, parentChoice:null});
         roundIndex = rounds.length - 1;
         return;
@@ -3134,7 +3140,7 @@ window.VSScrub = (function () {
       const note = keptAt.map(comment).filter(Boolean).join("; ");
       const avoiding = discardedAt.map(i => comment(i) ? `${parent.options[i].name} — ${comment(i)}` : parent.options[i].name);
       const {steer, applied} = readSteer(note);
-      // A repeat from the same round offsets every change, so it never returns the same three.
+      // A repeat from the same round offsets every change, so it never returns the same pair.
       const set = rounds.filter(r => r.parent === parentIndex).length;
       const sizes = {layout: 3, tone: palette.length, type: 3, emphasis: 3};
       // Anything discarded earlier in this line of rounds stays avoided unless it is kept now.
@@ -3162,16 +3168,18 @@ window.VSScrub = (function () {
         };
         const layout = kept.find(o => o.layout !== base.layout)?.layout ?? step("layout", base.layout);
         const recomposed = {...base, layout, name: `${layouts[layout]} ${kept.length > 1 ? "blend" : "composition"}`};
-        const tone = step("tone", base.tone);
-        const recoloured = {...base, tone, type: step("type", base.type), name: `${layouts[base.layout]} in ${paletteNames[tone]}`};
-        options = [blend, recomposed, recoloured];
+        options = [blend, recomposed];
       } else {
-        // Nothing kept: three new pairings, each away from the palette and type its layout had when it was discarded.
+        // Nothing kept: two new pairings on the layouts discarded least, each away from the palette and type its layout had when it was discarded.
+        const order = [0, 1, 2].map(k => (k + set) % 3);
+        const tryLayouts = [...order.filter(l => !avoid.layout.has(l)), ...order.filter(l => avoid.layout.has(l))].slice(0, 2);
         const unused = [...palette.keys()].filter(t => !avoid.tone.has(t));
-        options = [0,1,2].map(i => {
-          const layout = (i + set) % 3, before = dropped.find(o => o.layout === layout) || dropped[i];
-          const tone = unused.length ? unused[(i + set) % unused.length] : (before.tone + 1 + i) % palette.length;
-          return {layout, tone, type: (before.type + 1 + set) % 3, space: 24, emphasis: (before.emphasis + 1 + i) % 3, contrast, name: `${layouts[layout]} in ${paletteNames[tone]}`};
+        const tones = unused.length > 1 ? unused : [...palette.keys()];
+        options = tryLayouts.map((layout, i) => {
+          const before = dropped.find(o => o.layout === layout) || dropped[i] || dropped[0];
+          // The two sit half the palette list apart, so they never share a colour.
+          const tone = tones[(set + i * Math.ceil(tones.length / 2)) % tones.length];
+          return {layout, tone, type: (before.type + 1 + i + set) % 3, space: 24, emphasis: (before.emphasis + 1 + i) % 3, contrast, name: `${layouts[layout]} in ${paletteNames[tone]}`};
         });
       }
       options.forEach(option => Object.assign(option, {note, avoiding}));
@@ -3182,7 +3190,7 @@ window.VSScrub = (function () {
     // Rounds saved before decisions existed carry a single parent choice and a vary note instead of `from`.
     const roundOrigin = (r) => !r.from ? `from ${rounds[r.parent].options[r.parentChoice].name} in round ${r.parent + 1}`
       : r.from.kept.length ? `from ${nameList(r.from.kept)} in round ${r.parent + 1}` : `new directions after round ${r.parent + 1}`;
-    const roundLabel = (r, i) => r.parent === null ? `${i + 1} · first three` : `${i + 1} · ${roundOrigin(r)}${r.set ? ` · set ${r.set + 1}` : ""}`;
+    const roundLabel = (r, i) => r.parent === null ? `${i + 1} · first ${r.options.length === 3 ? "three" : "two"}` : `${i + 1} · ${roundOrigin(r)}${r.set ? ` · set ${r.set + 1}` : ""}`;
     function roundChain(index) {
       const chain = [];
       for (let r = rounds[index]; r.parent !== null && chain.length < 3; r = rounds[r.parent])
@@ -3209,6 +3217,12 @@ window.VSScrub = (function () {
       return `<p class="page-sub round-from"><b>From round ${round.parent + 1}:</b> ${esc(parts)}.${applied}</p>`;
     }
     const mainPreview = () => document.querySelector(".result-view > iframe:not(.ghost)");
+    // A preview is a live page: it scrolls, its controls work and its links follow, but it still runs no script.
+    // Popups let a source link open in a new tab; escaping the sandbox lets that tab load the site normally.
+    const MOCKUP_SANDBOX = "allow-popups allow-popups-to-escape-sandbox";
+    // A srcdoc page resolves "#directions" against this board's address, so an in-page link would load the board into the frame.
+    // The base keeps such links inside the preview. Downloads keep the plain page, where they already work.
+    const previewDoc = (html) => html.replace('<meta charset="utf-8">', (meta) => meta + '<base href="about:srcdoc">');
     const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
     // A view transition waits for its update, so a preview that never loads must not hold the screen frozen.
     const framesLoaded = (frames, cap = 500) => Promise.race([
@@ -3254,7 +3268,7 @@ window.VSScrub = (function () {
       const round = rounds[roundIndex], name = esc(option.name), comment = round.comments[i] || "";
       return `<article class="mockup-card" data-option="${i}" aria-labelledby="mockup-name-${i}">
         <div class="card-head"><button type="button" class="card-open" data-open-mockup="${i}" aria-label="Open ${name} full size"><b id="mockup-name-${i}"><i style="background:${palette[option.tone][0]}"></i>${name}</b><span aria-hidden="true">Open</span></button><small>${esc(aspectLine(option))}</small></div>
-        <div class="preview-slot" data-open-mockup="${i}"><iframe sandbox tabindex="-1" title="${name} preview"></iframe></div>
+        <div class="preview-slot"><iframe sandbox="${MOCKUP_SANDBOX}" title="${name} preview"></iframe></div>
         <section class="vote-panel mockup-vote" aria-label="Decide on ${name}"><div class="vote-note"><label for="mockup-note-${i}">Comment on ${name}</label><textarea id="mockup-note-${i}" data-mockup-note="${i}" placeholder="Optional comment: what works?">${esc(comment)}</textarea></div>${decideGroup(i)}</section>
         <div class="fold-bar"><p><b>${name}</b> · discarded<span class="fold-note"></span></p><button type="button" data-undo="${i}" aria-label="Undo discarding ${name}">Undo</button></div>
       </article>`;
@@ -3285,7 +3299,7 @@ window.VSScrub = (function () {
       const round = rounds[roundIndex], total = round.options.length, kept = keptIndexes(round);
       const tools = handoffTarget() === null ? "" : '<button class="btn" id="download">Download HTML</button>';
       const note = '<div id="handoff" role="alert"></div>';
-      if (decidedCount(round) < total) return {tools, primary: `<button class="btn primary" id="next-round" disabled>Decide all ${total}</button>${note}`};
+      if (decidedCount(round) < total) return {tools, primary: `<button class="btn primary" id="next-round" disabled>Decide ${total === 2 ? "both" : `all ${total}`}</button>${note}`};
       if (!kept.length) return {tools, primary: `<button class="btn primary" id="next-round">Try ${total} new directions →</button>${note}`};
       return {tools: tools + polishSplit(kept), primary: `<button class="btn primary" id="next-round">Next round from ${kept.length} kept →</button>${note}`};
     }
@@ -3326,11 +3340,11 @@ window.VSScrub = (function () {
       const view = document.querySelector(".result-view"), round = rounds[roundIndex], option = round.options[index];
       openMockup = index;
       const bar = view.querySelector(".open-bar");
-      bar.innerHTML = `<button type="button" id="back-to-three">← Back to the ${round.options.length}</button><p><b>${esc(option.name)}</b><small>${esc(aspectLine(option))}</small></p>${decideGroup(index)}`;
+      bar.innerHTML = `<button type="button" id="back-to-round">← Back to ${round.options.length === 2 ? "both" : `the ${round.options.length}`}</button><p><b>${esc(option.name)}</b><small>${esc(aspectLine(option))}</small></p>${decideGroup(index)}`;
       bar.hidden = false;
       view.classList.add("is-open");
       const preview = mainPreview();
-      preview.srcdoc = variantHtml(option);
+      preview.srcdoc = previewDoc(variantHtml(option));
       preview.hidden = false;
       paintDecide();
       saveDraft();
@@ -3355,7 +3369,7 @@ window.VSScrub = (function () {
         nameForTransition(preview, "mockup");
         await framesLoaded([preview]);
       }, {className: "vs-choose", before: () => nameForTransition(slot, "mockup")})
-        .then(() => document.querySelector("#back-to-three")?.focus());
+        .then(() => document.querySelector("#back-to-round")?.focus());
     }
     function closeMockupView() {
       const index = openMockup;
@@ -3365,7 +3379,7 @@ window.VSScrub = (function () {
       }, {className: "vs-settle", before: () => nameForTransition(mainPreview(), "mockup")})
         .then(() => document.querySelector(`.mockup-card[data-option="${index}"] .card-open`)?.focus());
     }
-    // The next round: the decided round sinks back as a layer and the new three land on top of it.
+    // The next round: the decided round sinks back as a layer and the new pair lands on top of it.
     function nextRound() {
       const parentIndex = roundIndex, outgoing = document.querySelector(".result-view.is-open > iframe") || document.querySelector(".mockup-decide");
       return viewTransition(async () => {
@@ -3413,9 +3427,9 @@ window.VSScrub = (function () {
       const back = round.parent === null ? backButton : `<button type="button" class="btn" data-back aria-label="Back to round ${round.parent + 1}">← Round ${round.parent + 1}</button>`;
       const roundBar = rounds.length > 1 ? `<nav class="variant-bar" aria-label="Rounds"><label>Round ${roundPile()}<select id="round">${rounds.map((r,i)=>`<option value="${i}" ${roundIndex===i?"selected":""}>${esc(roundLabel(r, i))}</option>`).join("")}</select></label></nav>` : "";
       screen("HTML mockup",`<section class="result-view decide">${pageHead(back, `Keep or discard the ${round.options.length} mockups`, `<span class="decide-count"></span><p class="page-sub">Keep what works. Your choices and comments shape the next round.</p>${carriedLine(round)}`)}${roundBar}
-        <div class="open-bar" hidden></div><div class="mockup-decide">${round.options.map(mockupCard).join("")}</div><iframe sandbox title="Generated HTML mockup" hidden></iframe>${roundStack()}</section>`);
+        <div class="open-bar" hidden></div><div class="mockup-decide">${round.options.map(mockupCard).join("")}</div><iframe sandbox="${MOCKUP_SANDBOX}" title="Generated HTML mockup" hidden></iframe>${roundStack()}</section>`);
       const group = document.querySelector(".mockup-decide");
-      group.querySelectorAll("iframe").forEach((frame, i) => frame.srcdoc = variantHtml(round.options[i]));
+      group.querySelectorAll("iframe").forEach((frame, i) => frame.srcdoc = previewDoc(variantHtml(round.options[i])));
       paintDecide();
       fitPreviews(group);
       previewObserver?.disconnect();
@@ -3446,10 +3460,10 @@ window.VSScrub = (function () {
     function polishScreen() {
       output=polishOutput();
       const handed = handedToReview === handoffKey();
-      screen("Mockup polish",`<section class="result-view">${pageHead('<button class="btn" id="to-variants" aria-label="Back to mockups">← Mockups</button>', "Polish your mockup")}<div class="polish-tools"><label><input type="checkbox" data-polish="spacing" ${polishPrefs.spacing?"checked":""}> Roomier cards</label><label><input type="checkbox" data-polish="readable" ${polishPrefs.readable?"checked":""}> Reading measure</label><details><summary>Full Visual Stack Polish audit</summary><p>Download this HTML, attach it in your agent, and run <code>/vstack:polish</code> at Showcase level.</p></details></div><iframe sandbox="allow-same-origin" title="Generated HTML mockup"></iframe></section>`,
+      screen("Mockup polish",`<section class="result-view">${pageHead('<button class="btn" id="to-variants" aria-label="Back to mockups">← Mockups</button>', "Polish your mockup")}<div class="polish-tools"><label><input type="checkbox" data-polish="spacing" ${polishPrefs.spacing?"checked":""}> Roomier cards</label><label><input type="checkbox" data-polish="readable" ${polishPrefs.readable?"checked":""}> Reading measure</label><details><summary>Full Visual Stack Polish audit</summary><p>Download this HTML, attach it in your agent, and run <code>/vstack:polish</code> at Showcase level.</p></details></div><iframe sandbox="allow-same-origin ${MOCKUP_SANDBOX}" title="Generated HTML mockup"></iframe></section>`,
         `${handed ? '<span class="handed-note" role="status">In Review</span>' : ""}<button class="btn" id="download">Download HTML</button>`,
         `<button class="btn${handed ? "" : " primary"}" id="review">${handed ? "Open Review again" : "Continue to Visual Stack Review ↗"}</button><div id="handoff" role="alert"></div>`);
-      document.querySelector(".result-view iframe").srcdoc=output;
+      document.querySelector(".result-view iframe").srcdoc = previewDoc(output);
       if (handed) document.querySelector(".research-progress li:last-child").classList.add("sent", "settled");
     }
     // The split's menus: the hand-off routes, and the Polish picker when more than one mockup is kept.
@@ -3604,9 +3618,6 @@ window.VSScrub = (function () {
     app.onclick = pageBar.onclick = pagePrimary.onclick = (e) => {
       if (e.target.id === "detail" && active !== null) { leaveDetail(); return; }
       if (e.target.classList.contains("handed-scrim")) { closeHandedDialog(); return; }
-      // A mockup's preview opens it full size; its name button is the focusable control that does the same.
-      const slot = e.target.closest(".mockup-card .preview-slot");
-      if (slot) { openMockupView(Number(slot.dataset.openMockup)); return; }
       // Anywhere on a reference card outside its rating and Source link opens it.
       const tile = e.target.closest(".plane .field .tile");
       if (tile && !e.target.closest("button, a")) { tile.querySelector("[data-card]").click(); return; }
@@ -3685,7 +3696,7 @@ window.VSScrub = (function () {
       if (b.dataset.decide !== undefined) decide(Number(b.dataset.decide), b.dataset.value);
       if (b.dataset.undo !== undefined) decide(Number(b.dataset.undo), "discard");
       if (b.dataset.openMockup !== undefined) openMockupView(Number(b.dataset.openMockup));
-      if (b.id === "back-to-three") closeMockupView();
+      if (b.id === "back-to-round") closeMockupView();
       if (b.id === "next-round") nextRound();
       if (b.dataset.round !== undefined) changeRound(Number(b.dataset.round), "#round");
       if (b.id === "routes") toggleHandoffMenu("#routes-menu");
@@ -3814,7 +3825,7 @@ window.VSScrub = (function () {
       if (fixes) {
         fixes.textContent = quickFixCss();
         quickFixLayers(frame.contentDocument, key, on);
-      } else frame.srcdoc = output;
+      } else frame.srcdoc = previewDoc(output);
       saveDraft();
     }
     function firstSentence(text) {
