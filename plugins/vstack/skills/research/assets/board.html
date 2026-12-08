@@ -1234,10 +1234,10 @@
     .regen-panel button { min-height: 44px; }
     @media (max-width: 740px) {
       .variant-bar button, .variant-bar select, .variant-bar label { font-size: 12px; }
-      /* The screen scrolls as one page; the preview keeps most of the screen and the change request follows it. */
+      /* The screen scrolls as one page and the preview keeps most of it; the change request stays pinned to the bottom so it is always in reach. */
       .result-view.mockup-view { height: auto; min-height: calc(100dvh - var(--research-chrome)); }
       .mockup-view .preview-wrap { flex: none; height: max(360px, calc(100dvh - var(--research-chrome) - 200px)); }
-      .regen-panel { grid-template-columns: minmax(0, 1fr); padding: 12px; }
+      .regen-panel { position: sticky; bottom: 0; z-index: 3; background: var(--surface); grid-template-columns: minmax(0, 1fr); padding: 12px; }
       .regen-panel button { justify-self: end; }
     }
     @media (pointer: coarse) {

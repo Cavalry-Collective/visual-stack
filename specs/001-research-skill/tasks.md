@@ -103,7 +103,7 @@ the unit tests pass.
 Research idea. The mock agent ticks progress, adds references and runs
 `sync`. The plane shows them with screenshots, reasons, sources and positions.
 
-- [ ] T014 [US1] Create `e2e/features/research.feature`, with a feature description that says why it is a new flow, and the `@browser` scenario "An idea becomes references on the plane". Put its steps in `e2e/steps/research.steps.mjs`. The scenario covers:
+- [X] T014 [US1] Create `e2e/features/research.feature`, with a feature description that says why it is a new flow, and the `@browser` scenario "An idea becomes references on the plane". Put its steps in `e2e/steps/research.steps.mjs`. The scenario covers:
   - An empty Research idea is refused.
   - Half-typed text survives a reload, restored silently. This is the suite's one reload check.
   - Research idea sends `request.kind` `research` with the brief, and `sync` moves the attachment.
@@ -114,28 +114,28 @@ Research idea. The mock agent ticks progress, adds references and runs
   - The 中文 variant: switching the language re-renders the scratchpad and the plane in Chinese and saves `lang: "zh"`. This is the suite's one language check.
 
   Run it and confirm it fails.
-- [ ] T015 [US1] Build the scratchpad screen in `plugins/vstack/skills/research/assets/board.html`:
+- [X] T015 [US1] Build the scratchpad screen in `plugins/vstack/skills/research/assets/board.html`:
   - Text, pasted links, and attached images per data-model.md `Brief.text` and `Brief.attachments`, downscaled to at most 1600 px.
   - The unsent draft in `sessionStorage`, restored silently (research.md §4).
   - An empty send is refused (FR-012).
   - Research idea raises `research` and moves `stage` to `researching`.
-- [ ] T016 [US1] Build the research screen in `plugins/vstack/skills/research/assets/board.html`:
+- [X] T016 [US1] Build the research screen in `plugins/vstack/skills/research/assets/board.html`:
   - Steps from data-model.md `Board.progress`.
   - The found list, with name and host from `Board.references`.
   - The `Board.note` line.
   - `Board.problem` with Retry. Retry raises `retry`, and the page hides the problem while that request is pending.
   - The no-results message with Back to the brief.
-- [ ] T017 [US1] Build the plane screen in `plugins/vstack/skills/research/assets/board.html`:
+- [X] T017 [US1] Build the plane screen in `plugins/vstack/skills/research/assets/board.html`:
   - Cards placed from the assets `placements`.
   - Each card shows its first screenshot from the assets, or a placeholder tinted by data-model.md `Reference.tint`, with the name, title, `Reference.why` and the source link.
   - The axis labels from `AXES`.
   - The brief strip with Edit.
   - The title "Rate the N references", where N is the number of references.
-- [ ] T018 [US1] Build Start over in `plugins/vstack/skills/research/assets/board.html`:
+- [X] T018 [US1] Build Start over in `plugins/vstack/skills/research/assets/board.html`:
   - Two presses through `VSShell.armConfirm` (FR-013).
   - Set a new data-model.md `Board.run`, raise `start-over`, reset the owner's keys, empty the agent keys, and clear `sessionStorage` (FR-014, contracts/board-document.md *Ownership*).
-- [ ] T043 [US1] Write *Language* in `plugins/vstack/skills/research/SKILL.md`: read `lang` from the board on every `SENT`, and write every string the board shows in it (FR-074). Product names stay as the product spells them.
-- [ ] T019 [US1] Write *Step 2, Research* in `plugins/vstack/skills/research/SKILL.md`:
+- [X] T043 [US1] Write *Language* in `plugins/vstack/skills/research/SKILL.md`: read `lang` from the board on every `SENT`, and write every string the board shows in it (FR-074). Product names stay as the product spells them.
+- [X] T019 [US1] Write *Step 2, Research* in `plugins/vstack/skills/research/SKILL.md`:
   - Use `web_search` and `browser_capture` to find and capture 4 to 8 references.
   - Write `why`, `x` and `y`, the three question lists and the progress ticks.
   - Follow the capture and sign-in rules in research.md §10. Never enter credentials, sign up or submit forms (FR-025).
@@ -156,7 +156,7 @@ idea.
 references. Rate them on cards and in the dialog, and check the saved votes
 and the meter.
 
-- [ ] T020 [US2] Add the `@browser` scenario "The owner rates the references" to `e2e/features/research.feature`, with steps in `e2e/steps/research.steps.mjs`. The scenario covers:
+- [X] T020 [US2] Add the `@browser` scenario "The owner rates the references" to `e2e/features/research.feature`, with steps in `e2e/steps/research.steps.mjs`. The scenario covers:
   - Rate next opens the first unrated reference.
   - A vote in the dialog advances to the next one.
   - The last vote closes the dialog, the meter reads "6 of 6 rated", and Refine is emphasised.
@@ -167,7 +167,7 @@ and the meter.
   - The document holds data-model.md `Vote.vote` and `Vote.comment`, and `handled` is unchanged.
 
   Run it and confirm it fails.
-- [ ] T021 [US2] Build the reference dialog in `plugins/vstack/skills/research/assets/board.html`:
+- [X] T021 [US2] Build the reference dialog in `plugins/vstack/skills/research/assets/board.html`:
   - The screenshot strip from the assets, with Enlarge.
   - The source link.
   - The vote panel "Would you use this pattern?".
@@ -175,8 +175,8 @@ and the meter.
   - Auto-advance to the next unrated reference.
   - A history entry, so Back closes the dialog.
   - Collapse and reopen.
-- [ ] T022 [US2] Build the card vote controls, the rating meter "N of M rated", and the top-bar actions Rate next, Refine N likes and Refine now in `plugins/vstack/skills/research/assets/board.html`. Votes follow data-model.md `Vote.vote` and `Board.votes`. They are saved through `save()` and raise no request (research.md §3).
-- [ ] T023 [US2] Add the quiet-save rule to `plugins/vstack/skills/research/SKILL.md`. When `request.n <= handled`, the agent runs `sync` and writes nothing in chat.
+- [X] T022 [US2] Build the card vote controls, the rating meter "N of M rated", and the top-bar actions Rate next, Refine N likes and Refine now in `plugins/vstack/skills/research/assets/board.html`. Votes follow data-model.md `Vote.vote` and `Board.votes`. They are saved through `save()` and raise no request (research.md §3).
+- [X] T023 [US2] Add the quiet-save rule to `plugins/vstack/skills/research/SKILL.md`. When `request.n <= handled`, the agent runs `sync` and writes nothing in chat.
 
 **Checkpoint**: US1 and US2 both pass.
 
@@ -190,7 +190,7 @@ and the meter.
 question options. Answer the three questions, edit one, and check the
 document.
 
-- [ ] T024 [US3] Add the `@browser` scenario "The owner narrows the brief" to `e2e/features/research.feature`, with steps in `e2e/steps/research.steps.mjs`. The scenario covers:
+- [X] T024 [US3] Add the `@browser` scenario "The owner narrows the brief" to `e2e/features/research.feature`, with steps in `e2e/steps/research.steps.mjs`. The scenario covers:
   - With likes, question 1 offers the likes.
   - With no likes, question 1 offers `directions`. Use a second Examples row for this.
   - Editing question 2 keeps the answer to question 3.
@@ -198,7 +198,7 @@ document.
   - Build raises `build` with data-model.md `Answer.q`, `Answer.a` and `Answer.custom`, and `stage` becomes `building`.
 
   Run it and confirm it fails.
-- [ ] T025 [US3] Build the questions screen in `plugins/vstack/skills/research/assets/board.html`:
+- [X] T025 [US3] Build the questions screen in `plugins/vstack/skills/research/assets/board.html`:
   - Question 1 options come from the likes as `name · title`, or from data-model.md `Questions.directions` when nothing is liked.
   - Question 2 uses `Questions.audience` and question 3 uses `Questions.action`.
   - Each question accepts a written answer, kept as a draft in `sessionStorage`.
@@ -219,7 +219,7 @@ and download.
 `rounds/round-1.html` and runs `sync`. The mockup shows live. Regenerate,
 step back, and download.
 
-- [ ] T026 [US4] Add the `@browser` scenario "The owner gets a mockup and regenerates it" to `e2e/features/research.feature`, with steps in `e2e/steps/research.steps.mjs`. The scenario covers:
+- [X] T026 [US4] Add the `@browser` scenario "The owner gets a mockup and regenerates it" to `e2e/features/research.feature`, with steps in `e2e/steps/research.steps.mjs`. The scenario covers:
   - The build progress shows while `stage` is `building`.
   - Round 1 shows full width.
   - The frame's sandbox lacks `allow-same-origin`, the CSP meta is present, and the mockup's own script runs inside the frame.
@@ -231,18 +231,18 @@ step back, and download.
   - The phone-width (390 px) variant keeps the comment form and the actions on screen. This is the suite's one viewport check.
 
   Run it and confirm it fails.
-- [ ] T027 [US4] Build the build-progress screen in `plugins/vstack/skills/research/assets/board.html`. It shows while data-model.md `Board.stage` is `building`, over the current round, using the wireframe's build scene driven by `Board.progress`. A `Board.problem` keeps the previous round on screen and offers Retry.
-- [ ] T028 [US4] Build the mockup screen in `plugins/vstack/skills/research/assets/board.html`:
+- [X] T027 [US4] Build the build-progress screen in `plugins/vstack/skills/research/assets/board.html`. It shows while data-model.md `Board.stage` is `building`, over the current round, using the wireframe's build scene driven by `Board.progress`. A `Board.problem` keeps the previous round on screen and offers Retry.
+- [X] T028 [US4] Build the mockup screen in `plugins/vstack/skills/research/assets/board.html`:
   - A `srcdoc` iframe from the assets `rounds`, with the sandbox and CSP from research.md §6.
   - The round title and meta from data-model.md `Round.n`, `Round.name`, `Round.summary` and `Round.comment`.
   - Back to `Round.parent`.
   - The round history menu, which saves `Board.current`.
-- [ ] T029 [US4] Build the regenerate form in `plugins/vstack/skills/research/assets/board.html`:
+- [X] T029 [US4] Build the regenerate form in `plugins/vstack/skills/research/assets/board.html`:
   - "What should change?" with a `sessionStorage` draft.
   - Enter submits, and Shift and Enter add a new line.
   - Regenerate raises `regenerate` with data-model.md `Request.round` and `Request.comment`.
-- [ ] T030 [US4] Build Download HTML in `plugins/vstack/skills/research/assets/board.html`. It saves the embedded round on screen as `vstack-research-<subject>-round-<n>.html`, and the note names the file.
-- [ ] T031 [US4] Write *Step 3, Build and regenerate* in `plugins/vstack/skills/research/SKILL.md`:
+- [X] T030 [US4] Build Download HTML in `plugins/vstack/skills/research/assets/board.html`. It saves the embedded round on screen as `vstack-research-<subject>-round-<n>.html`, and the note names the file.
+- [X] T031 [US4] Write *Step 3, Build and regenerate* in `plugins/vstack/skills/research/SKILL.md`:
   - The inputs: brief, votes, comments, answers and the parent round.
   - One self-contained file per round. Scripts are allowed. Nothing external may load.
   - Write `rounds/round-<n>.html`, add it to `rounds`, set `stage` to `mockup`, and run `sync`.
@@ -261,18 +261,18 @@ step back, and download.
 **Independent Test**: The mock agent seeds the `mockup` stage. Choose each
 hand-off, and check the request and the board's confirmation.
 
-- [ ] T032 [US5] Add the `@browser` scenario "The owner hands the mockup on" to `e2e/features/research.feature`, with steps in `e2e/steps/research.steps.mjs`. The scenario covers:
+- [X] T032 [US5] Add the `@browser` scenario "The owner hands the mockup on" to `e2e/features/research.feature`, with steps in `e2e/steps/research.steps.mjs`. The scenario covers:
   - Continue to Polish raises `handoff` with `to: "polish"` and the current round.
   - The menu's Skip to Visual Stack Review raises `handoff` with `to: "review"`.
   - Escape and a click outside close the menu.
   - After a hand-off, Regenerate still raises a request.
 
   Run it and confirm it fails.
-- [ ] T033 [US5] Build the hand-off split button and menu in `plugins/vstack/skills/research/assets/board.html`:
+- [X] T033 [US5] Build the hand-off split button and menu in `plugins/vstack/skills/research/assets/board.html`:
   - Continue to Polish is the primary action, and Skip to Visual Stack Review is in the menu. Each raises `handoff` with data-model.md `Request.to` and `Request.round`.
   - Keyboard support: ArrowDown opens the menu and Escape closes it.
   - The confirmation note "Polish is starting in {agent}." or "Review is starting in {agent}.", and an error note with Try again when a save fails.
-- [ ] T034 [US5] Write *Step 4, Hand-off* in `plugins/vstack/skills/research/SKILL.md`:
+- [X] T034 [US5] Write *Step 4, Hand-off* in `plugins/vstack/skills/research/SKILL.md`:
   - Copy the round to `handoff/<subject>-round-<n>.html`.
   - For `review`, follow `../review/SKILL.md` on that file.
   - For `polish`, follow `../polish/SKILL.md` with that file as the target, opened by its `file://` URL, with `delivery` set to `build`.

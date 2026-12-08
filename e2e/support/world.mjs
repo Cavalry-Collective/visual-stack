@@ -253,7 +253,8 @@ export class ReviewWorld {
     this.watcher?.kill('SIGTERM')
     this.server?.kill('SIGTERM')
     this.app?.close()
-    fs.rmSync(this.temp, { recursive: true, force: true })
+    // A server killed a moment ago can still be finishing a write into the folder.
+    fs.rmSync(this.temp, { recursive: true, force: true, maxRetries: 5 })
   }
 }
 
