@@ -2530,25 +2530,22 @@ window.VSScrub = (function () {
       const beat = bold ? 90 : 60, blockAt = bold ? 700 : base;
       const columns = [...group.querySelectorAll("article")];
       const panel = group.getBoundingClientRect(), centre = panel.left + panel.width / 2;
-      // Chrome never lets the wheel scroll a preview whose page loaded while its card was inert, so the cards turn inert only once their pages are in.
-      let dealt = false;
-      Promise.all([...group.querySelectorAll("iframe")].map(frame => new Promise(resolve => frame.addEventListener("load", resolve, {once: true}))))
-        .then(() => { if (!dealt) group.inert = true; });
-      const moves = columns.map((column, i) => {
-        if (!bold) return column.animate([{opacity: 0, transform: "translateY(8px)"}, {opacity: 1, transform: "none"}],
-          {duration: base, delay: beat * i, easing: decelerate, fill: "backwards"}).finished;
+      // The cards stay live while they deal. Making them inert, even briefly, can leave Chrome routing the wheel and swipes past their previews afterwards.
+      columns.forEach((column, i) => {
+        if (!bold) { column.animate([{opacity: 0, transform: "translateY(8px)"}, {opacity: 1, transform: "none"}],
+          {duration: base, delay: beat * i, easing: decelerate, fill: "backwards"}); return; }
         const box = column.getBoundingClientRect();
         const dx = centre - (box.left + box.width / 2), top = 28 + 24 * i;
         const total = 730 + 40 * i - beat * i, landed = base / total, spread = (480 + 40 * i - beat * i) / total;
         Object.assign(column.style, {position: "relative", zIndex: i + 1, transformOrigin: "50% 0"});
         column.animate([{opacity: 0, offset: 0}, {opacity: 1, offset: landed}, {opacity: 1, offset: spread}, {opacity: 0, offset: 1}],
           {pseudoElement: "::after", duration: total, delay: beat * i, fill: "backwards"});
-        return column.animate([
+        column.animate([
           {offset: 0, opacity: 0, transform: `translate(${dx}px,${top - 28}px) scale(.8)`, easing: decelerate},
           {offset: landed, opacity: 1, transform: `translate(${dx}px,${top}px) scale(.8)`},
           {offset: spread, opacity: 1, transform: `translate(${dx}px,${top}px) scale(.8)`, easing: standard},
           {offset: 1, opacity: 1, transform: "none"},
-        ], {duration: total, delay: beat * i, fill: "backwards"}).finished.then(() => Object.assign(column.style, {position: "", zIndex: "", transformOrigin: ""}));
+        ], {duration: total, delay: beat * i, fill: "backwards"}).finished.then(() => Object.assign(column.style, {position: "", zIndex: "", transformOrigin: ""}), () => {});
       });
       // The top bar's own mark builds with them, bar by bar, and takes its red block last.
       const mark = document.querySelector("#top .brand .vsmark");
@@ -2558,8 +2555,6 @@ window.VSScrub = (function () {
       mark.querySelector(":scope > rect").animate([{opacity: 0, transform: "translateY(-16px)"}, {opacity: 1, transform: "none"}],
         {duration: fast, delay: blockAt, easing: standard, fill: "backwards"});
       note.animate({opacity: [0, 1]}, {duration: fast, delay: blockAt, easing: standard, fill: "backwards"});
-      const settle = () => { dealt = true; group.inert = false; };
-      Promise.all(moves).then(settle, settle);
     }
     // The finished stack deals the board: the axes draw, then the cards fly from the stack, bottom row first.
     function revealPlane() {
