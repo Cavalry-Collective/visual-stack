@@ -18,32 +18,37 @@ with a comment, download, or hand to Polish or Review. The agreed UI is
 
 ### Session 2026-12-09
 
-The caller asked that the owner not be questioned in this phase. Each answer
-below is the recommended option, applied to the spec. Each is marked
-"Assumed — confirm" until the owner confirms it.
+The owner was not questioned while the spec was written. Each answer below
+was applied as the recommended option, and the owner has since confirmed or
+changed it.
 
 - Q: May a mockup run its own scripts, so tabs, menus and forms work when
   clicked, or is it HTML and CSS only? → A: Scripts are allowed. The preview
   runs isolated from the board, cannot reach the board or its link, and the
-  mockup may make no network request. *Assumed — confirm.* Reason: the brief
+  mockup may make no network request. *Confirmed by the owner.* Reason: the brief
   asks for a mockup the owner can click in place, and an isolated preview
   keeps that safe.
 - Q: Does the chosen mockup stay only in the project's per-machine working
   folder, or is it also saved to a tracked path in the repo? → A: Every round
   stays in the per-machine working folder. Download HTML gives the owner a
   copy, and a hand-off passes the round's file to Polish or Review. Nothing is
-  written to a tracked path unless the owner asks in chat. *Assumed —
-  confirm.* Reason: a tracked file would change the owner's repo without being
+  written to a tracked path unless the owner asks in chat. *Confirmed by the
+  owner.* Reason: a tracked file would change the owner's repo without being
   asked.
 - Q: Should the board read in English only, or in English and Chinese with a
-  switch as Polish does? → A: English only for v1, as in the wireframe. All
-  board copy sits in one place so a second language is a later copy change.
-  *Assumed — confirm.* Reason: a second language doubles the copy and the
-  test matrix for a first release.
+  switch as Polish does? → A: English and Chinese, with the EN / 中文 switch
+  Polish uses. Every board string exists in both languages. The board saves
+  the chosen language in its document, and the agent writes reference
+  reasons, question options, notes and round summaries in that language.
+  *Confirmed by the owner, changed from the assumed English only.* Reason:
+  the owner works in both languages, and Polish already reads in both.
 - Q: When the owner starts over, are the old board's screenshots and rounds
   kept or deleted? → A: Deleted. The two-press confirm is the owner's consent,
-  and the files are per-machine working state. *Assumed — confirm.* Reason:
+  and the files are per-machine working state. *Confirmed by the owner.* Reason:
   kept files would be orphaned with no board to show them.
+- Decided during the wireframe review: reloading restores unsent text and
+  images silently, with no "Draft restored" notice. Start over uses a
+  two-press confirm.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -89,6 +94,9 @@ source links and plane positions, all written by the agent.
    **Start over** and then presses it again, **Then** the board returns to an
    empty scratchpad. A single press only arms the button, and it disarms
    after a few seconds.
+7. **Given** the board, **When** the owner switches the language to 中文,
+   **Then** every board string reads in Chinese, the board saves `lang` as
+   `zh`, and the agent writes what it adds to the board in Chinese.
 
 ---
 
@@ -371,16 +379,21 @@ the board confirms it.
   serves it again for the same idea.
 - **FR-071**: The skill MUST write only inside the project, and send nothing
   beyond what the host's own web tools send.
-- **FR-072**: The board MUST read in English. Its copy MUST sit in one place
-  in the page, so a second language can be added as a copy change.
+- **FR-072**: The board MUST read in English and Chinese, with the shell's
+  EN / 中文 switch. Every board string MUST exist in both languages in one
+  copy table in the page. The board MUST save the chosen language in its
+  document as `lang`.
+- **FR-074**: The agent MUST write the text it shows on the board, such as
+  reference reasons, pattern titles, question options, progress steps, notes,
+  problems and round summaries, in the board's saved `lang`.
 - **FR-073**: The skill MUST be discoverable as a skill of its own, and its
   release MUST be a minor version.
 
 ### Key Entities
 
-- **Research board**: one idea's whole session. It holds the stage, the brief,
-  attached images, references, votes, comments, answers, rounds and any
-  problem to show.
+- **Research board**: one idea's whole session. It holds the stage, the
+  language, the brief, attached images, references, votes, comments, answers,
+  rounds and any problem to show.
 - **Brief**: the owner's idea text, links and attached images.
 - **Reference**: a real product or pattern. It has a name, a pattern title, a
   reason, a source link, screenshots with captions, and a position on the two

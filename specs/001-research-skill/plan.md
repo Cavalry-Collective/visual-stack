@@ -20,6 +20,9 @@ The board is the wireframe at commit `64bfe4f` with these changes:
 
 - The sample data, the embedded Review workspace and the local quick-fix
   screen are removed.
+- Every board string reads in English and Chinese through the shell's EN /
+  中文 switch, as in Polish. The board saves `lang`, and the agent writes in
+  it.
 - Its timed fake progress and local mockup generator are replaced with state
   from the agent.
 
@@ -73,6 +76,8 @@ Artifact.
   blocks external requests.
 - The bridge binds to `127.0.0.1`.
 - Nothing is written outside the project.
+- The board reads in English and Chinese. Its copy sits in one `STR` table of
+  `[en, zh]` pairs.
 - The bridge caps a save at 8 MB, and it stores every version of the document
   in its history. Large binary data therefore never goes into the document.
 

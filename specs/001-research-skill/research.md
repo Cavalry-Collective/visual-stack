@@ -294,12 +294,30 @@ Start over deletes the old files.
 
 ## 13. Copy and language
 
-**Decision**: English only. All board copy goes in one `STR` table near the
-top of the page script, as in Polish's start page. The agent's name comes from
-`window.__VSTACK_HOST__.name`, through a `{agent}` placeholder.
+**Decision**: English and Chinese, as in Polish.
 
-**Rationale**: This applies clarification 3, and keeps a second language a
-copy change.
+- The language switch is the shell's EN / 中文 control. The page listens
+  with `VSShell.onLang` and re-renders the current screen.
+- All board copy goes in one `STR` table near the top of the page script.
+  Each entry is a pair, `[en, zh]`, as in Polish's start page.
+- The agent's name comes from `window.__VSTACK_HOST__.name`, through an
+  `{agent}` placeholder.
+- The page writes `lang`, `en` or `zh`, into the document on every save. A
+  language switch alone also saves, so the agent knows the language before
+  the next request.
+- The agent writes every string it shows on the board in the saved `lang`.
+  A reference's product name stays as the product spells it.
+
+**Rationale**: The owner confirmed English and Chinese (clarification 3).
+Polish's start page and report already read in both, through the same shell
+switch, so the board matches them.
+
+**Alternatives considered**:
+
+- English only, with a later copy change. The owner rejected it.
+- Agent text stored in both languages, as Polish's report does. The research
+  text is written once per run, and a language switch mid-run is rare, so the
+  agent writes one language and the page labels stay bilingual.
 
 ## 14. What leaves the wireframe
 

@@ -28,6 +28,7 @@ stages.
 | `subject` | string | start | A slug of up to 40 characters, `[a-z0-9-]` |
 | `run` | string | start, page on Start over | A random id. The two `run` values must match for `sync` to merge |
 | `stage` | enum | both, by transition | See *Stages* below |
+| `lang` | `en` or `zh` | page | The language the board shows. The agent writes its text in this language |
 | `brief` | Brief | page | |
 | `request` | Request | page | `n` only increases |
 | `handled` | integer | agent | The last `request.n` the agent acted on |

@@ -7,7 +7,7 @@ This file defines the JSON that the board page and the agent exchange through
 
 | Keys | Written by | How |
 |---|---|---|
-| `brief`, `votes`, `answers`, `current`, `request`, `run` (on Start over) | Page | `POST /save` of the whole document |
+| `lang`, `brief`, `votes`, `answers`, `current`, `request`, `run` (on Start over) | Page | `POST /save` of the whole document |
 | `progress`, `references`, `note`, `questions`, `rounds`, `problem`, `handled`, `assets` | Agent | `<subject>/work.json`, then `research.mjs sync` |
 | `stage` | Both | The page makes the moves it starts. `sync` makes the moves to `rating` and `mockup` |
 | `version`, `subject` | `research.mjs start` | Once |
@@ -26,6 +26,7 @@ overwrite from a stale page copy is repaired on the next run.
   "subject": "client-portal",
   "run": "k3v9q2",
   "stage": "mockup",
+  "lang": "en",
   "brief": {
     "text": "A portal where agency clients see project progress and approve work.",
     "attachments": [{ "name": "whiteboard.jpg", "file": "attachments/3f9a1c2e.jpg" }]
@@ -111,7 +112,7 @@ finishes the request.
 
 | `request.kind` | Agent action |
 |---|---|
-| `research` | Run `sync` to move any attachments out of the document. Research, ticking `progress` and adding to the found list as you go. Capture, write `questions`, set `stage: "rating"` in `work.json`, and run `sync`. Set `handled` |
+| `research` | Write every board string in `lang`. Run `sync` to move any attachments out of the document. Research, ticking `progress` and adding to the found list as you go. Capture, write `questions`, set `stage: "rating"` in `work.json`, and run `sync`. Set `handled` |
 | `build` | Build round 1 into `rounds/round-1.html`. Add it to `rounds`, set `stage: "mockup"`, and run `sync`. Set `handled` |
 | `regenerate` | Build round N+1 from `request.round` with `request.comment`. Then continue as for `build` |
 | `retry` | Repeat the step that set `problem`. Clear `problem` in `work.json` |

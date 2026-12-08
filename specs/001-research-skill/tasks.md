@@ -63,7 +63,7 @@ story builds on.
 - [ ] T008 Create `plugins/vstack/skills/research/assets/board.html` from `wireframes/research-reference-board.html`:
   - Remove every part in research.md §14.
   - Add the empty assets block `<script type="application/json" id="research-assets">{"revision":""}</script>`.
-  - Move all copy into one `STR` table, with `{agent}` filled from `window.__VSTACK_HOST__`.
+  - Move all copy into one `STR` table of `[en, zh]` pairs, as in `plugins/vstack/skills/polish/assets/review-start.html`, with `{agent}` filled from `window.__VSTACK_HOST__`.
   - Register the page in `PAGES` in `plugins/vstack/lib/build-shell.mjs`.
   - Run `node plugins/vstack/lib/build-shell.mjs stamp`, then `check`.
 - [ ] T009 Wire the board to the bridge in `plugins/vstack/skills/research/assets/board.html`:
@@ -75,6 +75,11 @@ story builds on.
   - Route screens from data-model.md `Board.stage`, and save `stage` and `Board.current` on Back moves.
   - Key the other-tab notice by the document name.
   - Without a bridge, render the embedded `snapshot` read-only.
+- [ ] T042 Add the language switch to `plugins/vstack/skills/research/assets/board.html` (FR-072):
+  - Write every board string in Chinese beside its English in the `STR` table.
+  - Re-render the current screen on `VSShell.onLang`, keeping drafts, focus and the open dialog.
+  - Save data-model.md `Board.lang` on every save, and on a language switch alone.
+  - Open in the saved `lang` when the document has one.
 - [ ] T010 [P] Extend `startReportServer` in `e2e/support/world.mjs` to take a `tool` option and keep `polish` as the default. Add a research start helper that runs `research.mjs start`, then serves `<subject>.json` with `--tool research`.
 - [ ] T011 [P] Add the mock agent's research surface to `e2e/support/mock-agent.mjs`: `writeWork(world, patch)`, which merges into `<subject>/work.json`, and `sync(world)`, which runs `research.mjs sync` and returns its exit code and output. Add a helper that writes tiny PNG fixtures into the scenario's temp folder.
 - [ ] T012 [P] Run the new unit file in CI and list it in the docs. Add a step to `.github/workflows/ci.yml`, and add the command to the test list in `CLAUDE.md` *Commands* and in `CONTRIBUTING.md`.
@@ -106,6 +111,7 @@ Research idea. The mock agent ticks progress, adds references and runs
   - The plane shows every reference in its quadrant with no overlap.
   - Stopping the server and serving the board again reopens it on the plane (FR-070). This is the suite's one resume check.
   - Start over needs two presses. After the mock agent's `start --fresh`, `<subject>/` is empty.
+  - The 中文 variant: switching the language re-renders the scratchpad and the plane in Chinese and saves `lang: "zh"`. This is the suite's one language check.
 
   Run it and confirm it fails.
 - [ ] T015 [US1] Build the scratchpad screen in `plugins/vstack/skills/research/assets/board.html`:
@@ -128,6 +134,7 @@ Research idea. The mock agent ticks progress, adds references and runs
 - [ ] T018 [US1] Build Start over in `plugins/vstack/skills/research/assets/board.html`:
   - Two presses through `VSShell.armConfirm` (FR-013).
   - Set a new data-model.md `Board.run`, raise `start-over`, reset the owner's keys, empty the agent keys, and clear `sessionStorage` (FR-014, contracts/board-document.md *Ownership*).
+- [ ] T043 [US1] Write *Language* in `plugins/vstack/skills/research/SKILL.md`: read `lang` from the board on every `SENT`, and write every string the board shows in it (FR-074). Product names stay as the product spells them.
 - [ ] T019 [US1] Write *Step 2, Research* in `plugins/vstack/skills/research/SKILL.md`:
   - Use `web_search` and `browser_capture` to find and capture 4 to 8 references.
   - Write `why`, `x` and `y`, the three question lists and the progress ticks.
@@ -294,12 +301,12 @@ hand-off, and check the request and the board's confirmation.
 
 - Setup (T001 to T003) has no dependencies. T002 and T003 run in parallel
   after T001, or alongside it.
-- Foundational (T004 to T013) depends on T001:
+- Foundational (T004 to T013, and T042) depends on T001:
   - T004 comes before T005, then T006 and T007.
-  - T008 comes before T009.
+  - T008 comes before T009, then T042.
   - T010, T011 and T012 run in parallel with the CLI and page work.
   - T013 depends on T002.
-- US1 (T014 to T019) depends on the whole Foundational phase.
+- US1 (T014 to T019, and T043) depends on the whole Foundational phase.
 - US2 depends on US1's plane (T017).
 - US3 depends on US2's votes (T022).
 - US4 depends on US3's Build action (T025) for the full flow. Its scenario
