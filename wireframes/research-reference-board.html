@@ -3419,7 +3419,7 @@ window.VSScrub = (function () {
       round.comments ||= {};
       if (!round.options[openMockup]) openMockup = null;
       output = selectedOutput();
-      const back = round.parent === null ? backButton : `<button type="button" class="btn" data-back aria-label="Back to round ${round.parent + 1}">← Round ${round.parent + 1}</button>`;
+      const back = round.parent === null ? "" : `<button type="button" class="btn" data-back aria-label="Back to round ${round.parent + 1}">← Round ${round.parent + 1}</button>`;
       const roundBar = rounds.length > 1 ? `<nav class="variant-bar" aria-label="Rounds"><label>Round ${roundPile()}<select id="round">${rounds.map((r,i)=>`<option value="${i}" ${roundIndex===i?"selected":""}>${esc(roundLabel(r, i))}</option>`).join("")}</select></label></nav>` : "";
       screen("HTML mockup",`<section class="result-view decide">${pageHead(back, `Keep or discard the ${round.options.length} mockups`, `<span class="decide-count"></span><p class="page-sub">Keep what works. Your choices and comments shape the next round.</p>${carriedLine(round)}`)}${roundBar}
         <div class="open-bar" hidden></div><div class="mockup-decide">${round.options.map(mockupCard).join("")}</div><iframe sandbox="${MOCKUP_SANDBOX}" title="Generated HTML mockup" hidden></iframe>${roundStack()}</section>`);
