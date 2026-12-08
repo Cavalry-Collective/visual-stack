@@ -1065,8 +1065,19 @@
     .gallery-detail > .detail-head, .gallery-detail > .gallery-footer { flex: none; }
     /* Every screenshot of the reference at once, side by side, each kept whole at its own shape. */
     /* All shots share one height: what the dialog leaves after its heading and controls (about 420px), or less when their widths at that height would not fit the row. */
-    .gallery-detail .screen-strip { --ratio-sum: 4.8; --shot-count: 3; position: relative; flex: none; container-type: inline-size; display: flex; justify-content: center; gap: 12px; margin: 0; padding: 8px 0 0; list-style: none; }
-    .screen-shot { --ratio: 1.6; --shot-h: min(clamp(140px, 100dvh - var(--research-chrome) - 450px, 536px), (100cqw - (var(--shot-count) - 1) * 12px) / var(--ratio-sum)); flex: 0 0 calc(var(--ratio) * var(--shot-h)); min-width: 0; display: flex; flex-direction: column; gap: 6px; margin: 0; }
+    .strip-frame { position: relative; flex: none; display: flex; flex-direction: column; min-height: 0; }
+    .gallery-detail .screen-strip { --ratio-sum: 4.8; --shot-count: 3; position: relative; flex: none; container-type: inline-size; display: flex; justify-content: safe center; gap: 12px; margin: 0; padding: 8px 0 12px; list-style: none; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: 4px; overscroll-behavior-x: contain; }
+    .screen-shot { scroll-snap-align: start; }
+    /* Fades at an edge with more screenshots past it, plus a step button, make the overflow plain. */
+    .strip-frame::before, .strip-frame::after { content: ""; position: absolute; z-index: 2; top: 0; bottom: 12px; width: 72px; pointer-events: none; opacity: 0; transition: opacity var(--duration-fast) var(--ease-standard); }
+    .strip-frame::before { left: 0; background: linear-gradient(to right, var(--surface), transparent); }
+    .strip-frame::after { right: 0; background: linear-gradient(to left, var(--surface), transparent); }
+    .strip-frame[data-more-before]::before, .strip-frame[data-more-after]::after { opacity: 1; }
+    .strip-step { position: absolute; z-index: 3; top: calc(50% - 26px); width: 40px; height: 40px; padding: 0; border: 1px solid var(--line-2); border-radius: 50%; background: var(--surface); box-shadow: var(--shadow); color: var(--ink); font: 500 24px/1 var(--font); }
+    .strip-step[data-strip="-1"] { left: 8px; }
+    .strip-step[data-strip="1"] { right: 8px; }
+    .strip-step[hidden] { display: none; }
+    .screen-shot { --ratio: 1.6; --shot-h: clamp(220px, 100dvh - var(--research-chrome) - 450px, 536px); flex: 0 0 calc(var(--ratio) * var(--shot-h)); min-width: 0; display: flex; flex-direction: column; gap: 6px; margin: 0; }
     /* A zoomed shot takes the controls' room too; the same click or Escape brings them back. */
     .screen-shot[data-zoomed] { --shot-h: min(100dvh - var(--research-chrome) - 300px, 100cqw / var(--ratio)); }
     .gallery-detail:has(.screen-shot[data-zoomed]) .gallery-footer { display: none; }
@@ -1108,7 +1119,11 @@
     @media (max-width: 650px) {
       #detail .gallery-detail { height: 100%; }
       /* The screenshots stack and the picture area scrolls, so the rating controls stay on screen. */
-      .gallery-detail .screen-strip { flex: 1 1 0; min-height: 120px; container-type: normal; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; }
+      .strip-frame { flex: 1 1 0; }
+      .gallery-detail .screen-strip { flex: 1 1 0; min-height: 120px; container-type: normal; flex-direction: column; justify-content: flex-start; overflow: hidden auto; scroll-snap-type: none; overscroll-behavior: contain; }
+      .strip-frame::before, .strip-frame::after { left: 0; right: 0; width: auto; height: 56px; }
+      .strip-frame::before { top: 0; bottom: auto; background: linear-gradient(to bottom, var(--surface), transparent); }
+      .strip-frame::after { top: auto; bottom: 0; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 6px; background: linear-gradient(to top, var(--surface) 30%, transparent); content: "More screenshots ↓"; color: var(--ink-2); font: 500 12px/1 var(--font); }
       .screen-shot, .screen-shot[data-zoomed] { flex: none; }
       /* Full height on a phone: the dialog covers the whole chrome, which takes a second line for the board's Refine. */
       .plane #detail:not(:empty) { inset: 0; z-index: 60; }
@@ -2832,6 +2847,25 @@ window.VSScrub = (function () {
       const shots = [...strip.children];
       strip.style.setProperty("--shot-count", shots.length);
       strip.style.setProperty("--ratio-sum", shots.reduce((sum, shot) => sum + Number(getComputedStyle(shot).getPropertyValue("--ratio")), 0));
+      const frame = strip.closest(".strip-frame");
+      if (!frame) return;
+      // The screenshots keep a readable size and scroll; the frame says when more sit past either edge.
+      const showEdges = () => {
+        const across = getComputedStyle(strip).flexDirection === "row";
+        const start = across ? strip.scrollLeft : strip.scrollTop;
+        const room = across ? strip.scrollWidth - strip.clientWidth : strip.scrollHeight - strip.clientHeight;
+        frame.toggleAttribute("data-more-before", start > 2);
+        frame.toggleAttribute("data-more-after", start < room - 2);
+        frame.querySelectorAll("[data-strip]").forEach(step => { step.hidden = !across || (step.dataset.strip === "1" ? start >= room - 2 : start <= 2); });
+      };
+      if (!strip.dataset.edges) {
+        strip.dataset.edges = "1";
+        strip.addEventListener("scroll", showEdges, {passive: true});
+        new ResizeObserver(showEdges).observe(strip);
+        frame.querySelectorAll("[data-strip]").forEach(step => step.addEventListener("click", () =>
+          strip.scrollBy({left: Number(step.dataset.strip) * strip.clientWidth * 0.8, behavior: motionAllowed() ? "smooth" : "auto"})));
+      }
+      showEdges();
     }
     // One screenshot across the picture area, or all of them again.
     function zoomShot(shot) {
@@ -2871,7 +2905,7 @@ window.VSScrub = (function () {
       const panel = document.querySelector("#detail");
       panel.innerHTML = `<section class="detail gallery-detail" role="dialog" aria-modal="true" aria-labelledby="product-title" data-vote="${votes[active] || ""}">
         <div class="detail-head"><div><p class="detail-overline"><small class="detail-source">${name}</small><a href="${source || url}" target="_blank" rel="noopener">Source ↗</a></p><div class="detail-title"><h3 id="product-title">${title}</h3><small class="detail-progress">${ratedCount()} of ${refs.length} rated</small></div></div><button data-back class="close-detail" aria-label="Close" title="Close"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button></div>
-        <ul class="screen-strip" aria-label="Screenshots">${frames.map((f, i)=>`<li class="screen-shot"${shotRatios.has(`${active}:${i}`) ? ` style="--ratio:${shotRatios.get(`${active}:${i}`)}"` : ""}><button type="button" data-zoom aria-pressed="false" aria-label="Enlarge: ${esc(f.caption)}"><img alt="${esc(f.caption)}" src="${f.image}"></button><span class="figcaption">${esc(f.caption)}</span></li>`).join("")}</ul>
+        <div class="strip-frame"><button type="button" class="strip-step" data-strip="-1" aria-label="Previous screenshots" hidden>‹</button><ul class="screen-strip" aria-label="Screenshots" tabindex="0">${frames.map((f, i)=>`<li class="screen-shot"${shotRatios.has(`${active}:${i}`) ? ` style="--ratio:${shotRatios.get(`${active}:${i}`)}"` : ""}><button type="button" data-zoom aria-pressed="false" aria-label="Enlarge: ${esc(f.caption)}"><img alt="${esc(f.caption)}" src="${f.image}"></button><span class="figcaption">${esc(f.caption)}</span></li>`).join("")}</ul><button type="button" class="strip-step" data-strip="1" aria-label="More screenshots" hidden>›</button></div>
         <div class="gallery-footer"><section class="vote-panel" aria-labelledby="vote-question"><h4 id="vote-question">Would you use this pattern?</h4><div class="vote-note"><label for="reason">Optional comment</label><textarea id="reason" placeholder="Optional comment: what stood out?">${esc(notes[active]||"")}</textarea><small id="reason-status" role="status"></small></div>${rateGroup(active, 20, true)}<p class="vote-announce" role="status"></p></section></div></section>`;
       panel.querySelectorAll(".screen-shot img").forEach((img, i) => {
         const key = `${active}:${i}`;
