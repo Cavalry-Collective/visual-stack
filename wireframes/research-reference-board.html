@@ -609,8 +609,8 @@
     .under-sheet.far { transform: translateY(16px) scaleX(.95); }
     .settle-ink { position: absolute; inset: -1px; background: var(--ink); border-radius: inherit; opacity: 0; pointer-events: none; }
     /* Under the whole chrome, whose height changes with the screen; the shell places banners under a 46px bar. */
-    #restored { top: calc(var(--research-chrome) + 8px); }
-    #restored .btn.armed { background: var(--brand); border-color: var(--brand); color: #fff; }
+    /* Start over arms on the first press; the armed state is red so the second press reads as the destructive one. */
+    #restart.armed { background: var(--brand); border-color: var(--brand); color: #fff; }
     /* The selector outranks the inline error style that [role="alert"] carries. Sticky above the reference dialog (z-index 10) so an open dialog cannot hide it. */
     .other-tab[role="alert"] { position: sticky; top: calc(var(--research-chrome) + 8px); z-index: 20; margin: 8px 12px; padding: 12px 16px; border: 1px solid var(--brand-line); border-radius: var(--radius); background: var(--brand-soft); color: var(--ink); }
     .other-tab p { margin: 0 0 8px; font: 400 14px/1.5 var(--font); }
@@ -689,9 +689,8 @@
     @media(max-width:740px){#app .conversation{display:flex;flex-direction:column}.direction-board{padding:12px 16px}.direction-board h3{margin-bottom:8px}.direction-cards{display:flex;overflow-x:auto}.direction-cards figure{min-width:114px}.direction-cards .study{height:46px}.questions{padding:16px;border-left:0;flex:1}.variant-bar{padding:6px;gap:4px}.variant-bar [role=group]{order:3;width:100%}}
     #detail .gallery-detail{width:min(1240px,100%);padding:clamp(14px,2vw,28px);background:var(--surface);display:grid;gap:12px}
     .gallery-detail .detail-head{margin:0;align-items:flex-start}.gallery-detail h3{font:700 20px/1.25 var(--font);letter-spacing:-.01em;margin:2px 0}
-    .gallery-feedback button svg{vertical-align:middle}
-    .gallery-footer{display:flex;align-items:flex-start;justify-content:space-between;gap:20px}.gallery-feedback [role=group]{display:flex;align-items:center;gap:8px}.gallery-feedback button{min-width:44px}.gallery-context p{margin:8px 0 0;color:var(--ink-3);font:400 14px/1.5 var(--font)}.gallery-feedback{text-align:right;min-width:112px}.gallery-feedback [role=group]{justify-content:flex-end}.gallery-feedback button[aria-pressed=true]{background:var(--brand-soft);border-color:var(--brand)}.gallery-feedback summary{padding-block:7px;font:500 14px/1.25 var(--font);cursor:pointer}.gallery-feedback textarea{width:min(260px,100%);min-height:56px}
-    @media(max-width:650px){#detail .gallery-detail{padding:12px;gap:8px}.gallery-footer{flex-wrap:wrap;gap:8px}.gallery-context{width:100%}.gallery-feedback{margin-left:auto}}
+    .gallery-footer{display:flex;flex-direction:column;gap:8px}.vote-panel summary{padding-block:4px;font:500 14px/1.25 var(--font);color:var(--ink-2);cursor:pointer}.vote-panel textarea{width:100%;min-height:56px}
+    @media(max-width:650px){#detail .gallery-detail{padding:12px;gap:8px}.gallery-footer{gap:8px}}
   </style>
   <style>
     /* vstack:shell css */
@@ -962,25 +961,21 @@
     .research-progress { height: var(--research-rail); }
     .research-progress ol { height:100%; align-content:center; }
     body { font-variant-numeric:tabular-nums; -webkit-font-smoothing:antialiased; }
-    .gallery-feedback [role=group], .variant-bar [role=group] {
+    .rate-group, .variant-bar [role=group] {
       display:inline-flex; align-items:stretch; gap:0; overflow:auto;
       border:1px solid var(--line-2); border-radius:var(--control-radius); background:var(--surface); box-shadow:var(--shadow);
     }
-    .gallery-feedback [role=group] button, .variant-bar [role=group] button {
+    .rate-group button, .variant-bar [role=group] button {
       display:inline-flex; align-items:center; justify-content:center; border:0; border-radius:0;
       border-inline-end:1px solid var(--line-2); background:transparent; color:var(--ink-2); font-weight:500;
     }
-    .gallery-feedback [role=group] button:last-child, .variant-bar [role=group] button:last-child { border-inline-end:0; }
-    .gallery-feedback [data-reaction="More like this"][aria-pressed=true] { background:var(--ok);color:var(--surface); }
-    .gallery-feedback [data-reaction="Less like this"][aria-pressed=true] { background:var(--ink-2);color:var(--surface); }
+    .rate-group button:last-child, .variant-bar [role=group] button:last-child { border-inline-end:0; }
+    .rate-group [data-reaction="More like this"][aria-pressed=true] { background:var(--ok);color:var(--surface); }
+    .rate-group [data-reaction="Less like this"][aria-pressed=true] { background:var(--ink-2);color:var(--surface); }
     .variant-bar [role=group] [aria-pressed=true] { background:var(--ink);color:var(--surface); }
-    .gallery-feedback [role=group] button:focus-visible,.variant-bar [role=group] button:focus-visible { outline-offset:-3px; }
+    .rate-group button:focus-visible,.variant-bar [role=group] button:focus-visible { outline-offset:-3px; }
     .gallery-detail .detail-source,.questions>.muted { font:500 12px/1.25 var(--mono);color:var(--ink-3);letter-spacing:.06em;text-transform:uppercase; }
     @media(max-width:520px){.research-progress ol{padding-inline:10px}}
-    .pile { display: inline-flex; flex-direction: column-reverse; gap: 2px; width: 30px; }
-    .pile i { position: relative; height: 5px; border-radius: 1px; background: var(--line-2); overflow: hidden; }
-    .pile i.on { background: var(--ink); }
-    .pile i.top::after { content: ""; position: absolute; top: 0; bottom: 0; right: 0; width: 26%; background: var(--brand); }
     /* The brief and the sample notice stay above the board, so references can be checked against what was asked. */
     .plane-brief { flex: none; display: flex; align-items: center; gap: 12px; padding: 8px clamp(10px, 2vw, 28px); background: var(--surface); border-bottom: 1px solid var(--line); }
     .plane-brief > b { flex: none; color: var(--ink-3); font: 500 12px/1.25 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
@@ -1071,7 +1066,7 @@
     /* Every screenshot of the reference at once, side by side, each kept whole at its own shape. */
     /* All shots share one height: what the dialog leaves after its heading and controls (about 420px), or less when their widths at that height would not fit the row. */
     .gallery-detail .screen-strip { --ratio-sum: 4.8; --shot-count: 3; position: relative; flex: none; container-type: inline-size; display: flex; justify-content: center; gap: 12px; margin: 0; padding: 8px 0 0; list-style: none; }
-    .screen-shot { --ratio: 1.6; --shot-h: min(clamp(140px, 100dvh - var(--research-chrome) - 420px, 536px), (100cqw - (var(--shot-count) - 1) * 12px) / var(--ratio-sum)); flex: 0 0 calc(var(--ratio) * var(--shot-h)); min-width: 0; display: flex; flex-direction: column; gap: 6px; margin: 0; }
+    .screen-shot { --ratio: 1.6; --shot-h: min(clamp(140px, 100dvh - var(--research-chrome) - 560px, 536px), (100cqw - (var(--shot-count) - 1) * 12px) / var(--ratio-sum)); flex: 0 0 calc(var(--ratio) * var(--shot-h)); min-width: 0; display: flex; flex-direction: column; gap: 6px; margin: 0; }
     /* A zoomed shot takes the controls' room too; the same click or Escape brings them back. */
     .screen-shot[data-zoomed] { --shot-h: min(100dvh - var(--research-chrome) - 300px, 100cqw / var(--ratio)); }
     .gallery-detail:has(.screen-shot[data-zoomed]) .gallery-footer { display: none; }
@@ -1083,18 +1078,36 @@
     /* A pick earns the red block of the mark, on the top edge of the picture area. */
     .gallery-detail .screen-strip::after { content: ""; position: absolute; z-index: 1; top: 2px; right: 28px; width: 56px; height: 12px; border-radius: 2px; background: var(--brand); opacity: 0; transform: translateX(28px); pointer-events: none; transition: opacity var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard); }
     .gallery-detail[data-vote="More like this"] .screen-strip::after { opacity: 1; transform: none; transition-duration: var(--duration-base); transition-timing-function: var(--ease-decelerate); }
-    .gallery-feedback [role=group] button { transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard); }
-    .gallery-feedback [role=group] button:hover:not([aria-pressed=true]) { background: var(--surface-2); }
-    .gallery-feedback [role=group] button svg { transition: transform var(--duration-fast) var(--ease-standard); }
-    .gallery-feedback [role=group] button:active svg { transform: scale(.86); }
-    /* The vote answers in words and offers the next reference, so rating never ends at the far-away Collapse button. */
-    .gallery-feedback { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; text-align: left; }
-    .gallery-feedback .vote-status { margin: 0; font: 500 14px/1.25 var(--font); color: var(--ink-2); }
-    .gallery-feedback details { grid-column: 1 / -1; }
-    .gallery-feedback textarea { width: 100%; margin: 4px 0 0; }
-    .gallery-feedback #reason-status { display: block; min-height: 18px; color: var(--ink-3); font: 500 12px/1.5 var(--font); }
-    #next-ref { grid-column: 1 / -1; }
-    @media (min-width: 651px) { .gallery-feedback { min-width: 260px; } }
+    .rate-group button { transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard); }
+    .rate-group button:hover:not([aria-pressed=true]) { background: var(--surface-2); }
+    .rate-group button svg { transition: transform var(--duration-fast) var(--ease-standard); }
+    .rate-group button:active svg { transform: scale(.86); }
+    /* Voting is the dialog's main action: its own panel under the screenshots, with large equal choices, the outcome and the next reference together. */
+    .vote-panel { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; gap: 12px; padding: 20px 16px; border-radius: var(--radius); background: var(--surface-2); }
+    .vote-panel h4 { margin: 0; font: 700 20px/1.25 var(--font); color: var(--ink); }
+    /* Voting is the dialog's primary action, so its two choices are drawn as large, equal primary-weight buttons. */
+    .vote-panel .rate-group { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: min(100%, 480px); border: 0; box-shadow: none; background: none; overflow: visible; }
+    .vote-panel .rate-group button { min-height: 52px; gap: 8px; border: 2px solid var(--ink); border-radius: var(--radius); background: var(--surface); font: 700 16px/1.25 var(--font); color: var(--ink); }
+    .vote-panel .rate-group button:last-child { border-inline-end: 2px solid var(--ink); }
+    .vote-panel .rate-group button:not([aria-pressed=true]):hover { background: var(--surface-2); }
+    .vote-panel .rate-group [data-reaction="More like this"][aria-pressed=true] { border-color: var(--ok); background: var(--ok); color: var(--surface); }
+    .vote-panel .rate-group [data-reaction="Less like this"][aria-pressed=true] { border-color: var(--ink-2); background: var(--ink-2); color: var(--surface); }
+    /* Screen readers still hear the vote; the pressed button shows it on screen. */
+    .vote-announce { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .detail-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
+    .detail-overline { display: flex; align-items: baseline; gap: 12px; margin: 0; }
+    .detail-overline a { color: var(--brand); font: 500 12px/1.25 var(--font); }
+    @media (pointer: coarse) { .detail-overline a { padding-block: 14px; margin-block: -14px; } }
+    .detail-progress { color: var(--ink-3); font: 500 12px/1.25 var(--font); white-space: nowrap; }
+    /* The comment field is always open, so a note is one click away and reads as invited. */
+    .vote-note { display: grid; gap: 4px; width: min(100%, 480px); text-align: start; }
+    .vote-note label { font: 500 14px/1.25 var(--font); color: var(--ink-2); }
+    .vote-note label span { color: var(--ink-3); font-weight: 400; }
+    .vote-note textarea { min-height: 44px; margin: 0; }
+    .vote-panel textarea { margin: 4px 0 0; }
+    .vote-panel #reason-status { display: block; min-height: 18px; color: var(--ink-3); font: 500 12px/1.5 var(--font); }
+    /* The dialog closes from one icon button in its corner. */
+    .detail-head .close-detail { flex: none; width: var(--control-height); padding: 0; }
     @media (max-width: 650px) {
       #detail .gallery-detail { height: 100%; }
       /* The screenshots stack and the picture area scrolls, so the rating controls stay on screen. */
@@ -1102,7 +1115,7 @@
       .screen-shot, .screen-shot[data-zoomed] { flex: none; }
       /* Full height on a phone: the dialog covers the whole chrome, which takes a second line for the board's Refine. */
       .plane #detail:not(:empty) { inset: 0; z-index: 60; }
-      .gallery-feedback { width: 100%; margin-left: 0; }
+      .vote-panel .rate-group, .vote-note { width: 100%; }
     }
     /* Narrow the brief */
     .conversation legend { padding: 0; max-width: 100%; }
@@ -1336,7 +1349,6 @@
     .page-title { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
     .page-title h2 { min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 20px/1.25 var(--font); letter-spacing: -.01em; color: var(--ink); }
     .page-sub { flex-basis: 100%; display: flex; align-items: center; gap: 8px; margin: 0; font: 400 14px/1.5 var(--font); color: var(--ink-2); }
-    .page-sub .pile { flex: none; }
     #app:has(.scene) { display: flex; flex-direction: column; }
     #app:has(.scene) > .scene { flex: 1; min-height: 0; }
     /* Below 1000px Back keeps only its arrow; its accessible name still says where it goes. */
@@ -1409,13 +1421,48 @@
     :where(textarea, input)::placeholder { color: var(--ink-3); }
     /* Touch: a button keeps its drawn size and its hit box reaches 44px. Controls already 44px on touch, or with their own ::after, are left out. */
     @media (pointer: coarse) {
-      :where(button:not(.btn, .cog, .switch, .seg button, .vs-update button, .variant-bar *, .variant-comparison *, .map-nav *, .tile *, .screen-shot *, .answer-layers *, .round-stack *, .handoff-menu *, .gallery-feedback [role=group] *), .upload) { position: relative; }
-      :where(button:not(.btn, .cog, .switch, .seg button, .vs-update button, .variant-bar *, .variant-comparison *, .map-nav *, .tile *, .screen-shot *, .answer-layers *, .round-stack *, .handoff-menu *, .gallery-feedback [role=group] *), .upload)::after { content: ""; position: absolute; inset: min(0px, calc((100% - 44px) / 2)) 0; }
+      :where(button:not(.btn, .cog, .switch, .seg button, .vs-update button, .variant-bar *, .variant-comparison *, .map-nav *, .tile *, .screen-shot *, .answer-layers *, .round-stack *, .handoff-menu *, .rate-group *, .rating-meter *), .upload) { position: relative; }
+      :where(button:not(.btn, .cog, .switch, .seg button, .vs-update button, .variant-bar *, .variant-comparison *, .map-nav *, .tile *, .screen-shot *, .answer-layers *, .round-stack *, .handoff-menu *, .rate-group *, .rating-meter *), .upload)::after { content: ""; position: absolute; inset: min(0px, calc((100% - 44px) / 2)) 0; }
       .attachment button::after { inset: -10px; }
-      .gallery-feedback [role=group] button { min-height: 44px; }
-      .gallery-feedback summary { padding-block: 13px; }
-      #restored .btn { position: relative; }
-      #restored .btn::after { content: ""; position: absolute; inset: min(0px, calc((100% - 44px) / 2)) 0; }
+      .rate-group button { min-height: 44px; }
+      .vote-panel summary { padding-block: 13px; }
+      .detail-head .close-detail::after { inset: -4px; }
+    }
+    /* Rating is the board's task: the title names it, the meter counts it, and every card can be rated where it sits. */
+    .rating-meter { flex: none; display: inline-flex; align-items: center; gap: 8px; }
+    .rating-meter .meter-segs { display: inline-flex; }
+    .rating-meter .meter-seg { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: var(--control-height-sm); min-height: 0; padding: 0; border: 0; border-radius: 4px; background: transparent; }
+    .rating-meter button.meter-seg:hover { background: var(--line); }
+    .rating-meter .meter-seg i { width: 20px; height: 8px; box-sizing: border-box; border: 1px solid var(--ink-3); border-radius: 2px; transition: background-color var(--duration-fast) var(--ease-standard); }
+    /* A like fills the segment; a dislike fills a thinner one, so shape tells them apart as well as colour. */
+    .rating-meter .meter-seg[data-vote=liked] i { border-color: var(--ok); background: var(--ok); }
+    .rating-meter .meter-seg[data-vote=disliked] i { height: 4px; border-color: var(--ink-3); background: var(--ink-3); }
+    .rating-meter .meter-count { font: 500 14px/1.25 var(--font); color: var(--ink-2); white-space: nowrap; }
+    .rating-meter.complete .meter-count { color: var(--ok); }
+    .rating-meter.complete .meter-count::before { content: "✓ "; }
+    #refine-hint.done { color: var(--ink); font-weight: 500; }
+    .plane .tile .tile-rate { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 7px; padding: 0 4px 6px; background: var(--surface); }
+    .plane .tile[data-vote=disliked] .tile-rate { background: var(--surface-2); }
+    .plane .tile .rate-group { box-shadow: none; }
+    .plane .tile .rate-group button { width: 36px; min-height: var(--control-height-sm); padding: 0; }
+    /* Unrated reads as a quiet open ring, the same mark the phone's name row uses for a reference still to rate. */
+    .plane .tile:not([data-vote]) .vote { padding: 0; border: 0; background: none; color: var(--ink-3); }
+    .plane .tile:not([data-vote]) .vote::before { content: ""; width: 8px; height: 8px; border: 1.5px solid var(--ink-3); border-radius: 50%; box-sizing: border-box; }
+    /* The card a vote moves on to, raised for a beat so its place on the plane is clear. */
+    .plane .field .tile.up-next { z-index: 3; transform: translateY(-4px); outline: 2px solid var(--brand); outline-offset: 2px; }
+    .plane .field .tile.up-next .lift { opacity: 1; }
+    /* Phone: six 44px segments need the head's full width, so the meter and the line under it run beneath Back as well. The count wraps rather than clips. */
+    @media (max-width: 740px) {
+      .plane .page-head { display: grid; grid-template-columns: auto 1fr; column-gap: 8px; }
+      .plane .page-title { display: contents; }
+      .plane .page-head h2 { grid-column: 2; }
+      .plane .page-head .rating-meter, .plane .page-head .page-sub { grid-column: 1 / -1; }
+      .rating-meter { flex-wrap: wrap; row-gap: 0; }
+      .rating-meter .meter-count { font-size: 12px; }
+    }
+    @media (pointer: coarse) {
+      .rating-meter .meter-seg { width: 44px; height: 44px; }
+      .plane .tile .rate-group button { width: 44px; min-height: 44px; }
     }
   </style>
   <div class="vs-chrome">
@@ -1978,7 +2025,6 @@ window.VSScrub = (function () {
   </script>
   <div id="save-status" role="status"></div>
   <main id="app"></main>
-  <div class="banner dark" id="restored" role="status"><span>Draft restored</span><button type="button" class="btn" id="discard-draft">Discard</button><button type="button" class="btn" id="keep-draft">Dismiss</button></div>
   <script id="product-views" type="application/json">
 [
   {
@@ -2208,7 +2254,7 @@ window.VSScrub = (function () {
         read.onsuccess = () => {
           const draft = read.result;
           if (!draft) {pad(); return;}
-          // A reload or a new tab goes straight back to where the draft was; the notice offers the way out.
+          // A reload or a new tab goes straight back to where the draft was; Start over in the top bar is the way out.
           ({brief,photos,votes,notes,answers,replyDrafts,active} = draft);
           customReplies=draft.customReplies || [];
           mockupAnswers=draft.mockupAnswers || "";
@@ -2230,17 +2276,23 @@ window.VSScrub = (function () {
               break;
             default: pad();
           }
-          restored.classList.add("on");
         };
       };
     }
-    const restored = document.querySelector("#restored"), discardDraft = document.querySelector("#discard-draft");
-    VSShell.armConfirm(discardDraft, {
-      arm: () => { discardDraft.textContent = "Press again to discard"; },
-      disarm: () => { discardDraft.textContent = "Discard"; },
-      onConfirm: () => { resetBoard(); VSShell.toast("Draft discarded"); },
-    });
-    document.querySelector("#keep-draft").onclick = () => restored.classList.remove("on");
+    // Every screen with something to lose carries Start over first among its secondary actions, behind the shell's two-press confirm.
+    function withStartOver(name, tools) {
+      const empty = name === "Research scratchpad" && !brief && !photos.length;
+      return empty ? tools : `<button class="btn" id="restart">Start over</button>${tools}`;
+    }
+    function armStartOver() {
+      const button = pageBar.querySelector("#restart");
+      if (!button) return;
+      VSShell.armConfirm(button, {
+        arm: () => { button.textContent = "Press again to start over"; },
+        disarm: () => { button.textContent = "Start over"; },
+        onConfirm: () => { clearInterval(pendingTransition); clearTimeout(pendingTransition); resetBoard(); },
+      });
+    }
     function resetBoard() {
       brief = "";
       photos = [];
@@ -2262,9 +2314,9 @@ window.VSScrub = (function () {
     // tools: the screen's secondary actions, before the shell's cog; primary: its main action, after it, as in the Review workspace.
     function screen(name, html, tools = "", primary = "") {
       stage = name;
-      restored.classList.remove("on");
       paintRail(STEPS[name] ?? 0, name === "Research preview" || name === "Execution preview");
-      pageBar.innerHTML = tools;
+      pageBar.innerHTML = withStartOver(name, tools);
+      armStartOver();
       pagePrimary.innerHTML = primary;
       pageBar.inert = pagePrimary.inert = false;
       app.innerHTML = html;
@@ -2524,7 +2576,7 @@ window.VSScrub = (function () {
       Promise.all(spending).then(() => spent.remove(), () => spent.remove());
     }
     // Editorial positions on the familiar–exploratory and structured–open axes.
-    const positions = [[17, 24], [46, 23], [78, 29], [22, 74], [52, 77], [82, 71]];
+    const positions = [[17, 24], [46, 26], [78, 29], [22, 74], [52, 74], [82, 71]];
     function study(index) {
       const studies = [
         ['plan', '<span class="mini-page"><b>Project plan</b><span class="mini-list"><span>☑ Kickoff</span><span>☑ Research</span><span>□ Design review</span></span></span>'],
@@ -2537,13 +2589,67 @@ window.VSScrub = (function () {
       return `<span class="study study-${studies[index][0]}" aria-hidden="true">${studies[index][1]}</span>`;
     }
     const voteState = (vote) => vote === "More like this" || vote === "Steer" ? "liked" : vote === "Less like this" ? "disliked" : "";
+    // One rating control for the card and the open reference, so a vote reads and toggles the same in both.
+    // labelled: the open reference shows the words beside the thumbs; the card shows the thumbs alone.
+    function rateGroup(index, iconSize, labelled = false) {
+      return `<div role="group" class="rate-group" aria-label="Rate ${refs[index][1]}">${[["More like this", "Like"], ["Less like this", "Dislike"]].map(([reaction, label], i) =>
+        `<button type="button" data-rate="${index}" data-reaction="${reaction}"${labelled ? "" : ` aria-label="${label}" title="${label}"`} aria-pressed="${votes[index] === reaction}">${thumbIcon(i === 1, iconSize)}${labelled ? label : ""}</button>`).join("")}</div>`;
+    }
+    const ratedCount = () => refs.filter((_, i) => voteState(votes[i])).length;
+    const allRated = () => ratedCount() === refs.length;
+    const likedCount = () => refs.filter((_, i) => voteState(votes[i]) === "liked").length;
+    const firstUnrated = () => refs.findIndex((_, i) => !voteState(votes[i]));
+    const refineLabel = (liked) => liked ? `Refine ${liked} like${liked > 1 ? "s" : ""} →` : "Refine selection →";
+    // One segment per reference in plane order; each opens its reference.
+    function ratingMeter() {
+      const segments = refs.map(([, title], i) => {
+        const state = voteState(votes[i]);
+        return `<button type="button" class="meter-seg" data-open="${i}"${state ? ` data-vote="${state}"` : ""} aria-label="${title}, ${state || "not rated"}"><i></i></button>`;
+      }).join("");
+      return `<span class="rating-meter${allRated() ? " complete" : ""}"><span class="meter-segs" role="group" aria-label="Rating progress">${segments}</span><span class="meter-count">${ratedCount()} of ${refs.length} rated</span></span>`;
+    }
+    function ratingHint() {
+      if (!allRated()) return "Like or dislike each one. Your likes shape the three mockups.";
+      const liked = likedCount();
+      return `All ${refs.length} rated. ${liked ? `Refine builds three mockups from your ${liked} like${liked > 1 ? "s" : ""}.` : "Refine asks what should replace them, then builds three mockups."}`;
+    }
+    // Rating every reference is the guided path; once one is liked, Refine stays reachable without finishing.
+    function planeActions() {
+      const liked = likedCount();
+      if (allRated()) return {tools: "", primary: `<button id="refine" class="btn primary" aria-describedby="refine-hint">${refineLabel(liked)}</button>`};
+      return {
+        tools: liked ? '<button id="refine" class="btn" aria-describedby="refine-hint">Refine now</button>' : "",
+        primary: '<button id="rate-next" class="btn primary" aria-describedby="refine-hint">Rate next →</button>',
+      };
+    }
+    // An open reference keeps the board's progress, meter and actions current behind it.
+    function paintProgress() {
+      const meter = document.querySelector(".page-head .rating-meter");
+      if (meter) meter.outerHTML = ratingMeter();
+      const hint = document.querySelector("#refine-hint");
+      if (hint) { hint.textContent = ratingHint(); hint.classList.toggle("done", allRated()); }
+      const {tools, primary} = planeActions();
+      pageBar.innerHTML = withStartOver(stage, tools);
+      armStartOver();
+      pagePrimary.innerHTML = primary;
+    }
+    // One brief pulse when the last reference is rated. Attention only, so it never repeats and reduced motion skips it.
+    function emphasise(button) {
+      if (!button || !motionAllowed()) return;
+      const ring = rootStyle().getPropertyValue("--brand-line").trim();
+      button.animate([
+        {scale: 1, boxShadow: `0 0 0 0 ${ring}`},
+        {scale: 1.06, boxShadow: `0 0 0 6px ${ring}`, offset: .4},
+        {scale: 1, boxShadow: "0 0 0 10px transparent"},
+      ], {duration: motionMs("--duration-slow"), easing: motionEase("--ease-standard")});
+    }
     function referenceCard([name,title,usp,,url,tint], i) {
       const [x,y] = positions[i];
       const vote = voteState(votes[i]);
       // The reason takes the description's place, so the tile keeps its size and its clearance from the axis names.
       const note = notes[i]?.trim();
-      const badge = vote ? `<span class="vote">${vote === "liked" ? "Liked" : "Disliked"}</span>` : "";
-      return `<article class="tile" style="--x:${x}%;--y:${y}%;--tint:${tint}"${vote ? ` data-vote="${vote}"` : ""}><i class="peek" aria-hidden="true"></i><i class="peek" aria-hidden="true"></i><i class="rest" aria-hidden="true"></i><i class="lift" aria-hidden="true"></i><button data-card="${i}" aria-pressed="${active === i}">${study(i)}<strong>${title}</strong>${note ? `<span class="tile-note">${esc(note)}</span>` : `<span class="tile-why">${usp}</span>`}</button><div class="tile-foot"><small>${name}${badge}</small><a href="${url}" target="_blank" rel="noopener">Source ↗</a></div>${vote === "liked" ? '<i class="block" aria-hidden="true"></i>' : ""}</article>`;
+      const state = vote === "liked" ? "Liked" : vote === "disliked" ? "Disliked" : "Not rated";
+      return `<article class="tile" style="--x:${x}%;--y:${y}%;--tint:${tint}"${vote ? ` data-vote="${vote}"` : ""}><i class="peek" aria-hidden="true"></i><i class="peek" aria-hidden="true"></i><i class="rest" aria-hidden="true"></i><i class="lift" aria-hidden="true"></i><button data-card="${i}" aria-pressed="${active === i}">${study(i)}<strong>${title}</strong>${note ? `<span class="tile-note">${esc(note)}</span>` : `<span class="tile-why">${usp}</span>`}</button><div class="tile-rate"><span class="vote">${state}</span>${rateGroup(i, 16)}</div><div class="tile-foot"><small>${name}</small><a href="${url}" target="_blank" rel="noopener">Source ↗</a></div>${vote === "liked" ? '<i class="block" aria-hidden="true"></i>' : ""}</article>`;
     }
     // Which ends of the two axes the liked references lean towards, from their mean position.
     function leanings() {
@@ -2558,16 +2664,10 @@ window.VSScrub = (function () {
     function plane() {
       const oldMap = document.querySelector('.map-scroll');
       const left = oldMap?.scrollLeft || 0, top = oldMap?.scrollTop || 0;
-      const states = Object.values(votes).map(voteState);
-      const liked = states.filter(state => state === "liked").length, disliked = states.filter(state => state === "disliked").length;
-      const total = Object.keys(votes).length, unrated = refs.length - liked - disliked;
-      const hint = liked + disliked
-        ? `${liked} liked · ${disliked} disliked · ${unrated} not rated. ${liked ? "Refine builds three mockups from your likes." : "Refine asks what should replace them, then builds three mockups."}`
-        : "Open a reference and rate it. Likes become the starting point for your mockups.";
-      const pile = Array.from({length: Math.max(3, liked)}, (_, i) => `<i class="${i < liked ? "on" : ""}${i === liked - 1 ? " top" : ""}"></i>`).join("");
+      const {tools, primary} = planeActions();
       const lean = leanings();
       const lit = (end) => lean.includes(end) ? " lit" : "";
-      screen("Reference plane", `<section class="plane">${pageHead(backButton, "Reference plane", `<p class="page-sub"><span class="pile" aria-hidden="true">${pile}</span><span id="refine-hint">${hint}</span></p>`)}<div class="plane-brief"><b>Brief</b><p>${esc(brief) || "Image references"}</p>${photos.map(({url, name}) => `<img src="${url}" alt="${esc(name)}">`).join("")}<button type="button" data-back>Edit</button></div>
+      screen("Reference plane", `<section class="plane">${pageHead(backButton, `Rate the ${refs.length} references`, `${ratingMeter()}<p class="page-sub"><span id="refine-hint"${allRated() ? ' class="done"' : ""}>${ratingHint()}</span></p>`)}<div class="plane-brief"><b>Brief</b><p>${esc(brief) || "Image references"}</p>${photos.map(({url, name}) => `<img src="${url}" alt="${esc(name)}">`).join("")}<button type="button" data-back>Edit</button></div>
         <p class="plane-note">${SAMPLE_NOTE}</p>
         <div class="map-wrap"><div class="map-scroll" tabindex="0" aria-label="Reference map, scroll to explore"><div class="field">
         ${Object.entries(AXES).map(([end, label]) => `<span class="axis-label axis-${end}${lit(end)}">${label}</span>`).join("")}
@@ -2578,8 +2678,7 @@ window.VSScrub = (function () {
           const vote = voteState(votes[i]);
           return `<button type="button" data-locate="${i}"${vote ? ` data-vote="${vote}"` : ""} aria-label="${name}, ${vote || "not rated"}">${vote ? thumbIcon(vote === "disliked", 14) : ""}${name}</button>`;
         }).join('')}</nav></div><div id="detail"></div></section>`,
-        "",
-        `<button id="refine" class="btn primary" aria-describedby="refine-hint" ${total ? "" : "disabled"}>${liked ? `Refine ${liked} like${liked > 1 ? "s" : ""} →` : "Refine selection →"}</button>`);
+        tools, primary);
       const map = document.querySelector('.map-scroll');
       map.scrollTo(left,top);
       map.addEventListener("scroll", pinMapEdges, {passive: true});
@@ -2600,10 +2699,11 @@ window.VSScrub = (function () {
       north.style.left = south.style.left = x + "px";
       west.style.top = east.style.top = y + "px";
     }
-    let voteAtOpen = null;
+    let voteAtOpen = null, completeAtOpen = false, stepping = false;
     function openDetail(index) {
-      if (active !== null) return;
+      if (active !== null || stepping) return;
       active = index;
+      completeAtOpen = allRated();
       // The browser's Back closes the reference instead of leaving the board.
       history.pushState({reference: index}, "");
       detail();
@@ -2618,6 +2718,75 @@ window.VSScrub = (function () {
       plane();
       if (before !== voteState(votes[index])) restack(index, before, leanBefore);
       document.querySelector(`[data-card="${index}"]`)?.focus({preventScroll:true});
+      if (!completeAtOpen && allRated()) emphasise(document.querySelector("#refine"));
+    }
+    function fullyVisible(tile, map) {
+      const box = tile.getBoundingClientRect(), view = map.getBoundingClientRect();
+      return box.left >= view.left && box.right <= view.right && box.top >= view.top && box.bottom <= view.bottom;
+    }
+    const tileFor = (index) => document.querySelector(`.tile:has([data-card="${index}"])`);
+    // The dialog's box as a transform from where it sits now to a tile's box, for the collapse into and the open out of a card.
+    function towardTile(dialog, tile) {
+      const from = dialog.getBoundingClientRect(), to = tile.getBoundingClientRect();
+      return `translate(${to.left - from.left}px, ${to.top - from.top}px) scale(${to.width / from.width}, ${to.height / from.height})`;
+    }
+    // Opacity is the one change reduced motion keeps, so the next reference still arrives rather than appearing.
+    const REDUCED_FADE_MS = 150;
+    // Moving on after a vote collapses the open reference into its card, shows the board with the next card raised, then opens that card,
+    // so the reader sees where each reference sits on the plane and what their vote just changed.
+    async function stepToReference(next) {
+      stepping = true;
+      app.inert = true;
+      const index = active, motion = motionAllowed();
+      const base = motionMs("--duration-base"), standard = motionEase("--ease-standard"), decelerate = motionEase("--ease-decelerate");
+      const panel = document.querySelector("#detail"), dialog = panel.querySelector(".detail");
+      const scrim = {backgroundColor: getComputedStyle(panel).backgroundColor, backdropFilter: getComputedStyle(panel).backdropFilter};
+      const clear = {backgroundColor: "transparent", backdropFilter: "blur(0px)"};
+      const map = document.querySelector(".map-scroll");
+      // The dialog hides the map, so the card it came from can be brought on screen at once and the collapse lands on it.
+      if (!fullyVisible(tileFor(index), map)) tileFor(index).scrollIntoView({block: "center", inline: "center", behavior: "instant"});
+      if (motion) {
+        dialog.style.transformOrigin = "0 0";
+        dialog.style.animation = "none";
+        await Promise.all([
+          dialog.animate([{transform: "none", opacity: 1}, {opacity: 1, offset: .6}, {transform: towardTile(dialog, tileFor(index)), opacity: 0}],
+            {duration: base, easing: standard, fill: "forwards"}).finished,
+          panel.animate([scrim, clear], {duration: base, easing: standard, fill: "forwards"}).finished,
+        ]).catch(() => {});
+      }
+      const before = voteAtOpen?.index === index ? voteState(voteAtOpen.vote) : voteState(votes[index]);
+      const leanBefore = leanings();
+      voteAtOpen = null;
+      active = null;
+      plane();
+      app.inert = true;
+      if (before !== voteState(votes[index])) restack(index, before, leanBefore);
+      const tile = tileFor(next);
+      tile.classList.add("up-next");
+      if (!fullyVisible(tile, document.querySelector(".map-scroll"))) {
+        tile.scrollIntoView({block: "center", inline: "center", behavior: motion ? "smooth" : "instant"});
+        if (motion) await Promise.race([new Promise(resolve => document.querySelector(".map-scroll").addEventListener("scrollend", resolve, {once: true})), sleep(400)]);
+      }
+      tile.querySelector("[data-card]").focus({preventScroll: true});
+      await sleep(motion ? 150 : 300);
+      app.inert = false;
+      stepping = false;
+      // Browser Back during the step has already left the reference, so the board stays closed.
+      if (history.state?.reference === undefined) { tile.classList.remove("up-next"); return; }
+      active = next;
+      history.replaceState({reference: next}, "");
+      detail();
+      tile.classList.remove("up-next");
+      const opened = panel.querySelector(".detail");
+      if (motion) {
+        opened.style.transformOrigin = "0 0";
+        opened.style.animation = "none";
+        opened.animate([{transform: towardTile(opened, tile), opacity: 0}, {opacity: 1, offset: .4}, {transform: "none", opacity: 1}], {duration: base, easing: decelerate});
+        panel.animate([clear, scrim], {duration: base, easing: decelerate});
+      } else {
+        opened.style.animation = "none";
+        panel.animate([{opacity: 0}, {opacity: 1}], {duration: REDUCED_FADE_MS, easing: "linear"});
+      }
     }
     // Uses up the history entry openDetail pushed, so Forward does not reopen the reference.
     function leaveDetail() {
@@ -2643,7 +2812,7 @@ window.VSScrub = (function () {
         const drop = (el, distance) => el?.animate([{opacity: 0, transform: `translateY(-${distance}px)`}, {opacity: 1, transform: "none"}],
           {duration: fast, delay: base, easing: decelerate, fill: "backwards"});
         drop(tile.querySelector(".block"), 14);
-        drop(document.querySelector(".pile .top"), 8);
+        drop(document.querySelector(`.page-head .meter-seg[data-open="${index}"] i`), 8);
         tile.querySelector(".vote").animate({opacity: [0, 1]}, {duration: fast, delay: base, easing: decelerate, fill: "backwards"});
       }
       for (const end of leanings().filter(end => !leanBefore.includes(end))) {
@@ -2680,31 +2849,32 @@ window.VSScrub = (function () {
         if (!votes[index]) return index;
       }
     }
-    function feedbackCopy() {
-      const next = nextUnrated();
-      const vote = voteState(votes[active]);
-      return {
-        status: vote === "liked" ? "Liked. Saved to the board." : vote === "disliked" ? "Disliked. Saved to the board." : "",
-        next: next === undefined ? "Back to board →" : `Next: ${refs[next][0]} →`,
-      };
-    }
     function feedbackState() {
-      const {status, next} = feedbackCopy();
-      document.querySelector(".vote-status").textContent = status;
-      document.querySelector("#next-ref").textContent = next;
+      const vote = voteState(votes[active]), progress = `${ratedCount()} of ${refs.length} rated`;
+      document.querySelector(".vote-announce").textContent = `${vote === "liked" ? "Liked. " : vote === "disliked" ? "Disliked. " : "Vote cleared. "}${progress}`;
+      document.querySelector(".detail-progress").textContent = progress;
       document.querySelector(".gallery-detail").dataset.vote = votes[active] || "";
+    }
+    // A vote in the open reference moves on by itself: a beat to see the pressed choice, then the next unrated card, or the board once all are rated.
+    let advanceTimer;
+    function advanceAfterVote(index) {
+      clearTimeout(advanceTimer);
+      advanceTimer = setTimeout(() => {
+        if (active !== index || stepping) return;
+        const next = nextUnrated();
+        if (next !== undefined) stepToReference(next);
+        else leaveDetail();
+      }, motionAllowed() ? 400 : 250);
     }
     function detail() {
       if (voteAtOpen?.index !== active) voteAtOpen = {index: active, vote: votes[active]};
-      const [name,title,usp,,url] = refs[active];
+      const [name,title,,,url] = refs[active];
       const {frames,source} = galleries[active];
       const panel = document.querySelector("#detail");
-      const copy = feedbackCopy();
       panel.innerHTML = `<section class="detail gallery-detail" role="dialog" aria-modal="true" aria-labelledby="product-title" data-vote="${votes[active] || ""}">
-        <div class="detail-head"><div><small class="detail-source">${name}</small><h3 id="product-title">${title}</h3></div><button data-back aria-label="Collapse reference">Collapse ×</button></div>
+        <div class="detail-head"><div><p class="detail-overline"><small class="detail-source">${name}</small><a href="${source || url}" target="_blank" rel="noopener">Source ↗</a></p><div class="detail-title"><h3 id="product-title">${title}</h3><small class="detail-progress">${ratedCount()} of ${refs.length} rated</small></div></div><button data-back class="close-detail" aria-label="Close" title="Close"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button></div>
         <ul class="screen-strip" aria-label="Screenshots">${frames.map((f, i)=>`<li class="screen-shot"${shotRatios.has(`${active}:${i}`) ? ` style="--ratio:${shotRatios.get(`${active}:${i}`)}"` : ""}><button type="button" data-zoom aria-pressed="false" aria-label="Enlarge: ${esc(f.caption)}"><img alt="${esc(f.caption)}" src="${f.image}"></button><span class="figcaption">${esc(f.caption)}</span></li>`).join("")}</ul>
-        <div class="gallery-footer"><div class="gallery-context"><p>${usp} <a href="${source || url}" target="_blank" rel="noopener">Source ↗</a></p></div>
-        <div class="gallery-feedback"><p class="vote-status" role="status">${copy.status}</p><div role="group" aria-label="Rate ${name}">${["More like this","Less like this"].map((v,i)=>`<button data-reaction="${v}" aria-label="${i?"Thumbs down":"Thumbs up"}" aria-pressed="${votes[active]===v}">${thumbIcon(i===1)}</button>`).join("")}</div><details ${notes[active]?"open":""}><summary>Optional comment</summary><textarea id="reason" aria-label="Optional comment on ${name}" placeholder="What stood out?">${esc(notes[active]||"")}</textarea><small id="reason-status" role="status"></small></details><button type="button" class="primary" id="next-ref">${copy.next}</button></div></div></section>`;
+        <div class="gallery-footer"><section class="vote-panel" aria-labelledby="vote-question"><h4 id="vote-question">Would you use this pattern?</h4><div class="vote-note"><label for="reason">Comment <span>optional</span></label><textarea id="reason" placeholder="What stood out? Your notes shape the mockups.">${esc(notes[active]||"")}</textarea><small id="reason-status" role="status"></small></div>${rateGroup(active, 20, true)}<p class="vote-announce" role="status"></p></section></div></section>`;
       panel.querySelectorAll(".screen-shot img").forEach((img, i) => {
         const key = `${active}:${i}`;
         if (!shotRatios.has(key)) img.decode().then(() => {
@@ -2716,7 +2886,7 @@ window.VSScrub = (function () {
       fitStrip(panel.querySelector(".screen-strip"));
       for (const sibling of panel.parentElement.children) if (sibling !== panel) sibling.inert = true;
       pageBar.inert = pagePrimary.inert = true;
-      panel.querySelector("[data-back]").focus({preventScroll:true});
+      panel.querySelector(".vote-panel [data-reaction]").focus({preventScroll:true});
     }
     app.addEventListener("keydown",e => {
       const dialog = e.target.closest('[role="dialog"]');
@@ -3002,6 +3172,8 @@ window.VSScrub = (function () {
     let previewObserver;
     // Each preview lays out at a real page width and is scaled into its column, so a split layout shows as a split.
     function fitPreviews(group) {
+      // The observer can still report once after Start over has taken the Compare cards away.
+      if (!group.isConnected) return;
       const width = Math.min(960, document.querySelector(".result-view").clientWidth);
       group.querySelectorAll(".preview-slot").forEach(slot => {
         slot.style.setProperty("--preview-width", width + "px");
@@ -3171,7 +3343,7 @@ window.VSScrub = (function () {
       const back = round.parent === null ? backButton : `<button type="button" class="btn" data-back aria-label="Back to round ${round.parent + 1}">← Round ${round.parent + 1}</button>`;
       screen("HTML mockup",`<section class="result-view">${pageHead(back, "Your mockups")}<nav class="variant-bar" aria-label="Design alternatives"><label>Round ${roundPile()}<select id="round">${rounds.map((r,i)=>`<option value="${i}" ${roundIndex===i?"selected":""}>${esc(roundLabel(r, i))}</option>`).join("")}</select></label><div role="group" aria-label="Pick a mockup">${round.options.map((option,i)=>`<button data-variant="${i}" aria-pressed="${round.selected===i}"><i style="background:${palette[option.tone][0]}"></i>${esc(option.name)}</button>`).join("")}</div><button id="compare-three" aria-expanded="false">Compare all 3</button><button id="branch" aria-expanded="false" aria-controls="vary">${esc(branchLabel(round))}</button></nav>${varyForm(round)}${appliedLine(round)}
         <iframe sandbox title="Generated HTML mockup"></iframe>${roundStack()}</section>`,
-        `<button class="btn" id="restart">Start over</button><button class="btn" id="download">Download HTML</button>`,
+        `<button class="btn" id="download">Download HTML</button>`,
         `<div class="split"><button class="btn primary" id="polish">Continue to Polish</button><button class="btn primary caret" id="routes" aria-label="More handoff options" aria-haspopup="menu" aria-expanded="false">▾</button><div class="handoff-menu" role="menu" hidden><button role="menuitem" id="review">Skip to Visual Stack Review ↗</button></div></div><div id="handoff" role="alert"></div>`);
       mainPreview().srcdoc=output;
       if(compareFirst) openCompare();
@@ -3242,7 +3414,7 @@ window.VSScrub = (function () {
         e.preventDefault();
         openHandoffMenu();
       }
-      if (e.key === "Escape" && document.querySelector("#detail .detail")) {
+      if (e.key === "Escape" && !stepping && document.querySelector("#detail .detail")) {
         const zoomed = document.querySelector(".screen-shot[data-zoomed]");
         if (zoomed) zoomShot(zoomed);
         else document.querySelector("#detail [data-back]").click();
@@ -3356,6 +3528,9 @@ window.VSScrub = (function () {
       // The whole Compare card picks its mockup; its header button stays the one focusable control.
       const card = e.target.closest(".variant-comparison article");
       if (card && !e.target.closest("button")) { card.querySelector("button").click(); return; }
+      // Anywhere on a reference card outside its rating and Source link opens it.
+      const tile = e.target.closest(".plane .field .tile");
+      if (tile && !e.target.closest("button, a")) { tile.querySelector("[data-card]").click(); return; }
       const b = e.target.closest("button");
       if (!b) return;
       if (b.dataset.otherTab === "reload") location.reload();
@@ -3404,21 +3579,28 @@ window.VSScrub = (function () {
       if (b.dataset.card !== undefined) {
         openDetail(Number(b.dataset.card));
       }
+      if (b.dataset.open !== undefined) openDetail(Number(b.dataset.open));
+      if (b.id === "rate-next") openDetail(firstUnrated());
       if (b.dataset.zoom !== undefined) zoomShot(b.parentElement);
-      if (b.dataset.reaction && active !== null) {
-        if (votes[active] === b.dataset.reaction) delete votes[active];
-        else votes[active] = b.dataset.reaction;
-        app.querySelectorAll("[data-reaction]").forEach(button => button.setAttribute("aria-pressed",String(votes[active] === button.dataset.reaction)));
-        feedbackState();
-        saveDraft();
-      }
-      if (b.id === "next-ref") {
-        const next = nextUnrated();
-        if (next === undefined) leaveDetail();
-        else {
-          active = next;
-          if (history.state?.reference !== undefined) history.replaceState({reference: next}, "");
+      if (b.dataset.reaction) {
+        const index = Number(b.dataset.rate), reaction = b.dataset.reaction;
+        const before = voteState(votes[index]), leanBefore = leanings(), wasComplete = allRated();
+        if (votes[index] === reaction) delete votes[index];
+        else votes[index] = reaction;
+        const completed = !wasComplete && allRated();
+        if (active !== null) {
+          app.querySelectorAll(`[data-rate="${index}"]`).forEach(button => button.setAttribute("aria-pressed", String(votes[index] === button.dataset.reaction)));
+          feedbackState();
+          paintProgress();
+          saveDraft();
+          if (votes[index]) advanceAfterVote(index);
+          else clearTimeout(advanceTimer);
+        } else {
+          // A vote from the card reshapes the board exactly as closing the reference after a vote does.
           plane();
+          restack(index, before, leanBefore);
+          document.querySelector(`.tile [data-rate="${index}"][data-reaction="${reaction}"]`)?.focus({preventScroll: true});
+          if (completed) emphasise(document.querySelector("#refine"));
         }
       }
       if (b.dataset.variant !== undefined) {
@@ -3462,10 +3644,6 @@ window.VSScrub = (function () {
           Promise.allSettled(animations).then(() => { if (map.isConnected) chat("refine"); });
         }
       }
-      if (
-        b.id === "restart" &&
-        confirm("Discard this brief, feedback, and mockup?")
-      ) resetBoard();
       if (b.id === "download") {
         const link = document.createElement("a");
         link.href = URL.createObjectURL(
