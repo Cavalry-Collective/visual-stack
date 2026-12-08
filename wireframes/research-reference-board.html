@@ -282,18 +282,9 @@
       background: radial-gradient(#c6cbbe 1px, transparent 1px) 0 0/18px 18px
         #f8f7f3;
     }
-    .plane > .row,
     .plane > .axes,
     .plane > small {
       padding: 6px clamp(12px, 3vw, 48px);
-    }
-    .plane > .row {
-      padding-block: 12px;
-      background: #f8f7f3;
-      border-bottom: 1px solid #dcdcd4;
-    }
-    .plane h2 {
-      margin: 0;
     }
     .plane .field {
       flex: 1 0 auto;
@@ -562,10 +553,6 @@
       background-color: var(--surface-2);
       background-image: radial-gradient(var(--line-2) 1px, transparent 1px);
     }
-    .plane > .row {
-      background: var(--surface);
-      border-color: var(--line);
-    }
     .plane .tile,
     .paper {
       border-radius: var(--radius);
@@ -675,10 +662,9 @@
     .under-sheet.near { transform: translateY(8px) scaleX(.975); }
     .under-sheet.far { transform: translateY(16px) scaleX(.95); }
     .settle-ink { position: absolute; inset: -1px; background: var(--ink); border-radius: inherit; opacity: 0; pointer-events: none; }
-    .draft-summary { margin: 0 0 24px; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); display: grid; gap: 8px; }
-    .draft-summary div { display: grid; grid-template-columns: 96px 1fr; gap: 8px; }
-    .draft-summary dt { font: 500 12px/1.5 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
-    .draft-summary dd { margin: 0; font: 500 14px/1.5 var(--font); color: var(--ink); }
+    /* Under the whole chrome, whose height changes with the screen; the shell places banners under a 46px bar. */
+    #restored { top: calc(var(--research-chrome) + 8px); }
+    #restored .btn.armed { background: var(--brand); border-color: var(--brand); color: #fff; }
     /* The selector outranks the inline error style that [role="alert"] carries. Sticky above the reference dialog (z-index 10) so an open dialog cannot hide it. */
     .other-tab[role="alert"] { position: sticky; top: calc(var(--research-chrome) + 8px); z-index: 20; margin: 8px 12px; padding: 12px 16px; border: 1px solid var(--brand-line); border-radius: var(--radius); background: var(--brand-soft); color: var(--ink); }
     .other-tab p { margin: 0 0 8px; font: 400 14px/1.5 var(--font); }
@@ -704,9 +690,6 @@
     .scene { margin: clamp(50px,15vh,160px) auto; }
     .scene h2 { font:700 clamp(22px,3vw,28px)/1.2 var(--font); letter-spacing:-.02em; }
     .plane { overflow:hidden; background:var(--paper); animation:none; }
-    .plane > .row { flex:none; flex-wrap:nowrap; padding:8px clamp(10px,2vw,28px); gap:12px; }
-    .plane > .row h2 { font:700 20px/1.3 var(--font); letter-spacing:-.01em; }
-    .plane > .row div { flex:1; }
     .map-scroll { flex:1; min-height:0; overflow:auto; overscroll-behavior:contain; }
     .plane .field { display:block; isolation:isolate; margin:0; padding:0; min-height:620px; min-width:980px; height:100%; background-color:var(--surface-2); background-image:radial-gradient(var(--line-2) .8px,transparent 1px); background-size:17px 17px; perspective:none; }
     .field::before,.field::after { background:var(--ink-3); opacity:.4; }
@@ -731,7 +714,6 @@
     @media(prefers-reduced-motion:no-preference){
       .choice-context { animation:show-detail .2s ease-out; }
     }
-    #top #pageEyebrow[hidden]{display:none}
     .attachment{position:relative;display:inline-flex}.attachment button{position:absolute;top:-5px;right:-5px;border-radius:50%;width:26px;height:26px;padding:0;background:var(--surface);box-shadow:var(--shadow)}
     .plane .tile .info{display:none}
     .plane #detail:not(:empty){position:fixed;inset:var(--research-chrome) 0 0;width:auto;max-height:none;border-radius:0;display:grid;place-items:center;padding:clamp(14px,4vw,52px);background:color-mix(in srgb,var(--paper) 78%,transparent);backdrop-filter:blur(5px);z-index:10;box-shadow:none}
@@ -740,18 +722,16 @@
     .detail-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}.detail-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(16px,3vw,40px);align-items:start}
     .detail-grid .study{height:clamp(140px,25vh,240px);margin:0 0 8px}.detail-grid .mini-page,.detail-grid .sticky{zoom:1.55}.detail-grid h3{margin:0;font:400 clamp(26px,3vw,44px)/1.06 Georgia,serif}.detail label{display:block;font-weight:600;margin-top:18px}.detail textarea{width:100%;min-height:84px;margin:6px 0 10px;resize:vertical;padding:10px;border:1px solid var(--line-2);border-radius:5px;background:var(--surface);color:var(--ink);font:inherit}
     main:has(.conversation){padding:clamp(16px,3vw,40px)}.conversation{width:min(720px,100%);margin:0 auto}.conversation>[data-back]{margin:0 0 20px}.conversation .muted{margin:0}.conversation .paper{padding:clamp(18px,3vw,32px)}.conversation .choice-context{margin-bottom:20px}
-    #app:has(.result-view){padding:0;margin:0;max-width:none}.result-view{height:calc(100dvh - var(--research-chrome));display:flex;flex-direction:column}.result-view>.row{flex:none;justify-content:flex-start;margin:0;gap:12px;padding:8px 16px;border-bottom:1px solid var(--line)}.result-view h2{margin:0;font-size:20px}.result-view .actions{margin-left:auto;align-items:center}.result-view>iframe{display:block;width:100%;height:auto;flex:1;min-height:0;margin:0;border:0;border-radius:0}.handoff-split{display:inline-flex;position:relative}.handoff-split>.primary:first-child{border-radius:6px 0 0 6px}.handoff-split>.primary:nth-child(2){border-radius:0 6px 6px 0;border-left:1px solid var(--surface);padding-inline:9px}.polish-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;background:var(--surface-2);border-bottom:1px solid var(--line)}.polish-tools label{display:flex;align-items:center;gap:4px}
-    @media(max-width:650px){.detail-grid{grid-template-columns:1fr}.detail-grid .study{height:110px}.detail-head{margin-bottom:8px}.plane #detail:not(:empty){padding:8px}.result-view>.row{padding:7px;gap:6px}.result-view .actions{width:100%;gap:4px}.result-view .actions button{font-size:12px;padding:8px}.result-view h2{font-size:18px}}
+    #app:has(.result-view){padding:0;margin:0;max-width:none}.result-view{height:calc(100dvh - var(--research-chrome));display:flex;flex-direction:column}.result-view>iframe{display:block;width:100%;height:auto;flex:1;min-height:0;margin:0;border:0;border-radius:0}.polish-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;background:var(--surface-2);border-bottom:1px solid var(--line)}.polish-tools label{display:flex;align-items:center;gap:4px}
+    @media(max-width:650px){.detail-grid{grid-template-columns:1fr}.detail-grid .study{height:110px}.detail-head{margin-bottom:8px}.plane #detail:not(:empty){padding:8px}}
     .variant-comparison{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding:16px;overflow:auto}.variant-comparison article{display:flex;flex-direction:column;min-width:0}.variant-comparison iframe{width:100%;height:100%;flex:1;pointer-events:none}.result-view iframe[hidden]{display:none}
     #app:has(.conversation),#app:has(.scene){width:100%;max-width:none;margin:0;padding:0;background:var(--surface-2);min-height:calc(100dvh - var(--research-chrome))}
     #app .conversation{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);grid-template-rows:auto 1fr;min-height:calc(100dvh - var(--research-chrome));width:100%;max-width:none;margin:0}
-    .workspace-row{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:8px clamp(12px,2vw,28px);border-bottom:1px solid var(--line);background:var(--surface);min-height:62px}
-    .workspace-row h2{margin:0;font:700 20px/1.3 var(--font);letter-spacing:-.01em}
     .direction-board{padding:clamp(18px,4vw,60px);background:radial-gradient(var(--line-2) .8px,transparent 1px) 0 0/17px 17px;min-width:0}
     .direction-board h3{font:600 12px/1.2 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);margin:0 0 16px}.direction-board figure{margin:0;padding:9px;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow)}.direction-board figcaption{font-size:12px;margin-top:5px}
     .direction-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(168px,100%),1fr));gap:14px}.direction-board .study{height:105px}
     .questions{padding:clamp(18px,4vw,60px);background:var(--surface);border-left:1px solid var(--line);min-width:0}.questions #chat{border:0;box-shadow:none;padding:16px 0;background:transparent}
-    #app:has(.scene)>.scene{min-height:calc(100dvh - var(--research-chrome) - 66px);margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px}
+    #app:has(.scene)>.scene{margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px}
     .variant-bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:7px 16px;background:var(--surface);border-bottom:1px solid var(--line)}
     .variant-bar label,.variant-bar [role=group]{display:flex;align-items:center;gap:5px}.variant-bar button,.variant-bar select{padding:6px 8px;border-radius:5px;font:500 12px var(--font)}.variant-bar button i{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:4px}.variant-bar [aria-pressed=true]{border-color:var(--brand);background:var(--brand-soft)}#branch{margin-inline-start:auto}
     .vary-form{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:end;padding:10px 16px 12px;background:var(--surface);border-bottom:1px solid var(--line)}
@@ -762,16 +742,12 @@
     .vary-applied{margin:0;padding:6px 16px;background:var(--surface-2,var(--surface));border-bottom:1px solid var(--line);color:var(--ink-2);font:400 13px/1.45 var(--font);overflow-wrap:anywhere}
     .vary-applied b{color:var(--ink);font-weight:600}
     @media(max-width:740px){.vary-form{grid-template-columns:1fr 1fr;padding:10px}.vary-form textarea{grid-column:1/-1}.vary-applied{padding:6px 10px}}
-    @media(max-width:740px){#app .conversation{display:flex;flex-direction:column}.direction-board{padding:12px 16px}.direction-board h3{font-size:11px;margin-bottom:8px}.direction-cards{display:flex;overflow-x:auto}.direction-cards figure{min-width:114px}.direction-cards .study{height:46px}.questions{padding:16px;border-left:0;flex:1}.workspace-row{min-height:50px}.workspace-row h2{font-size:18px}.variant-bar{padding:6px;gap:4px}.variant-bar [role=group]{order:3;width:100%}}
+    @media(max-width:740px){#app .conversation{display:flex;flex-direction:column}.direction-board{padding:12px 16px}.direction-board h3{font-size:11px;margin-bottom:8px}.direction-cards{display:flex;overflow-x:auto}.direction-cards figure{min-width:114px}.direction-cards .study{height:46px}.questions{padding:16px;border-left:0;flex:1}.variant-bar{padding:6px;gap:4px}.variant-bar [role=group]{order:3;width:100%}}
     #detail .gallery-detail{width:min(1240px,100%);padding:clamp(14px,2vw,28px);background:var(--surface);display:grid;gap:12px}
     .gallery-detail .detail-head{margin:0;align-items:flex-start}.gallery-detail h3{font:700 clamp(20px,2vw,26px)/1.25 var(--font);letter-spacing:-.01em;margin:2px 0}
-    .screen-deck{position:relative;isolation:isolate;height:clamp(200px,53dvh,570px);margin:12px clamp(14px,3vw,42px) 6px;perspective:1200px}
-    .screen-sheet{position:absolute;inset:0;margin:0;border:1px solid var(--line-2);background:white;border-radius:8px;box-shadow:0 6px 24px #16122024;overflow:hidden;transform-origin:50% 96%;transform:rotate(calc(var(--depth)*-2deg)) translateX(calc(var(--depth)*-7px)) scale(calc(1 - var(--depth)*.022));transition:transform .23s ease-out}
-    .screen-sheet img{display:block;width:100%;height:100%;object-fit:contain}
-    @media(prefers-reduced-motion:no-preference){.screen-deck{animation:deck-entry .3s ease-out}.screen-sheet{animation:spread-sheets .32s ease-out}@keyframes spread-sheets{from{transform:rotate(0) translateX(0) scale(.98)}}@keyframes deck-entry{from{opacity:.35;transform:translateY(18px) scale(.92)}}}
-    #detail .gallery-detail.enlarged{width:100%;padding:12px}.gallery-detail.enlarged .screen-deck{height:68dvh;margin:4px 8px}.gallery-detail.enlarged .detail-head h3{font-size:20px}.gallery-context nav{flex-wrap:wrap}.gallery-feedback button svg{vertical-align:middle}
-    .gallery-footer{display:flex;align-items:flex-start;justify-content:space-between;gap:20px}.gallery-context nav,.gallery-feedback [role=group]{display:flex;align-items:center;gap:8px}.gallery-context button,.gallery-feedback button{min-height:44px;min-width:44px}.gallery-context p{margin:8px 0 0;color:var(--ink-3);font-size:13px}.gallery-feedback{text-align:right;min-width:112px}.gallery-feedback [role=group]{justify-content:flex-end}.gallery-feedback button[aria-pressed=true]{background:var(--brand-soft);border-color:var(--brand)}.gallery-feedback summary{font-size:12px;cursor:pointer;padding:5px}.gallery-feedback textarea{width:min(260px,100%);min-height:56px}
-    @media(max-width:650px){#detail .gallery-detail{padding:12px;gap:8px}.screen-deck{margin:8px 8px 4px;height:clamp(180px,46dvh,480px)}.gallery-footer{flex-wrap:wrap;gap:8px}.gallery-context{width:100%}.gallery-feedback{margin-left:auto}.gallery-context nav{justify-content:space-between}}
+    .gallery-feedback button svg{vertical-align:middle}
+    .gallery-footer{display:flex;align-items:flex-start;justify-content:space-between;gap:20px}.gallery-feedback [role=group]{display:flex;align-items:center;gap:8px}.gallery-feedback button{min-height:44px;min-width:44px}.gallery-context p{margin:8px 0 0;color:var(--ink-3);font-size:13px}.gallery-feedback{text-align:right;min-width:112px}.gallery-feedback [role=group]{justify-content:flex-end}.gallery-feedback button[aria-pressed=true]{background:var(--brand-soft);border-color:var(--brand)}.gallery-feedback summary{font-size:12px;cursor:pointer;padding:5px}.gallery-feedback textarea{width:min(260px,100%);min-height:56px}
+    @media(max-width:650px){#detail .gallery-detail{padding:12px;gap:8px}.gallery-footer{flex-wrap:wrap;gap:8px}.gallery-context{width:100%}.gallery-feedback{margin-left:auto}}
   </style>
   <style>
     /* vstack:shell css */
@@ -1056,30 +1032,11 @@
     .variant-bar [role=group] [aria-pressed=true] { background:var(--ink);color:var(--surface); }
     .gallery-feedback [role=group] button:focus-visible,.variant-bar [role=group] button:focus-visible { outline-offset:-3px; }
     .gallery-detail .detail-source,.questions>.muted { font:600 12px/1.3 var(--mono);color:var(--ink-3);letter-spacing:.1em;text-transform:uppercase; }
-    .gallery-detail .screen-sheet { border-color:var(--line);border-radius:10px;box-shadow:var(--shadow-pop); }
     @media(max-width:520px){.research-progress ol{padding-inline:10px}}
-    /* Reference plane header: the subtitle says what the votes did and what Refine builds; on a phone it takes the full width under the title. */
-    .plane > .row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-areas: "back title pile refine" "back sub pile refine"; column-gap: 12px; row-gap: 0; align-items: center; }
-    .plane > .row > div { display: contents; }
-    .plane > .row [data-back] { grid-area: back; }
-    .plane > .row h2 { grid-area: title; }
-    .plane > .row #refine-hint { grid-area: sub; font: 400 14px/1.4 var(--font); color: var(--ink-2); }
-    .plane > .row .pile { grid-area: pile; }
-    .plane > .row #refine { grid-area: refine; }
     .pile { display: inline-flex; flex-direction: column-reverse; gap: 2px; width: 30px; }
     .pile i { position: relative; height: 5px; border-radius: 1px; background: var(--line-2); overflow: hidden; }
     .pile i.on { background: var(--ink); }
     .pile i.top::after { content: ""; position: absolute; top: 0; bottom: 0; right: 0; width: 26%; background: var(--brand); }
-    @media (pointer: coarse) { .plane > .row [data-back], .plane > .row #refine { min-height: 44px; } }
-    @media (max-width: 520px) {
-      .plane > .row { gap: 8px; padding: 8px 12px; align-items: center; }
-      .plane > .row [data-back] { flex: none; width: 44px; height: 44px; padding: 0; font-size: 0; }
-      .plane > .row [data-back]::before { content: "←"; font-size: 16px; }
-      .plane > .row h2 { font-size: 20px; line-height: 1.25; white-space: nowrap; }
-      .plane > .row #refine { flex: none; min-height: 44px; padding: 8px 12px; font-size: 12px; }
-      .plane > .row { grid-template-columns: 44px minmax(0, 1fr) auto; grid-template-areas: "back title refine" "pile sub sub"; row-gap: 4px; }
-      .plane > .row .pile { justify-self: center; }
-    }
     /* The brief and the sample notice stay above the board, so references can be checked against what was asked. */
     .plane-brief { flex: none; display: flex; align-items: center; gap: 12px; padding: 8px clamp(10px, 2vw, 28px); background: var(--surface); border-bottom: 1px solid var(--line); }
     .plane-brief > b { flex: none; color: var(--ink-3); font: 600 12px/1.25 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
@@ -1168,15 +1125,21 @@
     /* Detail: the deck gives up height before the dialog has to scroll for its own controls. */
     #detail .gallery-detail { display: flex; flex-direction: column; }
     .gallery-detail > .detail-head, .gallery-detail > .gallery-footer { flex: none; }
-    .gallery-detail .screen-deck { flex: 0 1 clamp(200px, 53dvh, 570px); height: auto; min-height: 180px; container-type: size; }
-    .gallery-detail.enlarged .screen-deck { flex-basis: 68dvh; height: auto; }
-    /* Each sheet takes the first screenshot's shape, so the stack shows pictures rather than blank paper. */
-    .gallery-detail .screen-sheet { inset: 0; margin: auto; width: min(100cqw, 100cqh * var(--ratio, 1.5)); height: min(100cqh, 100cqw / var(--ratio, 1.5)); background: var(--surface-2); transition: transform var(--duration-base) var(--ease-decelerate); }
-    /* On wide decks the fan pivots on the lower left corner, so the back sheets never hang below the deck into the controls. */
-    @media (min-width: 651px) { .gallery-detail .screen-sheet { transform-origin: 0 100%; transform: rotate(calc(var(--depth) * -1deg)) translateX(calc(var(--depth) * -7px)) scale(calc(1 - var(--depth) * .022)); } }
-    /* A pick earns the red block of the mark. It sits on the deck, so it stays while the screenshots flip. */
-    .gallery-detail .screen-deck::after { content: ""; position: absolute; z-index: 20; top: calc((100cqh - min(100cqh, 100cqw / var(--ratio, 1.5))) / 2 - 6px); right: calc((100cqw - min(100cqw, 100cqh * var(--ratio, 1.5))) / 2 + 28px); width: 56px; height: 12px; border-radius: 2px; background: var(--brand); opacity: 0; transform: translateX(28px); pointer-events: none; transition: opacity var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard); }
-    .gallery-detail[data-vote="More like this"] .screen-deck::after { opacity: 1; transform: none; transition-duration: var(--duration-base); transition-timing-function: var(--ease-decelerate); }
+    /* Every screenshot of the reference at once, side by side, each kept whole at its own shape. */
+    /* All shots share one height: what the dialog leaves after its heading and controls (about 420px), or less when their widths at that height would not fit the row. */
+    .gallery-detail .screen-strip { --ratio-sum: 4.8; --shot-count: 3; position: relative; flex: none; container-type: inline-size; display: flex; justify-content: center; gap: 12px; margin: 0; padding: 8px 0 0; list-style: none; }
+    .screen-shot { --ratio: 1.6; --shot-h: min(clamp(140px, 100dvh - var(--research-chrome) - 420px, 536px), (100cqw - (var(--shot-count) - 1) * 12px) / var(--ratio-sum)); flex: 0 0 calc(var(--ratio) * var(--shot-h)); min-width: 0; display: flex; flex-direction: column; gap: 6px; margin: 0; }
+    /* A zoomed shot takes the controls' room too; the same click or Escape brings them back. */
+    .screen-shot[data-zoomed] { --shot-h: min(100dvh - var(--research-chrome) - 300px, 100cqw / var(--ratio)); }
+    .gallery-detail:has(.screen-shot[data-zoomed]) .gallery-footer { display: none; }
+    .screen-shot > button { flex: none; width: 100%; aspect-ratio: var(--ratio); padding: 0; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); box-shadow: var(--shadow); overflow: hidden; cursor: zoom-in; }
+    .screen-shot img { display: block; width: 100%; height: 100%; object-fit: contain; }
+    .screen-shot .figcaption { flex: none; overflow: hidden; color: var(--ink-2); font: 500 12px/1.4 var(--font); white-space: nowrap; text-overflow: ellipsis; }
+    .screen-strip:has([data-zoomed]) > .screen-shot:not([data-zoomed]) { display: none; }
+    .screen-shot[data-zoomed] > button { cursor: zoom-out; }
+    /* A pick earns the red block of the mark, on the top edge of the picture area. */
+    .gallery-detail .screen-strip::after { content: ""; position: absolute; z-index: 1; top: 2px; right: 28px; width: 56px; height: 12px; border-radius: 2px; background: var(--brand); opacity: 0; transform: translateX(28px); pointer-events: none; transition: opacity var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard); }
+    .gallery-detail[data-vote="More like this"] .screen-strip::after { opacity: 1; transform: none; transition-duration: var(--duration-base); transition-timing-function: var(--ease-decelerate); }
     .gallery-feedback [role=group] button { transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard); }
     .gallery-feedback [role=group] button:hover:not([aria-pressed=true]) { background: var(--surface-2); }
     .gallery-feedback [role=group] button svg { transition: transform var(--duration-fast) var(--ease-standard); }
@@ -1191,14 +1154,14 @@
     @media (min-width: 651px) { .gallery-feedback { min-width: 260px; } }
     @media (max-width: 650px) {
       #detail .gallery-detail { height: 100%; }
-      .gallery-detail .screen-deck { flex: 1 1 0; min-height: 120px; }
+      /* The screenshots stack and the picture area scrolls, so the rating controls stay on screen. */
+      .gallery-detail .screen-strip { flex: 1 1 0; min-height: 120px; container-type: normal; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; }
+      .screen-shot, .screen-shot[data-zoomed] { flex: none; }
+      /* Full height on a phone: the dialog covers the whole chrome, which takes a second line for the board's Refine. */
+      .plane #detail:not(:empty) { inset: 0; z-index: 60; }
       .gallery-feedback { width: 100%; margin-left: 0; }
-      .gallery-context nav { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 8px; }
-      #view-caption { text-align: center; }
-      #enlarge-view { display: none; }
     }
     /* Narrow the brief */
-    .workspace-row .why { display: block; font: 400 12px/1.3 var(--font); color: var(--ink-3); margin-top: 2px; }
     .conversation legend { padding: 0; max-width: 100%; }
     .conversation legend:focus { outline: 0; }
     .conversation legend, .direction-board p, .direction-board figcaption, .direction-board .avoiding li, .answer-layers .layer-answer { overflow-wrap: anywhere; }
@@ -1263,29 +1226,24 @@
 
     /* Your mockups */
     .result-view { position: relative; }
-    .result-view > .row { position: relative; }
-    .result-view > .row button { min-height: 36px; padding-block: 0; font: 500 14px/1.25 var(--font); }
-    .result-view h2 { display: inline-flex; align-items: center; gap: 8px; }
-    .result-view h2 .vsmark { width: 20px; height: 20px; }
     .arrival-note {
       display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 9999px; white-space: nowrap;
       border: 1px solid color-mix(in srgb, var(--ok) 40%, transparent); background: var(--ok-soft); color: var(--ok); font: 500 12px/1 var(--font);
     }
-    .handoff-split > #routes { display: inline-flex; align-items: center; justify-content: center; min-width: 36px; padding-inline: 0; }
     .handoff-menu {
       position: absolute; right: 0; top: calc(100% + 8px); z-index: 200; min-width: max-content; padding: 4px;
       background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow-pop);
     }
-    .result-view .handoff-menu [role=menuitem] {
+    .handoff-menu [role=menuitem] {
       display: flex; align-items: center; width: 100%; min-height: 36px; padding: 0 12px; border: 0; border-radius: 8px;
       background: transparent; font: 500 14px/1.25 var(--font); color: var(--ink); text-align: left; white-space: nowrap;
     }
-    .result-view .handoff-menu [role=menuitem]:hover { background: var(--surface-2); }
-    .result-view .handoff-menu [role=menuitem]:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
-    /* Out of the row's flow, so the empty alert region adds no gap. */
-    .result-view > .row > #handoff { position: absolute; }
+    .handoff-menu [role=menuitem]:hover { background: var(--surface-2); }
+    .handoff-menu [role=menuitem]:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
+    /* Out of the actions' flow, so the empty alert region adds no gap; it floats under the buttons that wrote it. */
+    #handoff { position: absolute; }
     #handoff:not(:empty) {
-      right: 16px; top: calc(100% + 8px); z-index: 200; display: grid; grid-template-columns: 20px 1fr; gap: 4px 8px;
+      right: 0; top: calc(100% + 12px); z-index: 200; display: grid; grid-template-columns: 20px 1fr; gap: 4px 8px;
       max-width: 340px; padding: 12px 16px; background: var(--surface); border: 1px solid var(--brand-line); border-radius: 12px;
       box-shadow: var(--shadow-pop); font: 500 14px/1.5 var(--font); color: var(--ink);
     }
@@ -1376,7 +1334,7 @@
     .round-stack button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .round-stack button i { flex: none; width: 10px; height: 10px; border-radius: 2px; background: var(--brand); }
     @media (max-width: 740px) {
-      .result-view > .row button, .variant-bar button, .variant-bar select, .variant-bar label { font-size: 12px; }
+      .variant-bar button, .variant-bar select, .variant-bar label { font-size: 12px; }
       .variant-bar [role=group] { overflow: visible; }
       .variant-bar [role=group] button { flex: 1 1 0; min-width: 0; white-space: normal; line-height: 1.25; text-align: left; justify-content: flex-start; padding: 6px 14px 6px 8px; }
       .variant-bar [role=group] button i { flex: none; }
@@ -1391,19 +1349,13 @@
       .variant-comparison article[aria-current=true] > button::after { top: 0; inset-inline-end: 0; width: 8px; height: 12px; margin: 0; border-radius: 0 calc(var(--radius) - 1px) 0 2px; }
     }
     @media (max-width: 650px) {
-      .result-view .actions { flex-wrap: nowrap; }
-      .result-view .actions > button { flex: 1 1 auto; padding-inline: 6px; }
-      .handoff-split { flex: 1 1 auto; }
-      .handoff-split > #polish { flex: 1 1 auto; padding-inline: 6px; }
-      #handoff:not(:empty) { right: 7px; left: 7px; max-width: none; }
       /* The phone keeps the nearest earlier round; Back already names it. */
       .round-stack li:nth-child(n+2) { display: none; }
     }
     @media (pointer: coarse) {
-      .result-view > .row button, .variant-bar button, .variant-bar select { min-height: 44px; }
+      .variant-bar button, .variant-bar select { min-height: 44px; }
       .variant-bar [role=group] button { min-height: 42px; }
-      .handoff-split > #routes { min-width: 44px; }
-      .result-view .handoff-menu [role=menuitem] { min-height: 44px; }
+      .handoff-menu [role=menuitem] { min-height: 44px; }
       .round-stack button { height: 44px; }
     }
     /* View transitions on the mockups screen. The page never runs them under reduced motion. */
@@ -1435,6 +1387,49 @@
     .vs-lift::view-transition-group(outgoing) { z-index: 1; }
     .vs-lift::view-transition-old(outgoing) { animation: vs-lift var(--duration-fast) var(--ease-standard) both; }
 
+    /* The top bar holds what every Visual Stack page puts there: the screen's secondary actions in `tools`, before the cog, and its primary action in `actions`, rightmost, as in the Review workspace. */
+    .page-bar, .page-primary { position: relative; flex: none; display: flex; align-items: center; gap: 8px; }
+    .page-bar:empty, .page-primary:empty { display: none; }
+    /* An open reference is modal; the bar stays visible above its scrim, so its controls dim like the board behind it. */
+    :is(.page-bar, .page-primary) .btn { transition: opacity var(--duration-fast) var(--ease-standard); }
+    :is(.page-bar, .page-primary)[inert] .btn { opacity: .4; }
+    /* Back and the title open the screen's content: a plain line on the page, not a second bar. */
+    .page-head { flex: none; grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; padding: 12px clamp(12px, 2vw, 28px) 8px; }
+    .page-head .btn { flex: none; font-size: 13px; }
+    .page-title { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
+    .page-title h2 { min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 20px/1.3 var(--font); letter-spacing: -.01em; color: var(--ink); }
+    .page-sub { flex-basis: 100%; display: flex; align-items: center; gap: 8px; margin: 0; font: 400 14px/1.4 var(--font); color: var(--ink-2); }
+    .page-sub .pile { flex: none; }
+    #app:has(.scene) { display: flex; flex-direction: column; }
+    #app:has(.scene) > .scene { flex: 1; min-height: 0; }
+    @media (pointer: coarse) { .page-head .btn { height: 44px; } }
+    /* Below 1000px Back keeps only its arrow; its accessible name still says where it goes. */
+    @media (max-width: 1000px) {
+      .page-head > [data-back], #to-variants { justify-content: center; width: 30px; padding: 0; font-size: 0; }
+      .page-head > [data-back]::before, #to-variants::before { content: "←"; font-size: 15px; }
+    }
+    /* Phone: the mark and the cog share the first line; the screen's actions take a second line in the same bar. */
+    @media (max-width: 740px) {
+      #top { flex-wrap: wrap; height: auto; min-height: 46px; gap: 6px; padding: 4px 6px; }
+      #top .cog, #top .btn { height: 44px; }
+      #top .cog { width: 44px; }
+      /* The mark's touch target reaches into the bar's padding. */
+      #top .vslink { justify-content: center; width: 44px; height: 44px; margin-inline-start: -6px; }
+      #top:has(.page-bar:not(:empty), .page-primary:not(:empty))::after { content: ""; order: 1; flex-basis: 100%; margin-bottom: -6px; }
+      .page-bar { order: 2; flex: 1 1 auto; gap: 4px; }
+      .page-primary { order: 3; flex: 1 1 auto; padding-bottom: 2px; }
+      .page-bar > .btn, .page-primary > .btn, .page-primary .split, .page-primary .split > .btn:first-child { flex: 1 1 auto; justify-content: center; padding-inline: 5px; font-size: 12px; font-weight: 500; }
+      .page-primary .split > .caret { flex: none; width: 44px; }
+      .page-bar > .handed-note { flex: none; }
+      /* The note spans the bar's width here, so it hangs from the bar rather than from the primary button. */
+      .page-primary { position: static; }
+      #handoff:not(:empty) { left: 6px; right: 6px; max-width: none; }
+      #handoff button { min-height: 44px; }
+      .page-head { gap: 8px; padding: 8px 12px 4px; }
+      .page-head > [data-back], #to-variants { width: 44px; height: 44px; }
+      .page-title h2 { font-size: 18px; }
+      .page-sub { font-size: 13px; }
+    }
   </style>
   <div class="vs-chrome">
   <!-- vstack:shell topbar -->
@@ -1460,6 +1455,7 @@
   <!-- The page's own controls: `tools` sits before the shared switches,
        `actions` after them, where the primary action belongs. -->
   <!-- vstack:slot tools -->
+  <div class="page-bar" id="pageBar"></div>
   <!-- /vstack:slot tools -->
   <!-- How you like the page, rather than anything about the work: two segmented
        controls sat in the bar all day for a choice made once. They live behind
@@ -1522,6 +1518,7 @@
   <span class="linkdot" id="linkDot" hidden></span>
   <button class="btn primary" id="send" disabled hidden></button>
   <!-- vstack:slot actions -->
+  <div class="page-primary" id="pagePrimary"></div>
   <!-- /vstack:slot actions -->
 </div>
 <!-- /vstack:shell topbar -->
@@ -1994,6 +1991,7 @@ window.VSScrub = (function () {
   </script>
   <div id="save-status" role="status"></div>
   <main id="app"></main>
+  <div class="banner dark" id="restored" role="status"><span>Draft restored</span><button type="button" class="btn" id="discard-draft">Discard</button><button type="button" class="btn" id="keep-draft">Dismiss</button></div>
   <script id="product-views" type="application/json">
 [
   {
@@ -2089,8 +2087,11 @@ window.VSScrub = (function () {
 ]
   </script>
   <script>
-    const app = document.querySelector("#app"),
-      stage = document.querySelector("#pageEyebrow");
+    const app = document.querySelector("#app"), pageBar = document.querySelector("#pageBar"), pagePrimary = document.querySelector("#pagePrimary");
+    // The screen's own header lives in the top bar, so the bar's height changes with the screen; full-height screens measure it.
+    new ResizeObserver(() => document.documentElement.style.setProperty("--research-chrome", document.querySelector(".vs-chrome").offsetHeight + "px"))
+      .observe(document.querySelector(".vs-chrome"));
+    let stage = "";
     VSShell.init({ name: "Research", defaultLang: "en" });
     let firstScratchpad = true;
     const refs = [
@@ -2163,7 +2164,9 @@ window.VSScrub = (function () {
       answers = [],
       active = null,
       output = "";
-    const backButton = '<button type="button" data-back>← Back</button>';
+    const backButton = '<button type="button" class="btn" data-back aria-label="Back">← Back</button>';
+    // The screen's Back and title, the first line of its content under the step rail.
+    const pageHead = (back, title, after = "") => `<div class="page-head">${back}<div class="page-title"><h2>${title}</h2>${after}</div></div>`;
     let pendingTransition,
       replyDrafts = [], customReplies = [], comparing = false;
     // The answers the current mockups were built from, so a rebuild after a changed answer can say so.
@@ -2173,7 +2176,6 @@ window.VSScrub = (function () {
     const motionMs = (token) => parseFloat(rootStyle().getPropertyValue(token)) || 0;
     const motionEase = (token) => rootStyle().getPropertyValue(token).trim();
     const motionAllowed = () => !matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const STEP_NAMES = ["Brief", "References", "Refine", "Mockups"];
     const STEPS = {"Research preview":1,"Reference plane":1,"Refinement":2,
       "Execution preview":3,"HTML mockup":3,"Mockup polish":3};
     // Another tab sharing the draft would otherwise write its stale copy back over a newer one, or over a Start over.
@@ -2181,14 +2183,12 @@ window.VSScrub = (function () {
     const tabId = crypto.randomUUID?.() || String(Math.random());
     let otherTabChange = null;
     function saveDraft() {
-      if (!draftDB || otherTabChange || stage.textContent === "Saved draft") return;
-      // A reload in this tab resumes at once; a new tab or a later visit still asks.
-      sessionStorage.setItem("vstack-research-tab", "1");
+      if (!draftDB || otherTabChange) return;
       const tx = draftDB.transaction("drafts", "readwrite");
       const store = tx.objectStore("drafts");
       const kept = Boolean(brief.trim() || photos.length);
       if (kept) {
-        store.put({brief, photos, votes, rounds, roundIndex, polishPrefs, handedToReview, notes, answers, replyDrafts, customReplies, mockupAnswers, comparing, active, viewIndex, stage:stage.textContent}, "current");
+        store.put({brief, photos, votes, rounds, roundIndex, polishPrefs, handedToReview, notes, answers, replyDrafts, customReplies, mockupAnswers, comparing, active, stage}, "current");
       } else store.delete("current");
       // Dispatch the write before a reload can close this document.
       tx.commit?.();
@@ -2209,31 +2209,6 @@ window.VSScrub = (function () {
       otherTabChange = data.kind;
       showOtherTabNotice();
     };
-    function draftSummary(draft) {
-      const step = STEPS[draft.stage] ?? 0;
-      const draftVotes = Object.values(draft.votes || {});
-      const rows = [];
-      const round = draft.rounds?.[draft.roundIndex || 0];
-      const option = round?.options[round.selected];
-      if (step === 1) {
-        const open = draft.active !== null && draft.active !== undefined ? ` · ${refs[draft.active][0]} open` : "";
-        rows.push(["You were at", `References · ${draftVotes.length} of ${refs.length} rated${open}`]);
-      } else if (step === 2) {
-        rows.push(["You were at", `Refine · question ${draft.answers.length + 1} of 3`]);
-      } else if (step === 3 && option) {
-        rows.push(["You were at", draft.stage === "Mockup polish"
-          ? `Polish · ${option.name}`
-          : `Mockups · round ${(draft.roundIndex || 0) + 1} of ${draft.rounds.length}, “${option.name}” picked`]);
-      } else rows.push(["You were at", STEP_NAMES[step]]);
-      if (step >= 1) {
-        const liked = draftVotes.filter(vote => vote === "More like this").length;
-        const passed = draftVotes.filter(vote => vote === "Less like this").length;
-        const comments = Object.values(draft.notes || {}).filter(note => note?.trim()).length;
-        rows.push(["References", `${liked} liked, ${passed} passed, ${comments} comment${comments === 1 ? "" : "s"}`]);
-      }
-      if (step >= 2) rows.push(["Questions", `${draft.answers.length} of 3 answered`]);
-      return `<dl class="draft-summary">${rows.map(([term, value]) => `<div><dt>${esc(term)}</dt><dd>${esc(value)}</dd></div>`).join("")}</dl>`;
-    }
     async function start() {
       if (!window.indexedDB) {pad(); return;}
       const request = indexedDB.open("vstack-research-v1", 1);
@@ -2246,46 +2221,49 @@ window.VSScrub = (function () {
         read.onsuccess = () => {
           const draft = read.result;
           if (!draft) {pad(); return;}
-          const draftStep = STEPS[draft.stage] ?? 0;
-          const resume = () => {
-            ({brief,photos,votes,notes,answers,replyDrafts,active} = draft);
-            customReplies=draft.customReplies || [];
-            mockupAnswers=draft.mockupAnswers || "";
-            comparing=Boolean(draft.comparing);
-            rounds=draft.rounds || []; roundIndex=draft.roundIndex || 0; polishPrefs=draft.polishPrefs || polishPrefs; handedToReview=draft.handedToReview || "";
-            switch(draft.stage) {
-              case "Mockup polish": polishScreen(); break;
-              case "HTML mockup": result(comparing); break;
-              case "Execution preview": result(true); break;
-              case "Refinement": {
-                chat();
-                // On a phone the restored answer sits below the fold and reads as lost; the keyboard stays closed.
-                document.querySelector('input[name="choice"]:checked')?.closest("label").scrollIntoView({block:"center"});
-                break;
-              }
-              case "Research preview": case "Reference plane":
-                plane();
-                if (active !== null) history[history.state?.reference === undefined ? "pushState" : "replaceState"]({reference: active}, "");
-                if (active !== null && Number.isInteger(draft.viewIndex)) {
-                  showView(draft.viewIndex);
-                  saveDraft();
-                }
-                break;
-              default: pad();
+          // A reload or a new tab goes straight back to where the draft was; the notice offers the way out.
+          ({brief,photos,votes,notes,answers,replyDrafts,active} = draft);
+          customReplies=draft.customReplies || [];
+          mockupAnswers=draft.mockupAnswers || "";
+          comparing=Boolean(draft.comparing);
+          rounds=draft.rounds || []; roundIndex=draft.roundIndex || 0; polishPrefs=draft.polishPrefs || polishPrefs; handedToReview=draft.handedToReview || "";
+          switch(draft.stage) {
+            case "Mockup polish": polishScreen(); break;
+            case "HTML mockup": result(comparing); break;
+            case "Execution preview": result(true); break;
+            case "Refinement": {
+              chat();
+              // On a phone the restored answer sits below the fold and reads as lost; the keyboard stays closed.
+              document.querySelector('input[name="choice"]:checked')?.closest("label").scrollIntoView({block:"center"});
+              break;
             }
-          };
-          if (sessionStorage.getItem("vstack-research-tab")) {
-            resume();
-            VSShell.toast("Draft restored");
-            return;
+            case "Research preview": case "Reference plane":
+              plane();
+              if (active !== null) history[history.state?.reference === undefined ? "pushState" : "replaceState"]({reference: active}, "");
+              break;
+            default: pad();
           }
-          const draftBrief = draft.brief.replace(/\s+/g, " ").trim();
-          const preview = draftBrief.match(/^.*?[.!?](?=\s|$)/)?.[0] || draftBrief || "Reference images";
-          screen("Saved draft", `<section class="sheet"><h1>Resume your draft?</h1><p>${esc(preview)}</p>${draftSummary(draft)}<div class="actions"><button class="primary" id="resume">Resume at ${STEP_NAMES[draftStep]} →</button><button id="restart">Start over</button></div></section>`);
-          paintRail(draftStep, false);
-          document.querySelector("#resume").onclick = resume;
+          restored.classList.add("on");
         };
       };
+    }
+    const restored = document.querySelector("#restored"), discardDraft = document.querySelector("#discard-draft");
+    VSShell.armConfirm(discardDraft, {
+      arm: () => { discardDraft.textContent = "Press again to discard"; },
+      disarm: () => { discardDraft.textContent = "Discard"; },
+      onConfirm: () => { resetBoard(); VSShell.toast("Draft discarded"); },
+    });
+    document.querySelector("#keep-draft").onclick = () => restored.classList.remove("on");
+    function resetBoard() {
+      brief = "";
+      photos = [];
+      votes = {};
+      notes = {}; rounds = []; roundIndex = 0; polishPrefs={spacing:true,readable:true}; handedToReview = "";
+      answers = [];
+      replyDrafts = []; customReplies = []; mockupAnswers = ""; comparing = false;
+      active = null;
+      output = "";
+      pad();
     }
     function paintRail(current, busy) {
       document.querySelectorAll(".research-progress li").forEach((step,i) => {
@@ -2294,10 +2272,14 @@ window.VSScrub = (function () {
         else step.removeAttribute("aria-current");
       });
     }
-    function screen(name, html) {
-      stage.textContent = name;
-      stage.hidden = name === "Research scratchpad";
+    // tools: the screen's secondary actions, before the shell's cog; primary: its main action, after it, as in the Review workspace.
+    function screen(name, html, tools = "", primary = "") {
+      stage = name;
+      restored.classList.remove("on");
       paintRail(STEPS[name] ?? 0, name === "Research preview" || name === "Execution preview");
+      pageBar.innerHTML = tools;
+      pagePrimary.innerHTML = primary;
+      pageBar.inert = pagePrimary.inert = false;
       app.innerHTML = html;
       showOtherTabNotice();
       window.scrollTo(0, 0);
@@ -2384,7 +2366,7 @@ window.VSScrub = (function () {
         : `<p class="scene-label">Your brief</p><p class="scene-brief">${esc(brief) || "Image references"}</p><ol class="found" aria-label="Sample sources"></ol>`;
       screen(
         execution ? "Execution preview" : "Research preview",
-        `<div class="workspace-row">${backButton}<h2>${execution ? "Generate mockups" : "Research"}</h2></div><section class="scene" role="status">${art}<h2>${execution ? "Building your mockups" : "Gathering sample references"}</h2><div class="work">${labels.map(label => `<span>${label}</span>`).join("")}</div><p class="muted">${execution ? "Three layouts from your picks and answers" : sampleCaption(0)}</p></section>`,
+        `${pageHead(backButton, execution ? "Generate mockups" : "Research")}<section class="scene" role="status">${art}<h2>${execution ? "Building your mockups" : "Gathering sample references"}</h2><div class="work">${labels.map(label => `<span>${label}</span>`).join("")}</div><p class="muted">${execution ? "Three layouts from your picks and answers" : sampleCaption(0)}</p></section>`,
       );
       const scene = document.querySelector(".scene");
       const steps = [...scene.querySelectorAll(".work span")];
@@ -2481,7 +2463,7 @@ window.VSScrub = (function () {
       const note = document.createElement("span");
       note.className = "arrival-note";
       note.setAttribute("role", "status");
-      view.querySelector("h2").after(note);
+      view.querySelector(".page-head h2").after(note);
       requestAnimationFrame(() => { note.textContent = `${rounds[roundIndex].options.length} mockups ready`; });
       if (!group || !motionAllowed()) return;
       const base = motionMs("--duration-base"), fast = motionMs("--duration-fast");
@@ -2508,10 +2490,12 @@ window.VSScrub = (function () {
           {offset: 1, opacity: 1, transform: "none"},
         ], {duration: total, delay: beat * i, fill: "backwards"}).finished.then(() => Object.assign(column.style, {position: "", zIndex: "", transformOrigin: ""}));
       });
-      const [bottom, middle, top] = view.querySelectorAll("h2 .vsmark g rect");
+      // The top bar's own mark builds with them, bar by bar, and takes its red block last.
+      const mark = document.querySelector("#top .brand .vsmark");
+      const [bottom, middle, top] = mark.querySelectorAll("g rect");
       [bottom, middle, top].forEach((bar, i) => bar.animate([{opacity: 0, transform: "translateY(-12px)"}, {opacity: 1, transform: "none"}],
         {duration: base, delay: beat * i, easing: decelerate, fill: "backwards"}));
-      view.querySelector("h2 .vsmark > rect").animate([{opacity: 0, transform: "translateY(-16px)"}, {opacity: 1, transform: "none"}],
+      mark.querySelector(":scope > rect").animate([{opacity: 0, transform: "translateY(-16px)"}, {opacity: 1, transform: "none"}],
         {duration: fast, delay: blockAt, easing: standard, fill: "backwards"});
       note.animate({opacity: [0, 1]}, {duration: fast, delay: blockAt, easing: standard, fill: "backwards"});
       Promise.all(moves).then(() => { group.inert = false; }, () => { group.inert = false; });
@@ -2596,8 +2580,7 @@ window.VSScrub = (function () {
       const pile = Array.from({length: Math.max(3, liked)}, (_, i) => `<i class="${i < liked ? "on" : ""}${i === liked - 1 ? " top" : ""}"></i>`).join("");
       const lean = leanings();
       const lit = (end) => lean.includes(end) ? " lit" : "";
-      screen("Reference plane", `<section class="plane"><div class="row"><button type="button" data-back aria-label="Back">← Back</button><div><h2>Reference plane</h2><small id="refine-hint">${hint}</small><span class="pile" aria-hidden="true">${pile}</span></div><button id="refine" class="primary" aria-describedby="refine-hint" ${total ? "" : "disabled"}>${liked ? `Refine ${liked} like${liked > 1 ? "s" : ""} →` : "Refine selection →"}</button></div>
-        <div class="plane-brief"><b>Brief</b><p>${esc(brief) || "Image references"}</p>${photos.map(({url, name}) => `<img src="${url}" alt="${esc(name)}">`).join("")}<button type="button" data-back>Edit</button></div>
+      screen("Reference plane", `<section class="plane">${pageHead(backButton, "Reference plane", `<p class="page-sub"><span class="pile" aria-hidden="true">${pile}</span><span id="refine-hint">${hint}</span></p>`)}<div class="plane-brief"><b>Brief</b><p>${esc(brief) || "Image references"}</p>${photos.map(({url, name}) => `<img src="${url}" alt="${esc(name)}">`).join("")}<button type="button" data-back>Edit</button></div>
         <p class="plane-note">${SAMPLE_NOTE}</p>
         <div class="map-wrap"><div class="map-scroll" tabindex="0" aria-label="Reference map, scroll to explore"><div class="field">
         ${Object.entries(AXES).map(([end, label]) => `<span class="axis-label axis-${end}${lit(end)}">${label}</span>`).join("")}
@@ -2607,7 +2590,9 @@ window.VSScrub = (function () {
         <div class="map-footer"><span>Six interface studies · placement reflects design interpretation</span><nav class="map-nav" aria-label="Find a reference">${refs.map(([name], i) => {
           const vote = voteState(votes[i]);
           return `<button type="button" data-locate="${i}"${vote ? ` data-vote="${vote}"` : ""} aria-label="${name}, ${vote || "not rated"}">${vote ? thumbIcon(vote === "disliked", 14) : ""}${name}</button>`;
-        }).join('')}</nav></div><div id="detail"></div></section>`);
+        }).join('')}</nav></div><div id="detail"></div></section>`,
+        "",
+        `<button id="refine" class="btn primary" aria-describedby="refine-hint" ${total ? "" : "disabled"}>${liked ? `Refine ${liked} like${liked > 1 ? "s" : ""} →` : "Refine selection →"}</button>`);
       const map = document.querySelector('.map-scroll');
       map.scrollTo(left,top);
       map.addEventListener("scroll", pinMapEdges, {passive: true});
@@ -2683,46 +2668,25 @@ window.VSScrub = (function () {
       }
     }
     const galleries = JSON.parse(document.querySelector("#product-views").textContent);
-    let viewIndex = 0;
     function thumbIcon(down, size = 21) {
       return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><g${down?' transform="rotate(180 12 12)"':""}><path d="M3 10h4v11H3zM7 11l5-7c1-2 3-1 3 1l-1 5h5c1.5 0 2.2 1 1.9 2.4l-1.5 6.5c-.3 1.2-1 2.1-2.4 2.1h-6l-4-2z"/></g></svg>`;
     }
-    function showView(index, step = 0) {
-      const {frames} = galleries[active];
-      const deck = document.querySelector(".screen-deck");
-      if (step) deck.querySelectorAll(".screen-sheet").forEach(sheet => {
-        sheet.getAnimations().forEach(animation => animation.finish());
-        sheet.dataset.pose = getComputedStyle(sheet).transform;
-      });
-      const from = viewIndex;
-      viewIndex = (index + frames.length) % frames.length;
-      deck.querySelectorAll(".screen-sheet").forEach((sheet, i) => {
-        const depth = (i - viewIndex + frames.length) % frames.length;
-        sheet.style.setProperty("--depth", depth);
-        sheet.style.zIndex = frames.length - depth;
-        sheet.setAttribute("aria-hidden", String(depth !== 0));
-      });
-      document.querySelector("#view-caption").textContent = `${viewIndex+1} / ${frames.length} · ${frames[viewIndex].caption}`;
-      flipSheet(deck, from, viewIndex, step);
+    const shotRatios = new Map();
+    // The shared height needs the shots' combined shape, which CSS cannot add up.
+    function fitStrip(strip) {
+      if (!strip?.isConnected) return;
+      const shots = [...strip.children];
+      strip.style.setProperty("--shot-count", shots.length);
+      strip.style.setProperty("--ratio-sum", shots.reduce((sum, shot) => sum + Number(getComputedStyle(shot).getPropertyValue("--ratio")), 0));
     }
-    // Forward: the top sheet lifts along the fan, then tucks under the pile. Backward: the bottom sheet pulls out and lands on top.
-    function flipSheet(deck, from, to, step) {
-      const sheets = [...deck.querySelectorAll(".screen-sheet")];
-      if (!step || sheets.length < 2 || !motionAllowed()) return;
-      const forward = step > 0;
-      const mover = sheets[forward ? from : to];
-      const top = sheets.length + 1, rest = Number(mover.style.zIndex);
-      mover.style.transition = "none";
-      const settled = getComputedStyle(mover).transform;
-      mover.style.transition = "";
-      mover.animate([
-        {transform: mover.dataset.pose, zIndex: forward ? top : 0, easing: motionEase("--ease-standard")},
-        {transform: "translate(-4%, -3%) rotate(-3deg)", zIndex: forward ? top : 0, offset: .5, easing: motionEase("--ease-decelerate")},
-        {zIndex: forward ? rest : top, offset: .52},
-        {transform: settled, zIndex: forward ? rest : top},
-      ], {duration: 2 * motionMs("--duration-fast")});
+    // One screenshot across the picture area, or all of them again.
+    function zoomShot(shot) {
+      const zoom = !shot.hasAttribute("data-zoomed");
+      shot.toggleAttribute("data-zoomed", zoom);
+      const button = shot.querySelector("button");
+      button.setAttribute("aria-pressed", String(zoom));
+      button.focus();
     }
-    const sheetRatios = new Map();
     function nextUnrated() {
       for (let offset = 1; offset < refs.length; offset++) {
         const index = (active + offset) % refs.length;
@@ -2748,29 +2712,26 @@ window.VSScrub = (function () {
       const [name,title,usp,,url] = refs[active];
       const {frames,source} = galleries[active];
       const panel = document.querySelector("#detail");
-      const copy = feedbackCopy(), ratio = sheetRatios.get(active);
+      const copy = feedbackCopy();
       panel.innerHTML = `<section class="detail gallery-detail" role="dialog" aria-modal="true" aria-labelledby="product-title" data-vote="${votes[active] || ""}">
         <div class="detail-head"><div><small class="detail-source">${name}</small><h3 id="product-title">${title}</h3></div><button data-back aria-label="Collapse reference">Collapse ×</button></div>
-        <div class="screen-deck"${ratio ? ` style="--ratio:${ratio}"` : ""}>${frames.map(f=>`<figure class="screen-sheet"><img alt="${esc(f.caption)}" src="${f.image}"></figure>`).join("")}</div>
-        <div class="gallery-footer"><div class="gallery-context"><nav aria-label="Screenshot navigation"><button data-step="-1" aria-label="Previous screenshot">←</button><span id="view-caption" aria-live="polite"></span><button data-step="1" aria-label="Next screenshot">→</button><button id="enlarge-view" aria-pressed="false">Enlarge</button></nav><p>${usp} <a href="${source || url}" target="_blank" rel="noopener">Source ↗</a></p></div>
+        <ul class="screen-strip" aria-label="Screenshots">${frames.map((f, i)=>`<li class="screen-shot"${shotRatios.has(`${active}:${i}`) ? ` style="--ratio:${shotRatios.get(`${active}:${i}`)}"` : ""}><button type="button" data-zoom aria-pressed="false" aria-label="Enlarge: ${esc(f.caption)}"><img alt="${esc(f.caption)}" src="${f.image}"></button><span class="figcaption">${esc(f.caption)}</span></li>`).join("")}</ul>
+        <div class="gallery-footer"><div class="gallery-context"><p>${usp} <a href="${source || url}" target="_blank" rel="noopener">Source ↗</a></p></div>
         <div class="gallery-feedback"><p class="vote-status" role="status">${copy.status}</p><div role="group" aria-label="Rate ${name}">${["More like this","Less like this"].map((v,i)=>`<button data-reaction="${v}" aria-label="${i?"Thumbs down":"Thumbs up"}" aria-pressed="${votes[active]===v}">${thumbIcon(i===1)}</button>`).join("")}</div><details ${notes[active]?"open":""}><summary>Optional comment</summary><textarea id="reason" aria-label="Optional comment on ${name}" placeholder="What stood out?">${esc(notes[active]||"")}</textarea><small id="reason-status" role="status"></small></details><button type="button" class="primary" id="next-ref">${copy.next}</button></div></div></section>`;
-      if (!ratio) {
-        const first = panel.querySelector(".screen-sheet img"), deck = panel.querySelector(".screen-deck"), index = active;
-        first.decode().then(() => {
-          const shape = (first.naturalWidth / first.naturalHeight).toFixed(4);
-          sheetRatios.set(index, shape);
-          deck.style.setProperty("--ratio", shape);
+      panel.querySelectorAll(".screen-shot img").forEach((img, i) => {
+        const key = `${active}:${i}`;
+        if (!shotRatios.has(key)) img.decode().then(() => {
+          shotRatios.set(key, (img.naturalWidth / img.naturalHeight).toFixed(4));
+          img.closest(".screen-shot").style.setProperty("--ratio", shotRatios.get(key));
+          fitStrip(panel.querySelector(".screen-strip"));
         }, () => {});
-      }
-      showView(0);
+      });
+      fitStrip(panel.querySelector(".screen-strip"));
       for (const sibling of panel.parentElement.children) if (sibling !== panel) sibling.inert = true;
+      pageBar.inert = pagePrimary.inert = true;
       panel.querySelector("[data-back]").focus({preventScroll:true});
     }
     app.addEventListener("keydown",e => {
-      if (active !== null && e.target.tagName !== "TEXTAREA" && ["ArrowRight","ArrowLeft"].includes(e.key)) {
-        const step = e.key === "ArrowRight" ? 1 : -1;
-        e.preventDefault();showView(viewIndex + step, step);saveDraft();
-      }
       const dialog = e.target.closest('[role="dialog"]');
       if (dialog && e.key === "Tab") {
         const controls = [...dialog.querySelectorAll("button, a, summary, textarea")].filter(el=>el.getClientRects().length && !(el.tagName !== "SUMMARY" && el.closest("details:not([open])")));
@@ -2825,8 +2786,7 @@ window.VSScrub = (function () {
       const layers = answers.length ? `<ol class="answer-layers" aria-label="Your answers so far">${answers.map(({a}, i) => `<li><button type="button" data-edit="${i}"><span class="layer-number">${i + 1}</span><span class="layer-name">${names[i]}</span><span class="layer-answer">${esc(shortAnswer(i, a))}</span><span class="layer-edit">Edit</span></button></li>`).join("")}</ol>` : "";
       screen(
         "Refinement",
-        `<section class="conversation"><div class="workspace-row">${backButton}<div class="titles"><h2>Narrow the brief</h2><small class="why">Three answers shape your three mockups.</small></div></div>
-        <aside class="direction-board"><h3>${kept.length?"Your references":"Your starting point"}</h3>${kept.length?`<div class="direction-cards">${kept.map(({r,i})=>`<figure data-option="${esc(r[1] + " · " + r[2])}">${study(i)}<span class="lead-tag">Lead</span><figcaption>${esc(r[0])} · ${esc(r[1])}</figcaption></figure>`).join("")}</div>`:`<p id="brief-text">${esc(brief)}</p><button type="button" class="brief-toggle" aria-expanded="false" aria-controls="brief-text" hidden>Show full brief</button>`}${avoiding}</aside><div class="questions">
+        `<section class="conversation">${pageHead(backButton, "Narrow the brief", '<p class="page-sub">Three answers shape your three mockups.</p>')}<aside class="direction-board"><h3>${kept.length?"Your references":"Your starting point"}</h3>${kept.length?`<div class="direction-cards">${kept.map(({r,i})=>`<figure data-option="${esc(r[1] + " · " + r[2])}">${study(i)}<span class="lead-tag">Lead</span><figcaption>${esc(r[0])} · ${esc(r[1])}</figcaption></figure>`).join("")}</div>`:`<p id="brief-text">${esc(brief)}</p><button type="button" class="brief-toggle" aria-expanded="false" aria-controls="brief-text" hidden>Show full brief</button>`}${avoiding}</aside><div class="questions">
         <p class="muted">Question ${step + 1} of 3</p><div class="question-progress" aria-hidden="true">${[0, 1, 2].map(i => `<i class="${i === step ? "filled current" : i < step ? "filled" : ""}"></i>`).join("")}</div>${layers}
         <form class="paper" id="chat" novalidate><fieldset><legend tabindex="-1">${esc(question())}</legend>
         ${options.map((value) => `<label class="choice"><input type="radio" name="choice" value="${esc(value)}" ${!custom && draft === value ? "checked" : ""}>${esc(value)}</label>`).join("")}
@@ -3028,8 +2988,6 @@ window.VSScrub = (function () {
       if (returnFocus) document.querySelector("#branch").focus();
     }
     const branchLabel = (round) => `Generate 3 from ${round.options[round.selected].name}`;
-    const MOCKUP_MARK = `<svg class="vsmark" viewBox="0 0 64 64" aria-hidden="true"><g fill="currentColor"><rect x="6" y="44" width="52" height="16"/><rect x="6" y="24" width="52" height="16"/><rect x="6" y="4" width="40" height="16"/></g><rect x="46" y="4" width="12" height="16" fill="var(--brand)"/></svg>`;
-    const CHEVRON = `<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
     const mainPreview = () => document.querySelector(".result-view > iframe:not(.ghost)");
     const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
     // A view transition waits for its update, so a preview that never loads must not hold the screen frozen.
@@ -3223,10 +3181,11 @@ window.VSScrub = (function () {
       if (!rounds.length) makeRound();
       const round=rounds[roundIndex];
       output=selectedOutput();
-      const back = round.parent === null ? backButton : `<button type="button" data-back>← Round ${round.parent + 1}</button>`;
-      screen("HTML mockup",`<section class="result-view"><div class="row">${back}<h2>${MOCKUP_MARK}Your mockups</h2><div class="actions"><button id="restart">Start over</button><button id="download">Download HTML</button><div class="handoff-split"><button class="primary" id="polish">Continue to Polish</button><button class="primary" id="routes" aria-label="More handoff options" aria-haspopup="menu" aria-expanded="false">${CHEVRON}</button><div class="handoff-menu" role="menu" hidden><button role="menuitem" id="review">Skip to Visual Stack Review ↗</button></div></div></div><div id="handoff" role="alert"></div></div>
-        <nav class="variant-bar" aria-label="Design alternatives"><label>Round ${roundPile()}<select id="round">${rounds.map((r,i)=>`<option value="${i}" ${roundIndex===i?"selected":""}>${esc(roundLabel(r, i))}</option>`).join("")}</select></label><div role="group" aria-label="Pick a mockup">${round.options.map((option,i)=>`<button data-variant="${i}" aria-pressed="${round.selected===i}"><i style="background:${palette[option.tone][0]}"></i>${esc(option.name)}</button>`).join("")}</div><button id="compare-three" aria-expanded="false">Compare all 3</button><button id="branch" aria-expanded="false" aria-controls="vary">${esc(branchLabel(round))}</button></nav>${varyForm(round)}${appliedLine(round)}
-        <iframe sandbox title="Generated HTML mockup"></iframe>${roundStack()}</section>`);
+      const back = round.parent === null ? backButton : `<button type="button" class="btn" data-back aria-label="Back to round ${round.parent + 1}">← Round ${round.parent + 1}</button>`;
+      screen("HTML mockup",`<section class="result-view">${pageHead(back, "Your mockups")}<nav class="variant-bar" aria-label="Design alternatives"><label>Round ${roundPile()}<select id="round">${rounds.map((r,i)=>`<option value="${i}" ${roundIndex===i?"selected":""}>${esc(roundLabel(r, i))}</option>`).join("")}</select></label><div role="group" aria-label="Pick a mockup">${round.options.map((option,i)=>`<button data-variant="${i}" aria-pressed="${round.selected===i}"><i style="background:${palette[option.tone][0]}"></i>${esc(option.name)}</button>`).join("")}</div><button id="compare-three" aria-expanded="false">Compare all 3</button><button id="branch" aria-expanded="false" aria-controls="vary">${esc(branchLabel(round))}</button></nav>${varyForm(round)}${appliedLine(round)}
+        <iframe sandbox title="Generated HTML mockup"></iframe>${roundStack()}</section>`,
+        `<button class="btn" id="restart">Start over</button><button class="btn" id="download">Download HTML</button>`,
+        `<div class="split"><button class="btn primary" id="polish">Continue to Polish</button><button class="btn primary caret" id="routes" aria-label="More handoff options" aria-haspopup="menu" aria-expanded="false">▾</button><div class="handoff-menu" role="menu" hidden><button role="menuitem" id="review">Skip to Visual Stack Review ↗</button></div></div><div id="handoff" role="alert"></div>`);
       mainPreview().srcdoc=output;
       if(compareFirst) openCompare();
     }
@@ -3246,15 +3205,16 @@ window.VSScrub = (function () {
     }
     const handoffKey = () => `${roundIndex}:${rounds[roundIndex].selected}`;
     function mockupFileName() {
-      const polished = stage.textContent === "Mockup polish" && Object.values(polishPrefs).some(Boolean);
+      const polished = stage === "Mockup polish" && Object.values(polishPrefs).some(Boolean);
       const name = selectedOption().name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
       return `vstack-research-${name}-round-${roundIndex + 1}${polished ? "-polished" : ""}.html`;
     }
     function polishScreen() {
       output=polishOutput();
       const handed = handedToReview === handoffKey();
-      screen("Mockup polish",`<section class="result-view"><div class="row"><button id="to-variants">← Mockups</button><h2>Polish your mockup</h2><div class="actions">${handed ? '<span class="handed-note" role="status">In Review</span>' : ""}<button id="download">Download HTML</button><button ${handed ? "" : 'class="primary" '}id="review">${handed ? "Open Review again" : "Continue to Visual Stack Review ↗"}</button></div><div id="handoff" role="alert"></div></div>
-      <div class="polish-tools"><label><input type="checkbox" data-polish="spacing" ${polishPrefs.spacing?"checked":""}> Roomier cards</label><label><input type="checkbox" data-polish="readable" ${polishPrefs.readable?"checked":""}> Reading measure</label><details><summary>Full Visual Stack Polish audit</summary><p>Download this HTML, attach it in your agent, and run <code>/vstack:polish</code> at Showcase level.</p></details></div><iframe sandbox="allow-same-origin" title="Generated HTML mockup"></iframe></section>`);
+      screen("Mockup polish",`<section class="result-view">${pageHead('<button class="btn" id="to-variants" aria-label="Back to mockups">← Mockups</button>', "Polish your mockup")}<div class="polish-tools"><label><input type="checkbox" data-polish="spacing" ${polishPrefs.spacing?"checked":""}> Roomier cards</label><label><input type="checkbox" data-polish="readable" ${polishPrefs.readable?"checked":""}> Reading measure</label><details><summary>Full Visual Stack Polish audit</summary><p>Download this HTML, attach it in your agent, and run <code>/vstack:polish</code> at Showcase level.</p></details></div><iframe sandbox="allow-same-origin" title="Generated HTML mockup"></iframe></section>`,
+        `${handed ? '<span class="handed-note" role="status">In Review</span>' : ""}<button class="btn" id="download">Download HTML</button>`,
+        `<button class="btn${handed ? "" : " primary"}" id="review">${handed ? "Open Review again" : "Continue to Visual Stack Review ↗"}</button><div id="handoff" role="alert"></div>`);
       document.querySelector(".result-view iframe").srcdoc=output;
       if (handed) document.querySelector(".research-progress li:last-child").classList.add("sent", "settled");
     }
@@ -3273,10 +3233,10 @@ window.VSScrub = (function () {
       if (returnFocus) toggle.focus();
     }
     document.addEventListener("pointerdown", e => {
-      if (!e.target.closest(".handoff-split")) closeHandoffMenu(false);
-      if (!e.target.closest(".row > #handoff, .row .actions")) clearHandoffNote();
+      if (!e.target.closest("#pagePrimary .split")) closeHandoffMenu(false);
+      if (!e.target.closest("#pageBar, #pagePrimary")) clearHandoffNote();
     });
-    document.addEventListener("focusin", e => { if (!e.target.closest(".handoff-split")) closeHandoffMenu(false); });
+    document.addEventListener("focusin", e => { if (!e.target.closest("#pagePrimary .split")) closeHandoffMenu(false); });
     // A click inside the sandboxed preview never reaches this document; the window losing focus is the only sign of it.
     window.addEventListener("blur", () => closeHandoffMenu(false));
     document.addEventListener("keydown", e => {
@@ -3296,7 +3256,9 @@ window.VSScrub = (function () {
         openHandoffMenu();
       }
       if (e.key === "Escape" && document.querySelector("#detail .detail")) {
-        document.querySelector("#detail [data-back]").click();
+        const zoomed = document.querySelector(".screen-shot[data-zoomed]");
+        if (zoomed) zoomShot(zoomed);
+        else document.querySelector("#detail [data-back]").click();
       }
     });
     app.oninput = (e) => {
@@ -3400,7 +3362,8 @@ window.VSScrub = (function () {
         } else chat("continue");
       }
     };
-    app.onclick = (e) => {
+    // The top bar holds the screen's header controls, so it shares the screen's click handling.
+    app.onclick = pageBar.onclick = pagePrimary.onclick = (e) => {
       if (e.target.id === "detail" && active !== null) { leaveDetail(); return; }
       if (e.target.classList.contains("handed-scrim")) { closeHandedDialog(); return; }
       // The whole Compare card picks its mockup; its header button stays the one focusable control.
@@ -3416,15 +3379,15 @@ window.VSScrub = (function () {
       }
       if (b.hasAttribute("data-back")) {
         clearInterval(pendingTransition);
-        if (stage.textContent === "HTML mockup" && rounds[roundIndex].parent !== null) {
-          changeRound(rounds[roundIndex].parent, ".result-view [data-back]");
+        if (stage === "HTML mockup" && rounds[roundIndex].parent !== null) {
+          changeRound(rounds[roundIndex].parent, ".page-head [data-back]");
           return;
         }
         if (document.querySelector(".plane")) {
           if (active !== null) {
             leaveDetail();
           } else pad();
-        } else if (stage.textContent === "Research preview") pad();
+        } else if (stage === "Research preview") pad();
         else {
           const reply = document.querySelector("#reply");
           if (reply) replyDrafts[answers.length] = currentAnswer();
@@ -3454,11 +3417,7 @@ window.VSScrub = (function () {
       if (b.dataset.card !== undefined) {
         openDetail(Number(b.dataset.card));
       }
-      if (b.id === "enlarge-view") {
-        const expanded = b.closest(".gallery-detail").classList.toggle("enlarged");
-        b.setAttribute("aria-pressed",String(expanded));b.textContent=expanded?"Fit to view":"Enlarge";
-      }
-      if (b.dataset.step !== undefined) {showView(viewIndex + Number(b.dataset.step), Number(b.dataset.step));saveDraft();}
+      if (b.dataset.zoom !== undefined) zoomShot(b.parentElement);
       if (b.dataset.reaction && active !== null) {
         if (votes[active] === b.dataset.reaction) delete votes[active];
         else votes[active] = b.dataset.reaction;
@@ -3504,7 +3463,7 @@ window.VSScrub = (function () {
         if (matchMedia("(prefers-reduced-motion: reduce)").matches || !map.animate) {
           chat("refine");
         } else {
-          map.inert = true;
+          map.inert = pageBar.inert = pagePrimary.inert = true;
           const cards = [...map.querySelectorAll(".tile")];
           const animations = cards.map((card, i) => {
             const kept = votes[i] === "More like this" || votes[i] === "Steer";
@@ -3519,17 +3478,7 @@ window.VSScrub = (function () {
       if (
         b.id === "restart" &&
         confirm("Discard this brief, feedback, and mockup?")
-      ) {
-        brief = "";
-        photos = [];
-        votes = {};
-        notes = {}; rounds = []; roundIndex = 0; polishPrefs={spacing:true,readable:true}; handedToReview = "";
-        answers = [];
-        replyDrafts = []; customReplies = []; mockupAnswers = ""; comparing = false;
-        active = null;
-        output = "";
-        pad();
-      }
+      ) resetBoard();
       if (b.id === "download") {
         const link = document.createElement("a");
         link.href = URL.createObjectURL(
@@ -3577,16 +3526,16 @@ window.VSScrub = (function () {
       reviewTab = popup;
       // The review tab reads a blob this tab owns; closing this tab takes the review with it.
       showHandoffNote("Review opened in a new tab. Keep this tab open while you comment there, or Download HTML to keep a copy.");
-      if (stage.textContent === "Mockup polish") handToReview();
+      if (stage === "Mockup polish") handToReview();
     }
     function showHandoffNote(message, tone = "ok") {
-      const note = document.querySelector(".row > #handoff");
+      const note = document.querySelector("#handoff");
       if (!note) return;
       note.dataset.tone = tone;
       note.innerHTML = `<span class="handoff-icon" aria-hidden="true">${tone === "error" ? "!" : "✓"}</span><span>${esc(message)}</span>${tone === "error" ? '<button type="button" id="retry-review">Try again</button>' : ""}`;
     }
     function clearHandoffNote() {
-      document.querySelector(".row > #handoff")?.replaceChildren();
+      document.querySelector("#handoff")?.replaceChildren();
     }
     function quickFixLayers(doc, key, added) {
       const view = doc.defaultView;
