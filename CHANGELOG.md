@@ -8,6 +8,28 @@ The version in `plugins/vstack/.claude-plugin/plugin.json` is what your host
 compares against to decide an update is available. See the release checklist in
 [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
+## 6.28.0 — 2026-12-09
+
+**Added**
+
+- **Research, a new tool.** Run `/vstack:research` in Claude Code or
+  `$vstack:research` in Codex with a rough idea. A board opens in your
+  browser where you write the idea, paste links and attach images.
+- **Real references to rate.** Your agent finds about six real products,
+  captures screenshots of each, and places them on a map from familiar to
+  exploratory and from structured to open-ended. You like or dislike each
+  one, and can add a comment saying why.
+- **Three questions, then one mockup.** The board asks which pattern to lead
+  with, who will use it first, and what they do on the first screen. Your
+  agent then builds one self-contained HTML mockup that works when clicked.
+- **Regenerate, download or hand on.** Say what to change and regenerate the
+  mockup, step back through earlier rounds, download the HTML, or hand the
+  mockup to Polish or Review in the same session.
+- **English and Chinese.** The board reads in either language, and your agent
+  writes its findings and the mockup in the language you choose.
+- Everything Research writes stays in `.vstack/local/research/` in your
+  project, which is not committed.
+
 ## 6.27.1 — 2026-12-08
 
 **Fixed**

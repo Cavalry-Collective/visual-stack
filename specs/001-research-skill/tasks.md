@@ -285,12 +285,12 @@ hand-off, and check the request and the board's confirmation.
 
 ## Phase 8: Polish & Cross-Cutting Concerns
 
-- [ ] T035 Remove dead CSS and script from `plugins/vstack/skills/research/assets/board.html` that belonged to the removed wireframe parts. Run the no-sample-data check in quickstart.md §2.
-- [ ] T036 [P] Add a Research section, a demo-free description and get-started lines for Claude Code and Codex to `README.md`. Update `docs/assets/stack-map.svg` and its alt text to include Research.
-- [ ] T037 [P] Set `version` to `6.28.0` in `plugins/vstack/.claude-plugin/plugin.json` and `plugins/vstack/.codex-plugin/plugin.json`. Quote the README's Research sentence in both descriptions and in `.claude-plugin/marketplace.json`. Add a keyword only if the description backs it.
-- [ ] T038 [P] Add the `6.28.0` entry to `CHANGELOG.md` under **Added**, written for a user.
-- [ ] T039 [P] Name `research` and its board in the *Skills* paragraph of `CLAUDE.md`.
-- [ ] T040 Run every command in quickstart.md §1 and §2, and fix what fails.
+- [X] T035 Remove dead CSS and script from `plugins/vstack/skills/research/assets/board.html` that belonged to the removed wireframe parts. Run the no-sample-data check in quickstart.md §2.
+- [X] T036 [P] Add a Research section, a demo-free description and get-started lines for Claude Code and Codex to `README.md`. Update `docs/assets/stack-map.svg` and its alt text to include Research.
+- [X] T037 [P] Set `version` to `6.28.0` in `plugins/vstack/.claude-plugin/plugin.json` and `plugins/vstack/.codex-plugin/plugin.json`. Quote the README's Research sentence in both descriptions and in `.claude-plugin/marketplace.json`. Add a keyword only if the description backs it.
+- [X] T038 [P] Add the `6.28.0` entry to `CHANGELOG.md` under **Added**, written for a user.
+- [X] T039 [P] Name `research` and its board in the *Skills* paragraph of `CLAUDE.md`.
+- [X] T040 Run every command in quickstart.md §1 and §2, and fix what fails.
 - [ ] T041 Drive a real run in Claude Code and in Codex, per quickstart.md §3 to §5. Record the evidence in the PR description: the elapsed times for SC-001 and SC-006, the screenshot and source counts for SC-002 and SC-003, and the reason the new e2e feature and the new unit file are needed (research.md §8).
 
 ---

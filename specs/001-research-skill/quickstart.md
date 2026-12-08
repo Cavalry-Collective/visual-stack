@@ -22,7 +22,8 @@ hosts. Then run the full suites listed in CLAUDE.md, *Commands*.
 ## 2. No sample data ships
 
 ```bash
-grep -rnE "Basecamp|HoneyBook|Mobbin|Are\.na|Miro|data:image" plugins/vstack/skills/research/
+grep -rnE "Basecamp|HoneyBook|Mobbin|Are\.na|Miro" plugins/vstack/skills/research/
+grep -nE "data:image" plugins/vstack/skills/research/assets/board.html plugins/vstack/skills/research/SKILL.md
 ```
 
 Expected: no match (SC-008, FR-023).

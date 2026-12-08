@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 30 960 410" width="960" height="410" role="img" aria-label="A mind map of Visual Stack under the heading Pick a tool. Visual Stack sits in the middle. Review branches to the left, run with /vstack:review. Polish branches to the right, run with /vstack:polish. User story map hangs below, run with /vstack:user-story-map and marked Experimental.">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 30 960 410" width="960" height="410" role="img" aria-label="A mind map of Visual Stack under the heading Pick a tool. Visual Stack sits in the middle. Review branches to the left, run with /vstack:review. Polish branches to the right, run with /vstack:polish. Research sits above, run with /vstack:research. User story map hangs below, run with /vstack:user-story-map and marked Experimental.">
   <style>
     .sans { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
     .mono { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace; }
@@ -31,6 +31,7 @@
 
   <path id="to-review" class="wire" pathLength="1" style="animation-delay:.35s" d="M395 256 C362 256 368 195 336 195"/>
   <path id="to-polish" class="wire" pathLength="1" style="animation-delay:.35s" d="M565 256 C598 256 592 195 624 195"/>
+  <path id="to-research" class="wire" pathLength="1" style="animation-delay:.35s" d="M480 228 L480 194"/>
   <path id="to-story" class="wire" pathLength="1" style="animation-delay:.35s" d="M480 284 L480 324"/>
 
   <rect class="ring" x="395" y="228" width="170" height="56" rx="28" fill="none" stroke="#e5322d" stroke-width="1.5"/>
@@ -56,6 +57,13 @@
     <text x="648" y="214" class="mono cmd">/vstack:polish</text>
   </g>
 
+  <!-- Research -->
+  <g class="pop" style="animation-delay:.6s">
+    <rect x="385.5" y="118.5" width="189" height="75" rx="12" fill="#17191e" stroke="#2c2f37"/>
+    <text x="409" y="150" class="sans name">Research</text>
+    <text x="409" y="175" class="mono cmd">/vstack:research</text>
+  </g>
+
   <!-- User story map, experimental -->
   <g class="pop" style="animation-delay:.75s">
     <rect x="320.5" y="324.5" width="319" height="75" rx="12" fill="#17191e" stroke="#2c2f37"/>
@@ -74,6 +82,10 @@
     <circle r="3.5" opacity="0">
       <animateMotion dur="6s" begin="3.4s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;.12;1" calcMode="linear"><mpath xlink:href="#to-polish" href="#to-polish"/></animateMotion>
       <animate attributeName="opacity" dur="6s" begin="3.4s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;.02;.1;.12;1"/>
+    </circle>
+    <circle r="3.5" opacity="0">
+      <animateMotion dur="6s" begin="4.6s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;.12;1" calcMode="linear"><mpath xlink:href="#to-research" href="#to-research"/></animateMotion>
+      <animate attributeName="opacity" dur="6s" begin="4.6s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;.02;.1;.12;1"/>
     </circle>
   </g>
 </svg>
