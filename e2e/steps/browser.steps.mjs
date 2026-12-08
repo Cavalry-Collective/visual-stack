@@ -1412,3 +1412,60 @@ Then('the copied brief steers {string} with {string} and leaves {string} unanswe
 Then('the report server has closed', async function () {
   assert.ok(await this.waitForServerExit(), 'Approve & finish closes the server')
 })
+
+/* ── shared as an Artifact: no server, so Copy puts the brief on the clipboard ── */
+
+const BUNDLER = path.resolve(path.dirname(fileURLToPath(import.meta.url)),
+  '../../plugins/vstack/skills/review/assets/bundle-artifact.mjs')
+
+When('the review is bundled as an Artifact and opened on a phone', async function () {
+  const artifact = path.join(this.temp, 'page-review.html')
+  const run = spawnSync(process.execPath, [BUNDLER, '--file', this.page, '--out', artifact, '--host', this.hostId], { encoding: 'utf8' })
+  assert.equal(run.status, 0, run.stderr)
+  const page = this.browserPage
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: (text) => { window.__copied = text; return Promise.resolve() } } })
+  })
+  await page.setViewportSize({ width: 375, height: 667 })
+  await page.goto('file://' + artifact)
+  await page.locator('#frame').waitFor()
+})
+
+Then('the Copy button fits on the phone screen', async function () {
+  const page = this.browserPage
+  const width = page.viewportSize().width
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, 'nothing scrolls sideways')
+  for (const control of ['#btnSend', '#btnSendMore']) {
+    const box = await page.locator(control).boundingBox()
+    assert.ok(box.x + box.width <= width, `${control} ends at ${box.x + box.width}, past ${width}`)
+  }
+})
+
+When('the reviewer clicks the Artifact page and writes {string}', async function (note) {
+  await clickCanvas(this)
+  const editor = this.browserPage.locator('#composer textarea.cnote')
+  await editor.waitFor()
+  await editor.fill(note)
+  await editor.press('Enter')
+})
+
+When('the reviewer presses Copy', async function () {
+  await this.browserPage.locator('#btnSend').click()
+  await eventually(async () => {
+    assert.ok(await this.browserPage.evaluate(() => window.__copied), 'something was copied')
+  }, 'Copy fills the clipboard')
+})
+
+Then('the copied brief lists {int} open comment(s), {string}', async function (count, note) {
+  const brief = await this.browserPage.evaluate(() => window.__copied)
+  assert.match(brief, new RegExp(`^${count} open comment\\(s\\)`, 'm'))
+  assert.ok(brief.includes(note), `the brief carries "${note}":\n${brief}`)
+})
+
+Then('the workspace says {int} comment(s) was/were copied', async function (count) {
+  await eventually(async () => {
+    const said = await this.browserPage.locator('.vs-toast').innerText()
+    assert.match(said, new RegExp(`Copied ${count} comment`))
+    assert.ok(said.includes(HOST_NAMES[this.hostId]), `"${said}" names the host`)
+  }, 'the toast counts what was copied')
+})
