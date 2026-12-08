@@ -47,26 +47,26 @@ story builds on.
 
 **⚠️ CRITICAL**: No story work starts until this phase is complete.
 
-- [ ] T004 Write the unit tests in `plugins/vstack/skills/research/tests/research.mjs`, grouped by rule: `validateWork`, `checkSelfContained`, `placeOnPlane`, `mergeWork`, and `embedAssets` with `assetRevision`. Follow contracts/research-cli.md. Run the file and confirm it fails.
-- [ ] T005 Implement and export the pure rules in `plugins/vstack/skills/research/assets/research.mjs` until T004 passes:
+- [X] T004 Write the unit tests in `plugins/vstack/skills/research/tests/research.mjs`, grouped by rule: `validateWork`, `checkSelfContained`, `placeOnPlane`, `mergeWork`, and `embedAssets` with `assetRevision`. Follow contracts/research-cli.md. Run the file and confirm it fails.
+- [X] T005 Implement and export the pure rules in `plugins/vstack/skills/research/assets/research.mjs` until T004 passes:
   - `validateWork` enforces data-model.md `Reference.id`, `Reference.why`, `Reference.source`, `Reference.x`, `Reference.y`, `Reference.shots`, `Board.references`, `Board.progress`, `Step.id`, `Board.note`, `Board.problem`, `Board.handled`, `Questions.directions`, `Questions.audience`, `Questions.action`, `Round.n`, `Round.parent` and `Round.file`.
   - `checkSelfContained` follows research.md §6.
   - `placeOnPlane` follows research.md §7.
   - `mergeWork` follows contracts/board-document.md, *Ownership*, and enforces data-model.md `Board.run` and `Board.stage`. It moves the stage only when `work.handled` equals `request.n`.
   - `embedAssets` and `assetRevision` follow contracts/board-document.md, *Embedded assets block*.
-- [ ] T006 Implement `research.mjs start` in `plugins/vstack/skills/research/assets/research.mjs`, per contracts/research-cli.md. It covers a new board, resume and `--fresh`. It writes data-model.md `Board.version`, `Board.subject`, `Board.run`, `Board.stage` and `Board.request`. Resolve paths with `subjectDir` from `plugins/vstack/lib/workdir.mjs`. Add a `start` case to `plugins/vstack/skills/research/tests/research.mjs`, run in a temp folder.
-- [ ] T007 Implement `research.mjs sync` in `plugins/vstack/skills/research/assets/research.mjs`, per contracts/research-cli.md:
+- [X] T006 Implement `research.mjs start` in `plugins/vstack/skills/research/assets/research.mjs`, per contracts/research-cli.md. It covers a new board, resume and `--fresh`. It writes data-model.md `Board.version`, `Board.subject`, `Board.run`, `Board.stage` and `Board.request`. Resolve paths with `subjectDir` from `plugins/vstack/lib/workdir.mjs`. Add a `start` case to `plugins/vstack/skills/research/tests/research.mjs`, run in a temp folder.
+- [X] T007 Implement `research.mjs sync` in `plugins/vstack/skills/research/assets/research.mjs`, per contracts/research-cli.md:
   - Move attachments out of the document into content-hashed files (data-model.md `Brief.attachments`).
   - Write the page before the document, both with `writeAtomic` from `plugins/vstack/lib/live-link.mjs`.
   - Return exit codes 0, 1, 2 and 3.
   - Add a `sync` case to `plugins/vstack/skills/research/tests/research.mjs`. It covers no write when nothing changed and `STARTED_OVER`.
-- [ ] T008 Create `plugins/vstack/skills/research/assets/board.html` from `wireframes/research-reference-board.html`:
+- [X] T008 Create `plugins/vstack/skills/research/assets/board.html` from `wireframes/research-reference-board.html`:
   - Remove every part in research.md §14.
   - Add the empty assets block `<script type="application/json" id="research-assets">{"revision":""}</script>`.
   - Move all copy into one `STR` table of `[en, zh]` pairs, as in `plugins/vstack/skills/polish/assets/review-start.html`, with `{agent}` filled from `window.__VSTACK_HOST__`.
   - Register the page in `PAGES` in `plugins/vstack/lib/build-shell.mjs`.
   - Run `node plugins/vstack/lib/build-shell.mjs stamp`, then `check`.
-- [ ] T009 Wire the board to the bridge in `plugins/vstack/skills/research/assets/board.html`:
+- [X] T009 Wire the board to the bridge in `plugins/vstack/skills/research/assets/board.html`:
   - Read `window.__VSTACK_BRIDGE__` and load `/doc`.
   - Apply SSE pushes. Reload when a push's data-model.md `Board.assets` differs from the embedded `revision`.
   - Add `save()` and `raise(kind, fields)`, which increments data-model.md `Request.n` and sets `Request.kind`.
@@ -75,15 +75,15 @@ story builds on.
   - Route screens from data-model.md `Board.stage`, and save `stage` and `Board.current` on Back moves.
   - Key the other-tab notice by the document name.
   - Without a bridge, render the embedded `snapshot` read-only.
-- [ ] T042 Add the language switch to `plugins/vstack/skills/research/assets/board.html` (FR-072):
+- [X] T042 Add the language switch to `plugins/vstack/skills/research/assets/board.html` (FR-072):
   - Write every board string in Chinese beside its English in the `STR` table.
   - Re-render the current screen on `VSShell.onLang`, keeping drafts, focus and the open dialog.
   - Save data-model.md `Board.lang` on every save, and on a language switch alone.
   - Open in the saved `lang` when the document has one.
-- [ ] T010 [P] Extend `startReportServer` in `e2e/support/world.mjs` to take a `tool` option and keep `polish` as the default. Add a research start helper that runs `research.mjs start`, then serves `<subject>.json` with `--tool research`.
-- [ ] T011 [P] Add the mock agent's research surface to `e2e/support/mock-agent.mjs`: `writeWork(world, patch)`, which merges into `<subject>/work.json`, and `sync(world)`, which runs `research.mjs sync` and returns its exit code and output. Add a helper that writes tiny PNG fixtures into the scenario's temp folder.
-- [ ] T012 [P] Run the new unit file in CI and list it in the docs. Add a step to `.github/workflows/ci.yml`, and add the command to the test list in `CLAUDE.md` *Commands* and in `CONTRIBUTING.md`.
-- [ ] T013 Write the skeleton of `plugins/vstack/skills/research/SKILL.md`. Include a *Safety* section for FR-025 and FR-071: write only inside the project, and send nothing beyond the host's own web tools.
+- [X] T010 [P] Extend `startReportServer` in `e2e/support/world.mjs` to take a `tool` option and keep `polish` as the default. Add a research start helper that runs `research.mjs start`, then serves `<subject>.json` with `--tool research`.
+- [X] T011 [P] Add the mock agent's research surface to `e2e/support/mock-agent.mjs`: `writeWork(world, patch)`, which merges into `<subject>/work.json`, and `sync(world)`, which runs `research.mjs sync` and returns its exit code and output. Add a helper that writes tiny PNG fixtures into the scenario's temp folder.
+- [X] T012 [P] Run the new unit file in CI and list it in the docs. Add a step to `.github/workflows/ci.yml`, and add the command to the test list in `CLAUDE.md` *Commands* and in `CONTRIBUTING.md`.
+- [X] T013 Write the skeleton of `plugins/vstack/skills/research/SKILL.md`. Include a *Safety* section for FR-025 and FR-071: write only inside the project, and send nothing beyond the host's own web tools.
   - Front matter with `name: research` and a description that says when to use the skill.
   - *Host*: load the adapter as in §0 of `../review/SKILL.md`, and list the ops used.
   - *Step 1, Open the board*: the subject slug (research.md §12), then `start`, `serve`, and the watch command by `capabilities.watch`.

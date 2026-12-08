@@ -44,6 +44,7 @@ node plugins/vstack/skills/review/tests/round-gate.mjs         # `unanswered` an
 node plugins/vstack/skills/review/tests/update-check.mjs       # per-host update detection and the banner it produces
 node plugins/vstack/skills/review/tests/design-tokens.mjs      # the shell's palette still matches design/tokens.css
 node plugins/vstack/skills/proofread/tests/proofread.mjs       # proofread's batches, reply checks, restore and host rules
+node plugins/vstack/skills/research/tests/research.mjs         # research's placement, merge, embed and start/sync commands
 ```
 
 The Gherkin end-to-end suite lives in `e2e/` — the one directory with a

@@ -37,6 +37,8 @@ jobs:
         run: node plugins/vstack/skills/review/tests/design-tokens.mjs
       - name: Proofread
         run: node plugins/vstack/skills/proofread/tests/proofread.mjs
+      - name: Research rules and commands
+        run: node plugins/vstack/skills/research/tests/research.mjs
 
   e2e:
     name: E2E (${{ matrix.host }})

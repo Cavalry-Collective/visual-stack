@@ -5,6 +5,10 @@
  * session behind the loop.
  */
 import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 /** One tick: block until there is something to hand over, take it, and exit. */
 export function takeDelivery (world) {
@@ -39,4 +43,40 @@ export function reply (world, note, text) {
 
 export function unanswered (world) {
   return world.cli('unanswered', '--all')
+}
+
+/* Research: the agent writes its results to work.json and runs `sync`, which
+   is the whole of a real session's surface on the board. */
+const RESEARCH = fileURLToPath(new URL('../../plugins/vstack/skills/research/assets/research.mjs', import.meta.url))
+
+export function researchWork (world) {
+  return JSON.parse(fs.readFileSync(path.join(world.researchDir, 'work.json'), 'utf8'))
+}
+
+/** Merges a patch into work.json, the way the agent edits it. */
+export function writeWork (world, patch) {
+  const work = { ...researchWork(world), ...patch }
+  fs.writeFileSync(path.join(world.researchDir, 'work.json'), JSON.stringify(work, null, 2))
+  return work
+}
+
+export function sync (world) {
+  const run = spawnSync(process.execPath, [RESEARCH, 'sync', '--json', world.answersFile], { encoding: 'utf8' })
+  return { status: run.status, stdout: run.stdout, stderr: run.stderr }
+}
+
+export function startFresh (world) {
+  const run = spawnSync(process.execPath, [RESEARCH, 'start', '--root', world.temp, '--subject', path.basename(world.researchDir), '--fresh'], { encoding: 'utf8' })
+  assert.equal(run.status, 0, run.stderr)
+}
+
+// One pixel, so a screenshot fixture costs nothing and ships nowhere.
+const PIXEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64')
+
+/** Writes a tiny PNG into the subject folder and returns its path relative to it. */
+export function screenshotFixture (world, name) {
+  const file = path.join('shots', name)
+  fs.mkdirSync(path.join(world.researchDir, 'shots'), { recursive: true })
+  fs.writeFileSync(path.join(world.researchDir, file), PIXEL)
+  return file
 }
