@@ -16,8 +16,9 @@ compares against to decide an update is available. See the release checklist in
   `$vstack:research` in Codex with a rough idea. A board opens in your
   browser where you write the idea, paste links and attach images.
 - **Real references to rate.** Your agent finds six to eight real products
-  and design concepts from sites such as Dribbble, shows the screens people
-  actually use in each, and places them on a map from familiar to
+  and design concepts from sites such as Dribbble. It walks through each
+  product's main flow, signing in where you allow it, and shows three to six
+  of the screens people actually use. It places them on a map from familiar to
   exploratory and from structured to open-ended. You like or dislike each
   one, and can add a comment saying why.
 - **Watch the work happen.** While your agent researches or builds, the board

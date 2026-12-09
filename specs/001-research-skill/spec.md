@@ -311,7 +311,7 @@ the board confirms it.
   browser tools, and find about six real products or patterns relevant to it.
 - **FR-021**: Each reference MUST have a name, a pattern title, a one-line
   reason it is relevant, a source link, and a position on both axes. It MUST
-  have one to three captured screenshots with captions whenever the host can
+  have three to six captured screenshots with captions whenever the host can
   capture them. Otherwise it shows a placeholder, as in the edge cases.
 - **FR-022**: The board MUST show research progress: the steps, which step is
   current, and each reference as it is found.

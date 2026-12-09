@@ -65,7 +65,7 @@ try {
     assert.match(errors({ references: [reference('r1', 1, 1, { shots: [{ file: 'shots/none.png', caption: '' }] })] }), /references\[0\]\.shots\[0\]\.file: not found/)
     fs.writeFileSync(path.join(dir, 'shots', 'big.png'), Buffer.alloc(MAX_SHOT_BYTES + 1))
     assert.match(errors({ references: [reference('r1', 1, 1, { shots: [{ file: 'shots/big.png', caption: '' }] })] }), /references\[0\]\.shots\[0\]\.file: larger than 2 MB/)
-    assert.match(errors({ references: [reference('r1', 1, 1, { shots: [1, 2, 3, 4].map(() => ({ file: 'shots/r1-1.png', caption: '' })) })] }), /references\[0\]\.shots: at most 3/)
+    assert.match(errors({ references: [reference('r1', 1, 1, { shots: [1, 2, 3, 4, 5, 6, 7].map(() => ({ file: 'shots/r1-1.png', caption: '' })) })] }), /references\[0\]\.shots: at most 6/)
     assert.match(errors({ progress: [{ id: 'a', text: 'A', done: false }, { id: 'a', text: 'B', done: false }, { id: 'c', text: 'C', done: false }] }), /progress\[1\]\.id: duplicate/)
     assert.match(errors({ progress: [{ id: 'a', text: 'A', done: false }] }), /progress: 3 to 5 steps/)
     assert.match(errors({ handled: -1 }), /handled: must be a whole number/)

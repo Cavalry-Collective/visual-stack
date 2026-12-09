@@ -15,7 +15,8 @@ Follow §0 of `../review/SKILL.md` to load the adapter for your host. This skill
 
 - Write only inside the project. Every file this skill writes sits under `.vstack/local/research/`, which is per-machine and gitignored.
 - Send nothing beyond what the host's own web tools send.
-- Capture public pages only. Never enter credentials, sign up for a trial, create an account or submit a form on a reference site.
+- Never type a password, a verification code or payment details, and never create an account yourself. The owner signs in or signs up in a browser window you open for them. See *Signing in to explore* below.
+- Inside a product, explore without changing anything that matters: no payments, invitations, messages to other people, or deleting data. Creating sample items in the owner's new account, such as a task or a timer, is allowed.
 - Write a round to a tracked path only when the owner asks for it in chat.
 
 ## How the board and you share work
@@ -48,7 +49,7 @@ The exact shapes of the document and `work.json` are in `specs/001-research-skil
 | Key | Rule |
 |---|---|
 | `progress` | 3 to 5 steps of `{id, text, done}`, or none |
-| `references` | Up to 8. `id` is `r1` to `r8`. `name`, `title`, and `why` of at most 120 characters. `source` is an https URL you opened. `x` and `y` run from 0 to 100. `shots` holds up to 3 `{file, caption}`, each file inside the subject folder and at most 2 MB. `tint` is an optional hex colour for a card with no screenshot |
+| `references` | Up to 8. `id` is `r1` to `r8`. `name`, `title`, and `why` of at most 120 characters. `source` is an https URL you opened. `x` and `y` run from 0 to 100. `shots` holds up to 6 `{file, caption}`, each file inside the subject folder and at most 2 MB. `tint` is an optional hex colour for a card with no screenshot |
 | `questions` | `directions`, `audience` and `action`, 3 options each. Required before `stage` becomes `rating` |
 | `rounds` | `{n, parent, comment, name, summary, file}`. `n` runs 1, 2, 3 with no gaps. `parent` is `null` for round 1. `file` is `rounds/round-<n>.html` |
 | `note`, `problem` | One sentence each, or `""` |
@@ -120,16 +121,43 @@ Keep waiting until `CLOSED`, and do not end the turn while the board is open.
    - `x` runs from familiar (0) to exploratory (100).
    - `y` runs from structured (0) to open-ended (100).
    - `why` is one line on why the reference matters to this idea.
-4. Capture one to three screenshots of each reference's **actual UI**, the screens a user works in, into `$D/shots/<id>-<n>.<ext>`. Keep each file under 2 MB. Give each a short caption naming the screen.
-   - A marketing homepage is not a reference screenshot. Use it only when the product itself runs on that page.
-   - Try these sources in order: the web app itself, if it opens without signing in; the product's App Store or Mac App Store screenshots, from the iTunes lookup API's `screenshotUrls`; its Google Play screenshots; product screenshots in its help centre or docs; the shot image of a design concept.
-   - Capture a web app with Host op `browser_capture` at 1440 × 900. Download store and shot images as files.
-   - Look at every image before you add it. Drop one that shows a sign-in wall, a cookie banner, a parked domain or a feature list with no screen.
+4. **Explore each reference's product, and capture its real screens.** Follow *Exploring a reference* below. Each real product gets three to six screenshots, each a different screen or state. A design concept gets its shot images, one to three.
 5. Write `questions`, three options each, for this idea and this audience:
    - `directions`: three alternative directions, used when the owner likes nothing.
    - `audience`: three answers to "Who will use this first?".
    - `action`: three answers to "For that audience, what is the primary action on the first screen?".
 6. In one edit, set `stage` to `rating` and `handled` to `request.n`. Run `sync`. The board shows the plane.
+
+### Exploring a reference
+
+Research is only as good as its screens. The owner needs to see what using each product is like, so a homepage or a feature list does not count.
+
+1. **Find the product's own screens.** Try these sources in order, and use every one that works:
+   1. The web app itself, opened in a browser.
+   2. The product's App Store or Mac App Store screenshots, from the iTunes lookup API's `screenshotUrls` and `ipadScreenshotUrls`.
+   3. Its Google Play screenshots.
+   4. Product screenshots and GIFs in its help centre, docs or changelog.
+   5. A walkthrough video's frames, when nothing else shows the screen.
+2. **Sign in where it matters.** When the product's real screens sit behind a sign-in or a free sign-up, and the product is one of the strongest references, ask the owner. See *Signing in to explore*.
+3. **Walk the core flow, not just the first screen.** In a web app, click through it the way a new user would, and capture these where the product has them:
+   - first run or onboarding;
+   - the main screen, empty and with content;
+   - the core action in progress, such as a running timer or an open editor;
+   - the result of that action, such as a finished session, a report or a history;
+   - settings or customisation that shape the experience.
+4. **Capture each screen as a file** at 1440 × 900 for a web app, or at the store image's own size, into `$D/shots/<id>-<n>.<ext>`. Keep each file under 2 MB. Caption each with the screen's name and what it shows, such as "Running timer with the current task".
+5. **Look at every image before you add it.** Drop one that shows a sign-in wall, a cookie banner, a parked domain, a loading spinner, or marketing copy with no screen. Close cookie banners and pop-ups before you capture.
+6. **Check the set before Step 3.5.** Every real product has at least three distinct screens. If one does not, try the next source, or replace it with a reference that does. Say in `note` which products could only be shown from their store listing.
+
+### Signing in to explore
+
+1. Pick the references worth signing in to: the ones whose core screens you cannot see otherwise, up to four.
+2. Ask the owner in chat, in one message. Name each product, why its signed-in screens matter, and that you will open a window where they sign in or sign up themselves, with Google sign-in where offered.
+3. On the owner's yes, open a visible browser window for each product, using the same browser tool as the captures, such as Playwright with `headless: false`. Wait until the owner says they are in, or until the page shows the signed-in app.
+4. Save the signed-in session, such as Playwright's `storageState`, to `$D/sessions/<id>.json`, and explore with it as in *Exploring a reference*.
+5. Delete `$D/sessions/` when research ends. Tell the owner which accounts now exist, so they can delete any they do not want.
+
+If the owner says no, or a sign-in fails, use the product's store and help-centre screens instead.
 
 ### When research comes up short
 
@@ -139,9 +167,8 @@ Keep waiting until `CLOSED`, and do not end the turn while the board is open.
 
 ### When a capture is blocked
 
-- Skip a page you cannot capture, and use another public page of the same product, or another reference.
-- If a reference matters and a sign-in is the only thing in the way, ask the owner in chat to sign in in their own browser. Use a capture from that session only if the adapter can save it as a file. Otherwise keep the reference with its link and no screenshots, or replace it.
-- Never sign up for a trial or create an account.
+- Skip a page you cannot capture, and use the next source in *Exploring a reference*, or another reference.
+- A product that blocks automated browsers can still be shown from its store listing or help centre.
 
 ### When an op is missing
 

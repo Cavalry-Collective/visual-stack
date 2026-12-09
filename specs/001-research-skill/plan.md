@@ -84,7 +84,7 @@ Artifact.
 **Scale/Scope**:
 
 - One board per idea.
-- 4 to 8 references, each with up to 3 screenshots of at most 2 MB each.
+- 4 to 8 references, each with up to 6 screenshots of at most 2 MB each.
 - Rounds are not capped.
 - Up to 4 attached images.
 

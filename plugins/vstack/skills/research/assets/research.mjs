@@ -30,7 +30,7 @@ const BOARD = path.join(HERE, 'board.html')
 
 export const MAX_SHOT_BYTES = 2 * 1024 * 1024
 const MAX_REFERENCES = 8
-const MAX_SHOTS = 3
+const MAX_SHOTS = 6
 const MAX_WHY = 120
 const MAX_SENTENCE = 300
 const SLUG = /^[a-z0-9-]{1,40}$/
