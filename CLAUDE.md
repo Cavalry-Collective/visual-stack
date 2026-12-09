@@ -13,14 +13,20 @@ also ships a Codex manifest (`.codex-plugin/`) and a Grok host adapter
 (`skills/review/hosts/grok.md`).
 
 **This repo is the thing people install; nothing is installed into it.** No
-`.grok/skills/`, no `.claude/skills/`, no vendored copy of our own plugin — a
-host that discovers skills from a project directory gets instructions in its
-host adapter, not a checked-in skill directory that then has to be kept in sync.
+`.grok/skills/`, no vendored copy of our own plugin — a host that discovers
+skills from a project directory gets instructions in its host adapter, not a
+checked-in skill directory that then has to be kept in sync.
 
-`.claude/commands/` is the one exception, and it holds maintainer tooling only:
-commands for working *on* this repo, which ship to nobody and mirror no part of
-the plugin. `/ship` is the only one. A command there states no rule of its own —
-it points at the section of this file that owns the rule.
+Maintainer tooling is the one exception: tools for working *on* this repo, which
+ship to nobody and mirror no part of the plugin.
+
+- `.claude/commands/` holds `/ship`. A command there states no rule of its own —
+  it points at the section of this file that owns the rule.
+- `.claude/skills/speckit-*` and `.specify/` are GitHub Spec Kit, used to
+  specify, plan and build a new feature. Feature specs go in `specs/<feature>/`.
+  Spec Kit's constitution, `.specify/memory/constitution.md`, points at this
+  file rather than restating it. Where the two disagree, this file wins.
+- Nothing else goes in `.claude/skills/`.
 
 Plain Node ≥ 18 ES modules, standard library only. There is no package.json,
 build step, bundler, or linter. (`node_modules/` at the root appears only when
@@ -38,6 +44,7 @@ node plugins/vstack/skills/review/tests/round-gate.mjs         # `unanswered` an
 node plugins/vstack/skills/review/tests/update-check.mjs       # per-host update detection and the banner it produces
 node plugins/vstack/skills/review/tests/design-tokens.mjs      # the shell's palette still matches design/tokens.css
 node plugins/vstack/skills/proofread/tests/proofread.mjs       # proofread's batches, reply checks, restore and host rules
+node plugins/vstack/skills/research/tests/research.mjs         # research's placement, merge, embed and start/sync commands
 ```
 
 The Gherkin end-to-end suite lives in `e2e/` — the one directory with a
@@ -177,7 +184,7 @@ The layering rule that everything else follows (`plugins/vstack/contracts/README
   subcommands (`serve`, `watch`, `publish`, `reply`, `ack`, `share`, `status`,
   `unanswered`, `reset`) drive the protocol; sentinels and round records live on disk.
 - `lib/json-bridge.mjs` — the live link for JSON-document pages (user-story-map,
-  the Polish report, and the experimental spec and phase-build tools): the page POSTs saves and
+  the Polish report, the research board, and the experimental spec and phase-build tools): the page POSTs saves and
   bumps a seq counter the agent's watcher wakes on; agent edits are pushed back
   over SSE.
 
@@ -226,7 +233,7 @@ back. Review's rounds sat in `local/wireframe/` before the tool was renamed.
 Each skill is `plugins/vstack/skills/<name>/SKILL.md` plus `assets/` (the pages
 and servers it runs). `review` is the primary tool and `user-story-map` ships
 alongside it; `polish` audits a UI, opens its proposals as a report page the owner answers over the JSON bridge, and builds what the owner approves; `proofread` passes user-facing copy to ChatGPT in the user's browser and
-runs only on a host whose adapter provides `user_browser`; `wireframe` is a compatibility entry that reads `review/SKILL.md`
+runs only on a host whose adapter provides `user_browser`; `research` opens a board over the JSON bridge where the owner writes an idea, rates the references the agent finds and answers three questions, then gets one HTML mockup per round to regenerate, download or hand to Polish or Review; `wireframe` is a compatibility entry that reads `review/SKILL.md`
 and nothing else — it is what `review` used to be called. `design-review` is the same kind of entry for `polish`. Engine
 assets (`workspace.html`,
 `review-server.mjs`, `bundle-artifact.mjs`) are never edited to fit a project —

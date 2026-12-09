@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url'
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const SERVER = path.resolve(HERE, '../../plugins/vstack/skills/review/assets/review-server.mjs')
 const BRIDGE = path.resolve(HERE, '../../plugins/vstack/lib/json-bridge.mjs')
+const RESEARCH = path.resolve(HERE, '../../plugins/vstack/skills/research/assets/research.mjs')
 
 const PAGE_V1 = '<!doctype html><title>Review e2e page</title><main><h1 id="title">Todo</h1></main>'
 const EDIT_MARKER = 'Todo — edited'
@@ -118,16 +119,32 @@ export class ReviewWorld {
 
   /** A Polish report, served on its own over the JSON bridge the way
       the skill serves it. The answers file starts empty. */
-  async startReportServer (html, doc = { decisions: {}, overall: '', revised: {} }, hostId = this.hostId) {
-    const dir = path.join(this.temp, '.vstack', 'local', 'polish')
+  async startReportServer (html, doc = { decisions: {}, overall: '', revised: {} }, hostId = this.hostId, tool = 'polish') {
+    const dir = path.join(this.temp, '.vstack', 'local', tool)
     fs.mkdirSync(dir, { recursive: true })
     this.reportPage = path.join(dir, 'target-round-1.html')
     this.answersFile = path.join(dir, 'target-round-1.json')
     fs.writeFileSync(this.reportPage, html)
     fs.writeFileSync(this.answersFile, JSON.stringify(doc))
+    await this.serveBridge(this.answersFile, this.reportPage, tool, hostId)
+  }
+
+  /** A research board, opened the way the skill opens it: `research.mjs start`, then the bridge. */
+  async startResearchBoard (subject = 'client-portal', hostId = this.hostId) {
+    const started = spawnSync(process.execPath, [RESEARCH, 'start', '--root', this.temp, '--subject', subject], { encoding: 'utf8' })
+    assert.equal(started.status, 0, started.stderr)
+    const lines = Object.fromEntries(started.stdout.trim().split('\n').map(line => [line.slice(0, line.indexOf(' ')), line.slice(line.indexOf(' ') + 1)]))
+    this.answersFile = lines.json
+    this.reportPage = lines.page
+    this.researchDir = lines.dir
+    await this.serveBridge(this.answersFile, this.reportPage, 'research', hostId)
+  }
+
+  async serveBridge (json, template, tool, hostId) {
+    this.serverLog = ''
     this.server = spawn(process.execPath, [
-      BRIDGE, 'serve', '--json', this.answersFile, '--template', this.reportPage,
-      '--tool', 'polish', '--port', String(this.port), '--idle-timeout', '0',
+      BRIDGE, 'serve', '--json', json, '--template', template,
+      '--tool', tool, '--port', String(this.port), '--idle-timeout', '0',
       '--host', hostId, '--no-open',
     ], { cwd: this.temp, stdio: ['ignore', 'pipe', 'pipe'] })
     this.server.stdout.on('data', chunk => { this.serverLog += chunk })
@@ -137,7 +154,7 @@ export class ReviewWorld {
       if (opened) { this.reportUrl = opened[1]; return }
       await new Promise(resolve => setTimeout(resolve, 100))
     }
-    throw new Error(`the report server did not start:\n${this.serverLog}`)
+    throw new Error(`the bridge did not start:\n${this.serverLog}`)
   }
 
   answers () { return JSON.parse(fs.readFileSync(this.answersFile, 'utf8')) }
@@ -236,7 +253,8 @@ export class ReviewWorld {
     this.watcher?.kill('SIGTERM')
     this.server?.kill('SIGTERM')
     this.app?.close()
-    fs.rmSync(this.temp, { recursive: true, force: true })
+    // A server killed a moment ago can still be finishing a write into the folder.
+    fs.rmSync(this.temp, { recursive: true, force: true, maxRetries: 5 })
   }
 }
 

@@ -44,6 +44,7 @@ const PAGES = [
   'skills/polish/assets/report-template.html',
   'skills/polish/assets/review-start.html',
   'experimental/polish-indepth/assets/site-map.html',
+  'skills/research/assets/board.html',
 ].map(p => path.join(ROOT, p))
 
 const read = f => fs.readFileSync(f, 'utf8')

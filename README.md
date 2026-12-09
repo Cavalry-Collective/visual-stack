@@ -20,7 +20,7 @@
 
 Visual Stack is a collection of tools to help you review, polish, and build with your agent, right on the screen.
 
-[![A mind map of Visual Stack under the heading Pick a tool. Visual Stack sits in the middle. Review branches to the left, run with /vstack:review. Polish branches to the right, run with /vstack:polish. User story map hangs below, run with /vstack:user-story-map and marked Experimental.](docs/assets/stack-map.svg)](#review)
+[![A mind map of Visual Stack under the heading Pick a tool. Visual Stack sits in the middle. Review branches to the left, run with /vstack:review. Polish branches to the right, run with /vstack:polish. Research sits above, run with /vstack:research. User story map hangs below, run with /vstack:user-story-map and marked Experimental.](docs/assets/stack-map.svg)](#review)
 
 ## Review
 
@@ -38,9 +38,15 @@ Polish audits your UI and shows what could be improved, with before-and-after sc
 
 [Read about Polish →](docs/polish.md)
 
+## Research
+
+Research turns a rough idea into real reference products you rate, three questions that narrow the brief, and one HTML mockup you can regenerate.
+
+You write the idea in a board in your browser. Your agent finds about six real products, with screenshots, and places them on a map from familiar to exploratory. You like or dislike each one, answer three questions, and get a working mockup. Say what to change and regenerate it, download it, or hand it to Polish or Review.
+
 ## Get started
 
-Both tools come in one plugin.
+All three tools come in one plugin.
 
 ### Claude Code
 
@@ -63,6 +69,12 @@ Or run Polish:
 /vstack:polish Audit the checkout page on localhost:3000.
 ```
 
+Or run Research:
+
+```text
+/vstack:research A portal where agency clients see project progress and approve work.
+```
+
 ### Codex<sup>1</sup>
 
 Install in your terminal:
@@ -82,6 +94,12 @@ Or run Polish:
 
 ```text
 $vstack:polish Audit the checkout page on localhost:3000.
+```
+
+Or run Research:
+
+```text
+$vstack:research A portal where agency clients see project progress and approve work.
 ```
 
 <sup>1</sup> Codex support is experimental. Codex has no background monitor that keeps a two-way link open, so Visual Stack has the agent check in at short intervals. Occasionally the agent stops checking too early. If that happens, ask it to resume watching.

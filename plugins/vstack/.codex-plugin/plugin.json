@@ -1,7 +1,7 @@
 {
   "name": "vstack",
-  "version": "6.27.1",
-  "description": "It’s easier to show than explain. Visual Stack is an open-source toolbox for reviewing, polishing and building with your agent, right on the screen, in a browser tab beside Codex. Review: you point, Codex fixes. Comment on a wireframe or an app you already have running, and Codex publishes each fix into the same tab, with every comment attached to the element, route, and version it refers to. Polish: a design audit, with before-and-after previews. Codex audits the UI at a Clean, Refined, or Showcase level and shows every proposed fix as a picture beside your screen today. You approve, steer, or reject each one, and nothing in your code changes until you say yes. For a site you can't edit, you get a report to share instead. Wireframes are self-contained HTML and review state stays in your project.",
+  "version": "6.28.0",
+  "description": "It’s easier to show than explain. Visual Stack is an open-source toolbox for reviewing, polishing and building with your agent, right on the screen, in a browser tab beside Codex. Review: you point, Codex fixes. Comment on a wireframe or an app you already have running, and Codex publishes each fix into the same tab, with every comment attached to the element, route, and version it refers to. Polish: a design audit, with before-and-after previews. Codex audits the UI at a Clean, Refined, or Showcase level and shows every proposed fix as a picture beside your screen today. You approve, steer, or reject each one, and nothing in your code changes until you say yes. For a site you can't edit, you get a report to share instead. Research turns a rough idea into real reference products you rate, three questions that narrow the brief, and one HTML mockup you can regenerate. Wireframes are self-contained HTML and review state stays in your project.",
   "author": {
     "name": "Cavalry Collective",
     "email": "adam@cavalry.sg",
@@ -15,6 +15,7 @@
     "wireframing",
     "mockup",
     "prototype",
+    "research",
     "ui",
     "ui-review",
     "ux",
@@ -30,7 +31,7 @@
   "interface": {
     "displayName": "Visual Stack",
     "shortDescription": "It’s easier to show than explain.",
-    "longDescription": "Visual Stack is an open-source toolbox for reviewing, polishing and building with your agent, right on the screen. With Review you point and Codex fixes. With Polish Codex audits your UI and you approve each fix as a picture.",
+    "longDescription": "Visual Stack is an open-source toolbox for reviewing, polishing and building with your agent, right on the screen. With Review you point and Codex fixes. With Polish Codex audits your UI and you approve each fix as a picture. With Research Codex turns a rough idea into references you rate and one HTML mockup.",
     "developerName": "Cavalry Collective",
     "category": "Productivity",
     "capabilities": ["Interactive", "Write"],
@@ -38,7 +39,8 @@
     "defaultPrompt": [
       "Build a wireframe for this screen and open it for review.",
       "Open the running app in an interactive UI review workspace.",
-      "Polish this app: run a design review and show me the proposed fixes."
+      "Polish this app: run a design review and show me the proposed fixes.",
+      "Research this idea and build a first mockup: a portal where clients approve work."
     ]
   }
 }

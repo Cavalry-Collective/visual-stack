@@ -140,6 +140,21 @@ Navigate, screenshot, and run in-page JS (e.g. `harvest-reference.js`). Profile:
 `capabilities.browser: true | false`. If false, the skill uses screenshots the
 user provides or skips harvest.
 
+Research needs each capture saved as an image file in the project, because it
+embeds the file into its board. The adapter names the route that saves one.
+A capture the Host can only show in chat does not satisfy Research, which then
+shows a placeholder instead.
+
+### `web_search(query) → results` — **optional**
+
+Search the web and return result titles and URLs, then read a result page as
+text. Used by the research skill to find reference products.
+
+- The adapter names the search tool and the tool that reads a page.
+- The adapter says when a Host does not provide this op. Research then
+  proposes references from what the agent knows, and checks each source
+  exists with `browser_capture` or a page read.
+
 ### `user_browser` — **optional**
 
 Act in the browser the user works in, with the user's own sign-ins. Used by the
