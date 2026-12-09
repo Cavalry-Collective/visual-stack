@@ -17,7 +17,7 @@ Give your agent a screen to review. It checks the layout, interactions, and visu
 | Claude Code | `/vstack:polish Audit the checkout page on localhost:3000.` |
 | Codex | `$vstack:polish Audit the checkout page on localhost:3000.` |
 
-The older `/vstack:design-review` command still works. Codex support is experimental. See [Get started](../README.md#get-started) for details.
+Codex support is experimental. See [Get started](../README.md#get-started) for details.
 
 ### What it works on
 
