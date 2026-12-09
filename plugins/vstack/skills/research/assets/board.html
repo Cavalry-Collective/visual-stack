@@ -350,16 +350,6 @@
       border-radius: 5px;
       margin: 10px 0;
     }
-    /* Every step keeps a fixed marker slot and one weight, so no label moves when the state changes. */
-    .work { display: grid; grid-auto-flow: column; grid-auto-columns: max-content; justify-content: center; gap: 16px; }
-    .work span { display: grid; grid-template-columns: 16px auto; align-items: center; column-gap: 8px; padding: 12px; border-bottom: 2px solid var(--line-2); color: var(--ink-3); font: 500 14px/1.5 var(--font); text-align: left; }
-    .work span::before { content: ""; width: 8px; height: 8px; justify-self: center; }
-    .work .active { border-color: var(--brand); color: var(--ink); }
-    .work .active::before { background: var(--brand); border-radius: 2px; }
-    .work .done { border-color: var(--ink); color: var(--ink); }
-    .work .done::before { content: "\2713"; width: auto; height: auto; background: none; }
-    .scene .muted { margin-top: 16px; }
-    @media (max-width: 520px) { .work { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: minmax(0, 240px); } }
     iframe {
       width: 100%;
       height: 62vh;
@@ -523,25 +513,7 @@
     .other-tab[role="alert"] { position: sticky; top: calc(var(--research-chrome) + 8px); z-index: 20; margin: 8px 12px; padding: 12px 16px; border: 1px solid var(--brand-line); border-radius: var(--radius); background: var(--brand-soft); color: var(--ink); }
     .other-tab p { margin: 0 0 8px; font: 400 14px/1.5 var(--font); }
     .other-tab div { display: flex; gap: 8px; flex-wrap: wrap; }
-    /* The build scene draws the Visual Stack mark: one bar per finished step, the red block last. The first span is the bottom bar. */
-    .stage-art.stack { display: flex; flex-direction: column-reverse; align-items: stretch; gap: 8px; width: 144px; margin: 0 auto 32px; }
-    .stage-art.stack span { position: relative; display: grid; place-items: center; height: 40px; border-radius: 4px; background: var(--ink); color: var(--surface); font: 500 12px/1 var(--mono); opacity: 0; overflow: hidden; }
-    .stage-art.stack span:nth-child(3) { padding-right: 23%; }
-    .stage-art.stack span.in { opacity: 1; }
-    .stage-art.stack span.lift { transform: translateY(-8px) rotate(var(--lean)); box-shadow: var(--shadow-pop); }
-    .stage-art.stack span:nth-child(1) { --lean: -3deg; }.stage-art.stack span:nth-child(2) { --lean: 2deg; }.stage-art.stack span:nth-child(3) { --lean: -2deg; }
-    .stage-art.stack i { position: absolute; inset: 0 0 0 auto; width: 23%; background: var(--brand); opacity: 0; }
-    .stage-art.stack i.in { opacity: 1; }
-    /* Research quotes the brief and stacks each source as it arrives, first source at the bottom, like the bars of the mark. */
     .scene-label { margin: 0 0 4px; color: var(--ink-3); font: 500 12px/1.25 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
-    .scene-brief { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; max-width: 46ch; margin: 0 auto 16px; padding: 0 24px; color: var(--ink-2); font: 400 14px/1.5 var(--font); text-align: center; }
-    .found { display: flex; flex-direction: column-reverse; gap: 4px; width: min(360px, calc(100% - 48px)); height: 188px; margin: 0 auto 24px; padding: 0; list-style: none; }
-    .found li { position: relative; flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 28px; padding: 0 12px; background: var(--ink); color: var(--surface); font: 500 12px/1.25 var(--font); }
-    .found li small { color: inherit; opacity: .72; font: 500 12px/1.25 var(--mono); }
-    .found li.newest { padding-right: 24px; }
-    .found li.newest::after { content: ""; position: absolute; inset: 0 0 0 auto; width: 12px; background: var(--brand); }
-    .scene { margin: clamp(50px,15vh,160px) auto; }
-    .scene h2 { font:700 28px/1.25 var(--font); letter-spacing:-.02em; }
     .plane { overflow:hidden; background:var(--paper); animation:none; }
     .map-scroll { flex:1; min-height:0; overflow:auto; overscroll-behavior:contain; }
     .plane .field { display:block; isolation:isolate; margin:0; padding:0; min-height:620px; min-width:980px; height:100%; background-color:var(--surface-2); background-image:radial-gradient(var(--line-2) .8px,transparent 1px); background-size:17px 17px; perspective:none; }
@@ -602,10 +574,182 @@
     .result-view > .board-problem { flex: none; margin: 8px auto; }
     .scene-note { margin-top: 16px; border: 0; background: none; }
     .read-only { text-align: center; }
+    /* ── waiting scenes ──
+       Research and every mockup build wait on the agent, so each plays a scene of that work in Polish's Showcase style:
+       a window the beam scans, a roaming pointer, marks that land with labels, and the task list beside it.
+       A push repaints the screen, so every looping animation is delayed by --since, the time the scene has already run,
+       and carries on from where it was instead of starting again. */
+    :root { --spring: cubic-bezier(.34, 1.56, .64, 1); --showcase-line: linear-gradient(90deg, var(--brand), #ff9a5c, #ffd36b, #7c5cff); }
+    #app:has(.scene) > .scene { overflow: hidden; }
+    .scene-in { width: 100%; max-width: 68rem; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 4rem); align-items: center; }
+    .scan-stage { position: relative; aspect-ratio: 4 / 3; margin-top: 30px; }
+    .scan-stage .win { position: absolute; inset: 0; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: 0 2px 4px rgba(23,19,32,.05), 0 24px 60px color-mix(in srgb, var(--brand) 25%, transparent); overflow: hidden; animation: scene-hover 6s ease-in-out infinite; animation-delay: var(--since, 0ms); }
+    @keyframes scene-hover { 50% { transform: translateY(-6px); } }
+    .win-bar { flex: none; display: flex; align-items: center; gap: 6px; height: 2.25rem; padding: 0 .875rem; border-bottom: 1px solid var(--line); background: var(--surface-2); }
+    .win-bar > i { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--line-2); }
+    .win-url { flex: 1; min-width: 0; max-width: 70%; display: flex; align-items: center; gap: 6px; height: 1.375rem; margin-left: .75rem; padding: 0 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink-2); font: 500 12px/1 var(--mono); }
+    .win-url svg { flex: none; width: 11px; height: 11px; fill: none; stroke: var(--ink-3); stroke-width: 2; stroke-linecap: round; }
+    .win-query { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .win-url .caret { flex: none; width: 1px; height: 12px; margin-left: -4px; background: var(--brand); animation: scene-caret 1s steps(1) infinite; }
+    @keyframes scene-caret { 50% { opacity: 0; } }
+    .win-body { position: relative; flex: 1; min-height: 0; }
+    .scan-stage .sk { display: block; border-radius: 6px; background: var(--line); }
+    /* Marks land on what the agent is reading, label first, as Polish's audit marks do. */
+    .scan-stage .mark { position: absolute; z-index: 1; border: 2px solid var(--brand); border-radius: 4px; opacity: 0; pointer-events: none; animation: scene-mark 7.2s var(--ease) infinite; animation-delay: calc(var(--since, 0ms) + var(--at, 0s)); }
+    .scan-stage .mark b { position: absolute; top: -1.35rem; left: -2px; max-width: 14rem; overflow: hidden; text-overflow: ellipsis; padding: 1px 6px; border-radius: 4px; background: var(--brand); color: #fff; font: 600 12px/1.4 var(--mono); white-space: nowrap; }
+    @keyframes scene-mark { 0% { opacity: 0; transform: scale(1.18); } 6% { opacity: 1; transform: scale(1); } 55% { opacity: 1; transform: scale(1); } 62%, 100% { opacity: 0; transform: scale(1); } }
+    .scan-stage .beam { position: absolute; z-index: 2; left: 0; right: 0; top: 0; height: 22%; pointer-events: none; background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--brand) 14%, transparent)); border-bottom: 2px solid var(--brand); border-image: var(--showcase-line) 1; box-shadow: 0 8px 26px -2px color-mix(in srgb, var(--brand) 80%, transparent); animation: scene-scan 3.6s cubic-bezier(.45,.05,.55,.95) infinite alternate; animation-delay: var(--since, 0ms); }
+    @keyframes scene-scan { from { transform: translateY(-100%); } to { transform: translateY(455%); } }
+    .scan-stage .cursor { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+    .scan-stage .cursor svg { position: absolute; left: 60%; top: 40%; width: 18px; height: 18px; fill: var(--ink); stroke: var(--surface); stroke-width: 1.5; filter: drop-shadow(0 2px 3px rgba(0,0,0,.25)); animation: scene-roam 7.2s var(--ease) infinite; animation-delay: var(--since, 0ms); }
+    @keyframes scene-roam { 8% { left: 20%; top: 14%; } 25% { left: 82%; top: 45%; } 45% { left: 58%; top: 66%; } 65% { left: 50%; top: 88%; } 85% { left: 85%; top: 22%; } }
+    /* Done: Polish's check lands on the window before the next screen takes over. */
+    .stage-done { position: absolute; inset: 0; z-index: 4; display: grid; place-items: center; opacity: 0; pointer-events: none; }
+    .stage-done svg { width: 30%; max-width: 7rem; fill: none; stroke: var(--ok); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 8px 24px color-mix(in srgb, var(--ok) 40%, transparent)); }
+    .stage-done circle { fill: var(--surface); }
+    .stage-done path { stroke-dasharray: 34; }
+    .scan-stage.ready .stage-done { opacity: 1; animation: scene-done 500ms var(--spring) both; }
+    .scan-stage.ready .stage-done path { animation: scene-draw 360ms var(--ease) 180ms both; }
+    @keyframes scene-done { from { opacity: 0; transform: scale(.6); } }
+    @keyframes scene-draw { from { stroke-dashoffset: 34; } }
+    .scan-stage.ready :is(.beam, .cursor, .mark, .ghost) { display: none; }
+    .scan-stage.halt .win { filter: grayscale(1); }
+    .scan-stage.halt, .scan-stage.halt * { animation-play-state: paused !important; }
+    /* The brief, or the change asked for, stays in the scene as a note pinned to the window. */
+    .scene-brief-note { position: absolute; z-index: 5; top: -30px; right: -16px; max-width: min(48%, 20rem); margin: 0; padding: 10px 14px 12px; border-radius: 4px; background: color-mix(in srgb, #ffd36b 32%, var(--surface)); color: var(--ink); text-align: left; box-shadow: var(--shadow-pop); rotate: 2deg; }
+    .scene-brief-note::before { content: ""; position: absolute; top: -8px; left: 50%; width: 56px; height: 16px; translate: -50% 0; rotate: 3deg; background: color-mix(in srgb, var(--surface) 60%, transparent); border: 1px solid var(--line); }
+    .scene-brief-note.pin-in { animation: scene-pin 500ms var(--spring) both; }
+    @keyframes scene-pin { from { opacity: 0; transform: translateY(-14px) scale(1.06); } }
+    .scene-brief { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin: 0; font: 500 14px/1.45 var(--font); overflow-wrap: anywhere; }
+    /* Research: search results light up on the left, and each reference the agent keeps is dealt onto a small copy of the plane. */
+    .research-body { display: grid; grid-template-columns: minmax(0, 36%) minmax(0, 1fr); gap: 5%; padding: 5%; }
+    .hits { display: flex; flex-direction: column; justify-content: space-around; gap: 4px; }
+    .hit { position: relative; display: grid; grid-template-columns: 14px minmax(0, 1fr); row-gap: 6px; column-gap: 8px; align-items: center; padding: 8%; border-radius: 8px; animation: scene-lit 7.2s var(--ease) infinite; animation-delay: calc(var(--since, 0ms) + var(--at, 0s)); }
+    .hit > i { grid-row: span 2; width: 14px; height: 14px; border-radius: 4px; background: var(--line-2); }
+    .hit .sk { height: 7px; }
+    .hit .sk + .sk { width: 62%; }
+    .hit .mark { inset: -2px; }
+    @keyframes scene-lit { 0%, 3% { background: transparent; } 8%, 45% { background: var(--brand-soft); } 58%, 100% { background: transparent; } }
+    .mini-plane { position: relative; min-width: 0; border-radius: 10px; background: var(--surface-2) radial-gradient(var(--line-2) .8px, transparent 1px) 0 0 / 12px 12px; }
+    .mini-plane::before, .mini-plane::after { content: ""; position: absolute; background: var(--ink-3); opacity: .35; }
+    .mini-plane::before { left: 50%; top: 8%; bottom: 8%; width: 1px; }
+    .mini-plane::after { top: 50%; left: 6%; right: 6%; height: 1px; }
+    .mini-axis { position: absolute; z-index: 1; padding: 1px 3px; background: var(--surface-2); color: var(--ink-3); font: 500 9px/1.2 var(--mono); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+    .mini-axis.n { top: 3px; left: 50%; translate: -50% 0; } .mini-axis.s { bottom: 3px; left: 50%; translate: -50% 0; }
+    .mini-axis.w { left: 3px; top: 50%; translate: 0 -50%; } .mini-axis.e { right: 3px; top: 50%; translate: 0 -50%; }
+    .found, .ghosts { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
+    .found li, .ghost { position: absolute; z-index: 2; left: var(--x); top: var(--y); translate: -50% -50%; rotate: var(--lean); width: clamp(60px, 36%, 116px); display: grid; gap: 3px; padding: 4px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); box-shadow: var(--shadow-pop); color: var(--ink); text-align: left; }
+    .found li { font: 600 12px/1.2 var(--font); }
+    .found .thumb { display: block; height: 22px; overflow: hidden; border-radius: 3px; background: var(--tint, var(--line)); perspective: 200px; }
+    .found .thumb img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+    .found .name, .found small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .found small { color: var(--ink-3); font: 500 9px/1.2 var(--mono); }
+    .found li.newest::after { content: ""; position: absolute; top: -4px; right: -4px; width: 10px; height: 10px; border-radius: 3px; background: var(--brand); }
+    .found li.fresh { animation: scene-deal 600ms var(--spring) both; animation-delay: var(--deal-at, 0ms); }
+    .found li.flip .thumb img { animation: scene-flip 500ms var(--ease) both; animation-delay: var(--deal-at, 0ms); }
+    @keyframes scene-deal { from { opacity: 0; translate: -240% -20%; rotate: -14deg; scale: .5; } }
+    @keyframes scene-flip { from { opacity: 0; transform: rotateY(90deg); } }
+    /* Before the first reference arrives, placeholder cards are dealt from each result the pointer reads. */
+    .ghost { border-style: dashed; box-shadow: none; animation: scene-ghost 7.2s var(--ease) infinite; animation-delay: calc(var(--since, 0ms) + var(--at, 0s)); }
+    .ghost .sk:first-child { height: 22px; border-radius: 3px; }
+    .ghost .sk + .sk { height: 6px; width: 70%; }
+    @keyframes scene-ghost { 0%, 5% { opacity: 0; translate: -240% -20%; rotate: -14deg; scale: .5; } 14%, 60% { opacity: 1; translate: -50% -50%; rotate: var(--lean); scale: 1; } 70%, 100% { opacity: 0; translate: -50% -50%; rotate: var(--lean); scale: 1; } }
+    .scan-stage.ready :is(.hits, .mini-axis) { opacity: .25; }
+    .research-stage .cursor svg { animation-name: scene-roam-research; }
+    @keyframes scene-roam-research { 0%, 100% { left: 60%; top: 40%; } 8% { left: 18%; top: 18%; } 20% { left: 70%; top: 30%; } 32% { left: 20%; top: 42%; } 46% { left: 80%; top: 64%; } 58% { left: 22%; top: 66%; } 72% { left: 62%; top: 74%; } 84% { left: 20%; top: 88%; } }
+    /* Building: a page composes itself, block by block, and each finished step leaves its blocks solid. */
+    .compose-body { display: grid; grid-template-rows: auto 1fr auto auto auto; gap: 7%; padding: 6% 7%; }
+    .compose-body .sk-nav { height: 10px; background: linear-gradient(90deg, var(--line-2) 0 14%, transparent 14% 60%, var(--line) 60% 70%, transparent 70% 74%, var(--line) 74% 84%, transparent 84% 88%, var(--line) 88%); }
+    .compose-body .sk-hero { min-height: 0; background: linear-gradient(135deg, var(--line), var(--surface-2)); }
+    .compose-body .sk-line { height: 9px; }
+    .compose-body .w80 { width: 80%; } .compose-body .w55 { width: 55%; }
+    .compose-body .sk-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6%; height: 18%; min-height: 26px; }
+    .compose-body .sk-cards .sk { height: 100%; }
+    .layer { animation: scene-compose 7.2s var(--ease) infinite; animation-delay: calc(var(--since, 0ms) + var(--at, 0s)); transition: background var(--duration-slow) var(--ease); }
+    @keyframes scene-compose { 0% { opacity: 0; transform: translateY(10px) scale(.96); } 8%, 80% { opacity: 1; transform: none; } 92%, 100% { opacity: 0; transform: none; } }
+    .layer.in { animation: none; }
+    .compose-body .sk-nav.in { background: linear-gradient(90deg, var(--ink) 0 14%, transparent 14% 60%, var(--line-2) 60% 70%, transparent 70% 74%, var(--line-2) 74% 84%, transparent 84% 88%, var(--brand) 88%); }
+    .compose-body .sk-hero.in { background: linear-gradient(135deg, color-mix(in srgb, var(--brand) 26%, var(--surface)), color-mix(in srgb, #ffd36b 30%, var(--surface)) 55%, color-mix(in srgb, #7c5cff 22%, var(--surface))); }
+    .compose-body .sk-line.in { background: var(--line-2); }
+    .compose-body .sk-cards .sk.in { background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line-2), inset 0 4px 0 color-mix(in srgb, var(--brand) 60%, transparent); }
+    .compose-body .mark.m1 { left: 6%; top: 18%; width: 88%; height: 36%; }
+    .compose-body .mark.m2 { left: 6%; top: 60%; width: 82%; height: 15%; }
+    .compose-body .mark.m3 { left: 6%; top: 78%; width: 88%; height: 18%; }
+    .compose-body .mark.m3 b { top: auto; bottom: -1.35rem; }
+    /* Polish's task list: a spinning ring on the step in hand, shimmering text, and a tick that draws itself and bursts when a step finishes. */
+    .scene-text { min-width: 0; text-align: left; }
+    .scene-text h2 { margin: 0; font: 700 28px/1.2 var(--font); letter-spacing: -.02em; color: var(--ink); }
+    .scene-sub { margin: .5rem 0 0; color: var(--ink-3); font: 400 14px/1.5 var(--font); }
+    .waiting { display: flex; align-items: center; gap: .625rem; margin: 1.25rem 0 0; color: var(--ink-2); font: 500 14px/1.5 var(--font); }
+    .spin { display: inline-block; width: 1rem; height: 1rem; flex: none; border-radius: 50%; border: 2px solid var(--line-2); border-top-color: var(--brand); animation: scene-spin 900ms linear infinite; }
+    @keyframes scene-spin { to { transform: rotate(360deg); } }
+    .shimmer { background: linear-gradient(100deg, currentColor 40%, var(--brand) 50%, currentColor 60%); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: scene-read 2.2s linear infinite; }
+    @keyframes scene-read { from { background-position: 100% 0; } to { background-position: -50% 0; } }
+    .work { display: grid; gap: .25rem; margin-top: 1.25rem; }
+    .work > span { position: relative; display: flex; align-items: center; gap: .75rem; padding: .625rem .75rem; border-radius: 10px; color: var(--ink-2); font: 500 14px/1.4 var(--font); transition: background 240ms var(--ease), color 240ms var(--ease); }
+    .work > span.done { color: var(--ink-3); }
+    .work > span.now { background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+    .step-tick { position: relative; width: 20px; height: 20px; flex: none; }
+    .step-tick svg { display: block; width: 100%; height: 100%; overflow: visible; }
+    .step-tick circle { fill: none; stroke: var(--line-2); stroke-width: 1.6; transform-origin: center; }
+    .step-tick path { fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 14; stroke-dashoffset: 14; }
+    .done .step-tick circle { fill: var(--ok); stroke: var(--ok); }
+    .done .step-tick path { stroke-dashoffset: 0; }
+    .now .step-tick circle { stroke: var(--brand); stroke-dasharray: 20 40; animation: scene-spin 900ms linear infinite; }
+    .just .step-tick circle { animation: scene-tick-fill 360ms var(--spring) both; }
+    .just .step-tick path { animation: scene-tick-draw 320ms var(--ease) 160ms both; }
+    .just .step-tick::after { content: ""; position: absolute; inset: -2px; border-radius: 50%; border: 2px solid var(--ok); animation: scene-tick-ring 600ms var(--ease) both; }
+    @keyframes scene-tick-fill { from { transform: scale(.4); } }
+    @keyframes scene-tick-draw { from { stroke-dashoffset: 14; } }
+    @keyframes scene-tick-ring { from { opacity: .8; transform: scale(.8); } to { opacity: 0; transform: scale(2); } }
+    .scene-bar { height: 6px; margin-top: 1.25rem; border-radius: 999px; background: var(--line); overflow: hidden; }
+    .scene-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--brand), #ff9a5c, #ffd36b, #7c5cff, var(--brand)); background-size: 200% 100%; transition: width 600ms var(--spring); animation: scene-flow 2s linear infinite; }
+    @keyframes scene-flow { to { background-position: -200% 0; } }
+    .scene-count { margin: .625rem 0 0; color: var(--ink-3); font: 500 12px/1 var(--mono); }
+    .scene-text .board-problem { justify-items: start; margin: 1.25rem 0 0; text-align: left; }
+    .scene-text .board-problem div { justify-content: flex-start; }
+    .scene-text .scene-note { margin-top: 1rem; padding: 0; }
     /* A regenerate keeps the current round on screen and builds the next one over it. */
-    .build-overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 24px; background: color-mix(in srgb, var(--paper) 82%, transparent); backdrop-filter: blur(3px); text-align: center; }
-    .build-overlay h2 { margin: 0 0 8px; font: 700 20px/1.25 var(--font); }
-    .build-overlay .stage-art.stack { margin-bottom: 16px; }
+    .build-overlay { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; padding: 32px clamp(16px, 4vw, 56px); overflow: auto; background: color-mix(in srgb, var(--paper) 86%, transparent); backdrop-filter: blur(4px); }
+    .build-overlay .scene-in { max-width: 58rem; }
+    .build-overlay .scene-text h2 { font-size: 22px; }
+    #handoff .handoff-icon.spin { width: 20px; height: 20px; background: none; }
+    @media (max-width: 740px) {
+      #app:has(.scene) > .scene { justify-content: flex-start; padding: 16px; }
+      .scene-in { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+      .scan-stage { width: min(88%, 22rem); margin: 26px auto 0; }
+      .scene-text h2 { font-size: 20px; }
+      .scene-sub { margin-top: .25rem; }
+      .work { margin-top: .75rem; gap: 2px; }
+      .work > span { padding: .4375rem .625rem; }
+      .scene-bar { margin-top: .75rem; }
+      .scene-brief-note { top: -24px; right: -6px; max-width: 52%; padding: 8px 10px 9px; }
+      .scene-brief { font-size: 12px; -webkit-line-clamp: 2; }
+      .scene-brief-note .scene-label { font-size: 10px; }
+      .scan-stage .mark b { top: -1.1rem; font-size: 10px; padding: 0 4px; }
+      .win-bar { height: 1.75rem; padding: 0 .625rem; gap: 4px; }
+      .win-bar > i { width: 7px; height: 7px; }
+      .win-url { height: 1.125rem; font-size: 10px; margin-left: .375rem; }
+      .found li, .ghost { width: 40%; padding: 3px; }
+      .found li { font-size: 10px; }
+      .found .thumb, .ghost .sk:first-child { height: 14px; }
+      .found small { display: none; }
+      .mini-axis { font-size: 7px; }
+      .hit { padding: 6%; row-gap: 4px; }
+      .hit > i { width: 10px; height: 10px; }
+      .hit .sk { height: 5px; }
+      .build-overlay { place-items: start center; padding: 12px; }
+      .build-overlay .scan-stage { width: min(100%, 12rem); }
+      .build-overlay :is(.scene-sub, .scene-count) { display: none; }
+      .build-overlay .scan-stage .mark b { display: none; }
+      .build-overlay .scene-in { gap: .75rem; }
+      .build-overlay .scene-text h2 { font-size: 18px; }
+    }
+    /* Reduced motion: the scene holds still and the text, ticks and bar carry the progress. */
+    @media (prefers-reduced-motion: reduce) {
+      .scan-stage :is(.beam, .cursor, .mark), .win-url .caret { display: none; }
+      .shimmer { background: none; -webkit-text-fill-color: currentColor; }
+    }
   </style>
   <style>
     /* vstack:shell css */
@@ -1892,6 +2036,8 @@ window.VSScrub = (function () {
       waitingFor: ["Waiting for {agent}…", "正在等待 {agent}…"],
       foundCount: ["{n} found so far", "已找到 {n} 个"],
       foundDone: ["{n} references found", "找到 {n} 个参考"],
+      stepCount: ["{done} of {n}", "{done}/{n}"],
+      hitPattern: ["pattern", "模式"], hitFlow: ["flow", "流程"], hitLayout: ["layout", "布局"], hitColour: ["colour", "配色"],
       retry: ["Retry", "重试"],
       noResultsHint: ["Add detail or links to your idea, then retry.", "请为想法补充细节或链接，然后重试。"],
       editBrief: ["Edit the brief", "编辑想法"],
@@ -1942,6 +2088,7 @@ window.VSScrub = (function () {
       buildingRound: ["Building round {n}", "正在生成第 {n} 轮"],
       buildCaption: ["One layout from your picks and answers", "根据你的选择和回答生成一个布局"],
       artLayout: ["Layout", "布局"], artComponents: ["Components", "组件"], artPreview: ["Preview", "预览"],
+      roundN: ["Round {n}", "第 {n} 轮"], yourChange: ["Your change", "你的修改"], freshVariation: ["A fresh variation", "一个新变体"],
       mockupReady: ["Mockup ready", "原型已就绪"],
       yourMockup: ["Your mockup", "你的原型"], yourMockupRound: ["Your mockup · round {n}", "你的原型 · 第 {n} 轮"],
       mockupSub: ["Not quite right? Say what to change and regenerate.", "不太对？说说要改什么，然后重新生成。"],
@@ -2215,23 +2362,80 @@ window.VSScrub = (function () {
     /* ── research in progress ── */
     const hostName = (url) => { try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return ""; } };
     let foundShown = 0;
-    function workSteps(steps) {
-      const firstOpen = steps.findIndex(step => !step.done);
-      return `<div class="work">${steps.map((step, i) => `<span class="${step.done ? "done" : i === firstOpen && !problem() ? "active" : ""}">${esc(step.text)}</span>`).join("")}</div>`;
+    /* ── waiting scenes ── */
+    const POINTER = `<span class="cursor" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 2l15 11-6.5 1.2L16 21l-3 1.4-3.4-6.8L4 20z"/></svg></span>`;
+    const DONE_CHECK = `<span class="stage-done" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21"/><path d="M14 25l7 7 13-15"/></svg></span>`;
+    const STEP_TICK = `<span class="step-tick" aria-hidden="true"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="9"/><path d="M6 10.5l2.6 2.6L14 7.5"/></svg></span>`;
+    const SEARCH_ICON = `<svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="5" cy="5" r="3.5"/><path d="M7.7 7.7L11 11"/></svg>`;
+    // Each scene keeps its own clock, so a repaint resumes its loops where they were. Ticks and the bar remember what was already shown.
+    const sceneClock = {kind: "", start: 0}, seenSteps = {}, shownShare = {};
+    function sceneSince(kind) {
+      if (sceneClock.kind !== kind) Object.assign(sceneClock, {kind, start: performance.now()});
+      return Math.round(performance.now() - sceneClock.start);
+    }
+    const windowBar = (address) => `<div class="win-bar" aria-hidden="true"><i></i><i></i><i></i><span class="win-url">${SEARCH_ICON}<span class="win-query">${esc(address)}</span><i class="caret"></i></span></div>`;
+    const pinnedNote = (label, text, since) => text ? `<figure class="scene-brief-note${since < 400 ? " pin-in" : ""}"><p class="scene-label">${esc(label)}</p><p class="scene-brief">${esc(text)}</p></figure>` : "";
+    const waitingLine = () => `<p class="waiting"><span class="spin" aria-hidden="true"></span><span class="shimmer">${esc(t("waitingFor"))}</span></p>`;
+    function workSteps(steps, kind) {
+      const firstOpen = problem() ? -1 : steps.findIndex(step => !step.done);
+      const key = (step) => `${doc.request?.n || 0}:${step.id}`;
+      const seen = seenSteps[kind];
+      const rows = steps.map((step, i) => {
+        // Only a tick that arrived since the last paint plays its animation.
+        const fresh = step.done && seen && !seen.has(key(step));
+        return `<span class="${step.done ? "done" : ""}${fresh ? " just" : ""}${i === firstOpen ? " now" : ""}">${STEP_TICK}<span class="${i === firstOpen ? "shimmer" : ""}">${esc(step.text)}</span></span>`;
+      }).join("");
+      seenSteps[kind] = new Set(steps.filter(step => step.done).map(key));
+      return `<div class="work">${rows}</div>`;
+    }
+    // The bar is drawn at the share it last showed and grows to the new one once it is on screen.
+    function stepMeter(steps, kind, complete) {
+      if (!steps.length && !complete) return "";
+      const done = complete ? steps.length : steps.filter(step => step.done).length;
+      const share = complete ? 100 : done / steps.length * 100;
+      const from = shownShare[kind] ?? 0;
+      shownShare[kind] = share;
+      return `<div class="scene-bar" aria-hidden="true"><i style="width:${from}%" data-share="${share}"></i></div>${steps.length ? `<p class="scene-count">${esc(t("stepCount", {done, n: steps.length}))}</p>` : ""}`;
+    }
+    function growBars() {
+      const bars = [...document.querySelectorAll(".scene-bar i[data-share]")];
+      requestAnimationFrame(() => requestAnimationFrame(() => bars.forEach(bar => { bar.style.width = bar.dataset.share + "%"; })));
     }
     function failure(retryOnly) {
       return `<div class="board-problem" role="alert"><p>${esc(problem())}</p>${retryOnly ? "" : `<p class="muted">${esc(t("noResultsHint"))}</p>`}<div><button type="button" class="primary" id="retry">${esc(t("retry"))}</button>${retryOnly ? "" : `<button type="button" data-back>${esc(t("editBrief"))}</button>`}</div></div>`;
     }
+    const LEANS = [-3, 2, -1.5, 3, -2.5, 1.5, -1, 2.5];
+    const GHOSTS = [{x: 30, y: 30, at: 1.2}, {x: 70, y: 40, at: 2.6}, {x: 38, y: 72, at: 4}];
+    function researchStage(list, ready, failed, since) {
+      const briefText = doc.brief?.text || t("imageReferences");
+      const fallback = ["hitPattern", "hitFlow", "hitLayout", "hitColour"];
+      const hits = [0, 1, 2, 3].map(i => {
+        const label = hostName(list[list.length - 1 - i]?.source) || t(fallback[i]);
+        return `<span class="hit" style="--at:${0.4 + i * 1.4}s"><i></i><span class="sk"></span><span class="sk"></span><span class="mark" style="--at:${0.4 + i * 1.4}s"><b>${esc(label)}</b></span></span>`;
+      }).join("");
+      const axes = [["n", "axisN"], ["s", "axisS"], ["w", "axisW"], ["e", "axisE"]].map(([edge, key]) => `<span class="mini-axis ${edge}">${esc(t(key))}</span>`).join("");
+      const ghosts = list.length ? "" : `<span class="ghosts" aria-hidden="true">${GHOSTS.map((ghost, i) =>
+        `<span class="ghost" style="--x:${ghost.x}%;--y:${ghost.y}%;--lean:${LEANS[i]}deg;--at:${ghost.at}s"><span class="sk"></span><span class="sk"></span></span>`).join("")}</span>`;
+      let dealt = 0;
+      const cards = list.map((ref, i) => {
+        const [shot] = ready ? shotsOf(i) : [];
+        const fresh = doc.stage === "researching" && i >= foundShown;
+        const order = fresh || shot ? dealt++ : 0;
+        const style = `--x:${18 + ref.x * 0.64}%;--y:${16 + ref.y * 0.68}%;--lean:${LEANS[i % LEANS.length]}deg;--deal-at:${order * 90}ms${ref.tint ? `;--tint:${ref.tint}` : ""}`;
+        const classes = [i === list.length - 1 && !ready ? "newest" : "", fresh ? "fresh" : "", shot ? "flip" : ""].filter(Boolean).join(" ");
+        return `<li${classes ? ` class="${classes}"` : ""} style="${esc(style)}"><span class="thumb" aria-hidden="true">${shot ? `<img src="${shot.url}" alt="">` : ""}</span><span class="name">${esc(ref.name)}</span><small>${esc(hostName(ref.source))}</small></li>`;
+      }).join("");
+      return `<div class="scan-stage research-stage${ready ? " ready" : ""}${failed ? " halt" : ""}" style="--since:-${since}ms">${pinnedNote(t("yourBrief"), briefText, since)}<div class="win">${windowBar(briefText)}<div class="win-body research-body"><div class="hits" aria-hidden="true">${hits}</div><div class="mini-plane"><span aria-hidden="true">${axes}</span>${ghosts}<ol class="found" aria-label="${esc(t("foundSources"))}">${cards}</ol></div><span class="beam" aria-hidden="true"></span>${POINTER}${DONE_CHECK}</div></div></div>`;
+    }
     function researchScene() {
       const list = refs(), steps = doc.progress || [];
-      const briefText = doc.brief?.text || t("imageReferences");
-      const failed = problem();
+      const failed = problem(), ready = doc.stage === "rating" && !failed;
+      const since = sceneSince("research");
+      const sub = ready || failed ? "" : steps.length ? (list.length ? `<p class="scene-sub">${esc(t("foundCount", {n: list.length}))}</p>` : "") : waitingLine();
       screen("research",
-        `${pageHead(backButton(), esc(t("researchTitle")))}<section class="scene" role="status"><p class="scene-label">${esc(t("yourBrief"))}</p><p class="scene-brief">${esc(briefText)}</p><ol class="found" aria-label="${esc(t("foundSources"))}">${list.map((ref, i) => `<li${i === list.length - 1 ? ' class="newest"' : ""}>${esc(ref.name)}<small>${esc(hostName(ref.source))}</small></li>`).join("")}</ol><h2>${esc(failed ? "" : doc.stage === "rating" ? t("foundDone", {n: list.length}) : t("researching"))}</h2>${steps.length ? workSteps(steps) : `<p class="muted">${esc(t("waitingFor"))}</p>`}${failed ? failure(list.length > 0) : `<p class="muted">${esc(list.length ? t("foundCount", {n: list.length}) : "")}</p>`}${doc.note ? `<p class="plane-note scene-note">${esc(doc.note)}</p>` : ""}</section>`);
-      const bars = [...document.querySelectorAll(".scene .found li")];
-      if (motionAllowed()) bars.slice(foundShown).forEach(bar => bar.animate([{opacity: 0, transform: "translateY(-8px)"}, {opacity: 1, transform: "none"}],
-        {duration: motionMs("--duration-base"), easing: motionEase("--ease-decelerate")}));
-      foundShown = bars.length;
+        `${pageHead(backButton(), esc(t("researchTitle")))}<section class="scene" role="status"><div class="scene-in">${researchStage(list, ready, failed, since)}<div class="scene-text"><h2>${esc(failed ? "" : ready ? t("foundDone", {n: list.length}) : t("researching"))}</h2>${sub}${steps.length ? workSteps(steps, "research") : ""}${failed ? "" : stepMeter(steps, "research", ready)}${failed ? failure(list.length > 0) : ""}${doc.note ? `<p class="plane-note scene-note">${esc(doc.note)}</p>` : ""}</div></div></section>`);
+      growBars();
+      foundShown = list.length;
     }
 
     /* ── the reference plane ── */
@@ -2374,8 +2578,9 @@ window.VSScrub = (function () {
       document.querySelectorAll(".axis-label, .map-edge").forEach(label =>
         label.animate({opacity: [0, 1]}, {duration: fast, delay: fast, easing: standard, fill: "backwards"}));
       spent.removeAttribute("aria-label");
+      spent.querySelectorAll(".fresh, .flip").forEach(card => card.classList.remove("fresh", "flip"));
       spent.setAttribute("aria-hidden", "true");
-      Object.assign(spent.style, {position: "fixed", left: stackBox.left + "px", top: stackBox.top + "px", width: stackBox.width + "px", margin: 0, zIndex: 4, pointerEvents: "none"});
+      Object.assign(spent.style, {position: "fixed", left: stackBox.left + "px", top: stackBox.top + "px", width: stackBox.width + "px", height: stackBox.height + "px", margin: 0, zIndex: 4, pointerEvents: "none"});
       document.querySelector(".plane").append(spent);
       const originX = stackBox.left + stackBox.width / 2, originY = stackBox.top + stackBox.height / 2;
       const order = refs().map((_, i) => i).sort((a, b) => placement(b).top - placement(a).top || placement(a).left - placement(b).left);
@@ -2789,21 +2994,35 @@ window.VSScrub = (function () {
     }
 
     /* ── building the mockup ── */
-    const buildArt = () => `<div class="stage-art stack" aria-hidden="true"><span>${esc(t("artLayout"))}</span><span>${esc(t("artComponents"))}</span><span>${esc(t("artPreview"))}<i></i></span></div>`;
-    function paintStack(scene) {
-      const steps = doc.progress || [];
-      const layers = [...scene.querySelectorAll(".stage-art span")];
-      const doneCount = steps.filter(step => step.done).length;
-      const share = steps.length ? doneCount / steps.length : 0;
-      layers.forEach((layer, i) => layer.classList.toggle("in", share * layers.length > i || (i === 0 && !problem())));
-      scene.querySelector(".stage-art i")?.classList.toggle("in", steps.length > 0 && doneCount === steps.length);
+    // True for the moment a finished round is shown as done, before the mockup takes the screen.
+    let landing = false;
+    function buildStage(ready, failed, since) {
+      const steps = doc.stage === "building" ? doc.progress || [] : [];
+      const share = ready ? 1 : steps.length ? steps.filter(step => step.done).length / steps.length : 0;
+      const solid = (group) => ready || share * 3 > group ? " in" : "";
+      const round = ready ? roundsList().length : roundsList().length + 1;
+      const request = doc.request || {};
+      const change = ready ? roundsList()[round - 1]?.comment : request.kind === "regenerate" ? request.comment : null;
+      const note = round === 1 ? pinnedNote(t("yourBrief"), doc.brief?.text || t("imageReferences"), since)
+        : change === null || change === undefined ? "" : pinnedNote(t("yourChange"), change || t("freshVariation"), since);
+      const block = (classes, group, at) => `<span class="sk ${classes} layer${solid(group)}" style="--at:${at}s"></span>`;
+      return `<div class="scan-stage build-stage stage-art${ready ? " ready" : ""}${failed ? " halt" : ""}" style="--since:-${since}ms" aria-hidden="true">${note}<div class="win">${windowBar(t("roundN", {n: round}))}<div class="win-body compose-body">
+        ${block("sk-nav", 0, 0.2)}${block("sk-hero", 0, 0.6)}${block("sk-line w80", 1, 1.4)}${block("sk-line w55", 1, 1.7)}
+        <span class="sk-cards">${block("", 2, 2.4)}${block("", 2, 2.6)}${block("", 2, 2.8)}</span>
+        <span class="mark m1" style="--at:1s"><b>${esc(t("artLayout"))}</b></span><span class="mark m2" style="--at:2.4s"><b>${esc(t("artComponents"))}</b></span><span class="mark m3" style="--at:3.8s"><b>${esc(t("artPreview"))}</b></span>
+        <span class="beam"></span>${POINTER}${DONE_CHECK}</div></div></div>`;
+    }
+    function buildText(heading, after = "") {
+      const ready = landing, steps = doc.stage === "building" ? doc.progress || [] : [];
+      const sub = ready ? "" : steps.length ? `<p class="scene-sub">${esc(t("buildCaption"))}</p>` : problem() ? "" : waitingLine();
+      return `<div class="scene-text"><h2>${esc(ready ? t("mockupReady") : heading)}</h2>${sub}${steps.length ? workSteps(steps, "build") : ""}${problem() ? "" : stepMeter(steps, "build", ready)}${after}</div>`;
     }
     function buildScene() {
       const failed = problem();
-      const steps = doc.stage === "building" ? doc.progress || [] : [];
+      const since = sceneSince("build");
       screen("build",
-        `${pageHead(backButton(), esc(t("generateTitle")))}<section class="scene" role="status">${buildArt()}<h2>${esc(failed ? "" : t("building"))}</h2>${steps.length ? workSteps(steps) : `<p class="muted">${esc(t("waitingFor"))}</p>`}${failed ? failure(true) : `<p class="muted">${esc(t("buildCaption"))}</p>`}</section>`);
-      paintStack(document.querySelector(".scene"));
+        `${pageHead(backButton(), esc(t("generateTitle")))}<section class="scene" role="status"><div class="scene-in">${buildStage(landing, failed, since)}${buildText(failed ? "" : t("building"), failed ? failure(true) : "")}</div></section>`);
+      growBars();
     }
     // The built mockup rises into place while the top bar's mark builds with it, bar by bar, and takes its red block last.
     function landMockup() {
@@ -2866,14 +3085,14 @@ window.VSScrub = (function () {
       const title = list.length === 1 ? t("yourMockup") : t("yourMockupRound", {n: round.n});
       const carried = round.parent === null ? "" : `<p class="page-sub round-from"><b>${esc(t("fromRound", {n: round.parent}))}</b> ${esc(round.summary)}</p>`;
       const meta = `<p class="page-sub mockup-meta">${esc(round.name)}${round.parent === null && round.summary ? ` · ${esc(round.summary)}` : ""}</p>`;
-      const overlay = busy ? `<div class="build-overlay" role="status">${buildArt()}<h2>${esc(t("buildingRound", {n: list.length + 1}))}</h2>${(doc.progress || []).length ? workSteps(doc.progress) : `<p class="muted">${esc(t("waitingFor"))}</p>`}</div>` : "";
+      const overlay = busy || landing ? `<div class="build-overlay" role="status"><div class="scene-in">${buildStage(landing, "", sceneSince("build"))}${buildText(t("buildingRound", {n: list.length + 1}))}</div></div>` : "";
       screen("mockup", `<section class="result-view mockup-view">${pageHead(back, esc(title), `<p class="page-sub">${esc(t("mockupSub"))}</p>${carried}${meta}`)}${roundBar}
         <div class="preview-wrap"><iframe sandbox="${MOCKUP_SANDBOX}" title="${esc(t("mockupFrame", {name: round.name}))}"></iframe>${overlay}</div>
         ${failed && doc.stage === "building" ? failure(true) : ""}
         <form class="vote-panel regen-panel" id="regen"><div class="vote-note"><label for="regen-note">${esc(t("whatChange"))}</label><textarea id="regen-note" rows="2" placeholder="${esc(t("whatChangePlaceholder"))}">${esc(draft.regen || "")}</textarea></div><button type="submit" id="regenerate"${busy ? " disabled" : ""}>${esc(t("regenerate"))}</button></form></section>`,
         `<button class="btn" id="download">${esc(t("download"))}</button>`,
         `<div class="split"><button class="btn primary" id="polish">${esc(t("toPolish"))}</button><button class="btn primary caret" id="routes" aria-label="${esc(t("moreHandoff"))}" aria-haspopup="menu" aria-expanded="false" aria-controls="routes-menu">▾</button><div class="handoff-menu" id="routes-menu" role="menu" hidden><button role="menuitem" id="review">${esc(t("toReview"))}</button></div></div><div id="handoff" role="alert"></div>`);
-      if (busy) paintStack(document.querySelector(".build-overlay"));
+      if (busy || landing) growBars();
       mainPreview().srcdoc = previewDoc(roundHtml(round));
     }
     const sleepFrames = (frames, cap = 500) => Promise.race([
@@ -2945,7 +3164,8 @@ window.VSScrub = (function () {
       const note = document.querySelector("#handoff");
       if (!note) return;
       note.dataset.tone = tone;
-      note.innerHTML = `<span class="handoff-icon" aria-hidden="true">${tone === "error" ? "!" : "✓"}</span><span>${esc(message)}</span>${tone === "error" ? `<button type="button" id="retry-handoff">${esc(t("tryAgain"))}</button>` : ""}`;
+      const waiting = tone === "ok" && pending();
+      note.innerHTML = `${waiting ? `<span class="handoff-icon spin" aria-hidden="true"></span>` : `<span class="handoff-icon" aria-hidden="true">${tone === "error" ? "!" : "✓"}</span>`}<span${waiting ? ' class="shimmer"' : ""}>${esc(message)}</span>${tone === "error" ? `<button type="button" id="retry-handoff">${esc(t("tryAgain"))}</button>` : ""}`;
     }
     function clearHandoffNote() {
       document.querySelector("#handoff")?.replaceChildren();
@@ -3195,13 +3415,26 @@ window.VSScrub = (function () {
         setTimeout(() => {
           const scene = document.querySelector(".scene");
           if (!scene) return;
-          const fades = [...scene.querySelectorAll(":scope > h2, .work, .muted, .scene-label, .scene-brief")].map(el => el.animate([{opacity: 1}, {opacity: 0}],
-            {duration: motionMs("--duration-fast"), easing: motionEase("--ease-standard"), fill: "forwards"}).finished);
+          // Everything but the dealt cards fades, so the references are what carries over to the plane.
+          const fading = {duration: motionMs("--duration-fast"), easing: motionEase("--ease-standard"), fill: "forwards"};
+          const fades = [...scene.querySelectorAll(".scene-text, .scene-brief-note, .win-bar, .hits, .mini-axis, .stage-done")].map(el => el.animate([{opacity: 1}, {opacity: 0}], fading).finished);
+          scene.querySelector(".win")?.animate([{}, {background: "transparent", borderColor: "transparent", boxShadow: "none"}], fading);
           Promise.all(fades).then(() => { if (view === "research") revealPlane(); }, () => {});
-        }, 400);
+        }, 1000);
         return;
       }
       if (note?.active !== null && note?.active !== undefined && doc.stage === "rating") active = note.active;
+      if (note?.from === "building" && doc.stage === "mockup" && motionAllowed()) {
+        landing = true;
+        if (roundsList().length > 1) result(); else buildScene();
+        setTimeout(() => {
+          landing = false;
+          if (doc.stage !== "mockup") return;
+          render();
+          landMockup();
+        }, 900);
+        return;
+      }
       render();
       if (note?.from === "building" && doc.stage === "mockup") landMockup();
       if (active !== null) history.replaceState({reference: active}, "");

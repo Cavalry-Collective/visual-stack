@@ -15,10 +15,14 @@ compares against to decide an update is available. See the release checklist in
 - **Research, a new tool.** Run `/vstack:research` in Claude Code or
   `$vstack:research` in Codex with a rough idea. A board opens in your
   browser where you write the idea, paste links and attach images.
-- **Real references to rate.** Your agent finds about six real products,
-  captures screenshots of each, and places them on a map from familiar to
+- **Real references to rate.** Your agent finds six to eight real products
+  and design concepts from sites such as Dribbble, shows the screens people
+  actually use in each, and places them on a map from familiar to
   exploratory and from structured to open-ended. You like or dislike each
   one, and can add a comment saying why.
+- **Watch the work happen.** While your agent researches or builds, the board
+  shows an animated scene: references dealt onto the map as they are found,
+  or the mockup assembling itself, beside a live task list.
 - **Three questions, then one mockup.** The board asks which pattern to lead
   with, who will use it first, and what they do on the first screen. Your
   agent then builds one self-contained HTML mockup that works when clicked.

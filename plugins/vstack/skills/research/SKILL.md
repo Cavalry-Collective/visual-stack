@@ -112,11 +112,19 @@ Keep waiting until `CLOSED`, and do not end the turn while the board is open.
 
 1. Run `sync` first. It moves any images the owner attached out of the document and into `$D/attachments/`. Read the brief: `brief.text` and the attached image files.
 2. Write 3 to 5 `progress` steps, such as "Explore the domain", "Compare solutions" and "Capture screenshots", and run `sync`. Tick each step, then run `sync`, as you finish it.
-3. Find 4 to 8 real products or patterns relevant to the idea with Host op `web_search`. Aim for six. Open each `source` and confirm it loads. Add each reference to `references` as you find it, with `name`, `title`, `why`, `source`, `x` and `y`, and run `sync`. The board lists them by name while you work.
+3. Find 4 to 8 references relevant to the idea with Host op `web_search`. Aim for six to eight. Mix two kinds:
+   - **Real products** the audience already uses.
+   - **Design concepts** from Dribbble, Behance or Mobbin that show a pattern no shipped product does yet. Name the shot's title, and put its author in the caption.
+   
+   Open each `source` and confirm it loads. Add each reference to `references` as you find it, with `name`, `title`, `why`, `source`, `x` and `y`, and run `sync`. The board lists them by name while you work.
    - `x` runs from familiar (0) to exploratory (100).
    - `y` runs from structured (0) to open-ended (100).
    - `why` is one line on why the reference matters to this idea.
-4. Capture one to three screenshots of each reference with Host op `browser_capture`, saved as image files at a desktop width of 1440 × 900, into `$D/shots/<id>-<n>.png`. Keep each file under 2 MB. Give each a short caption.
+4. Capture one to three screenshots of each reference's **actual UI**, the screens a user works in, into `$D/shots/<id>-<n>.<ext>`. Keep each file under 2 MB. Give each a short caption naming the screen.
+   - A marketing homepage is not a reference screenshot. Use it only when the product itself runs on that page.
+   - Try these sources in order: the web app itself, if it opens without signing in; the product's App Store or Mac App Store screenshots, from the iTunes lookup API's `screenshotUrls`; its Google Play screenshots; product screenshots in its help centre or docs; the shot image of a design concept.
+   - Capture a web app with Host op `browser_capture` at 1440 × 900. Download store and shot images as files.
+   - Look at every image before you add it. Drop one that shows a sign-in wall, a cookie banner, a parked domain or a feature list with no screen.
 5. Write `questions`, three options each, for this idea and this audience:
    - `directions`: three alternative directions, used when the owner likes nothing.
    - `audience`: three answers to "Who will use this first?".
