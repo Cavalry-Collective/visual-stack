@@ -17,7 +17,7 @@ This skill needs the Host ops `run`, `edit`, and `user_browser`, defined in `con
 | **Codex** | `../review/hosts/codex.md` |
 | **Grok** Build / Grok CLI | `../review/hosts/grok.md` |
 
-If the adapter says `user_browser` is not available, tell the user this skill cannot run on this host, and stop. Do not use a different browser, because ChatGPT needs the user's own sign-in.
+If the adapter says `user_browser` is unavailable or its requirements cannot be met, tell the user why and stop. Use only the connected browser with the user's own sign-in.
 
 ## 1. Collect the copy
 
@@ -44,7 +44,7 @@ Run steps 2 to 5 once for each batch, in order. Each batch gets its own temporar
 
 Use the browser that is connected.
 
-1. Run `user_browser.open` with `https://chatgpt.com/?temporary-chat=true`. For a later batch, open this URL again so the batch starts a new chat.
+1. Run `user_browser.open` with `https://chatgpt.com/?temporary-chat=true`. For a later batch, follow the host adapter's steps to start a fresh chat at this URL.
 2. Wait until the page has finished loading. Running scripts during page load can time out.
 3. Run `assets/page/session.js` with `user_browser.run_script`.
 
@@ -85,7 +85,7 @@ A browser tool can cut a long result short, so read the stored reply in slices. 
    node assets/proofread.mjs verify <run-directory>/reply-<batch>.md
    ```
 
-   The command fails if the file contains `[TRUNCATED]`. Otherwise it prints a verify script.
+   The command fails if the file contains `[TRUNCATED]`. Otherwise it prints the path to the verify script.
 5. Run the full output of `cat <verify-script>` with `user_browser.run_script`. It compares the saved text, its length, and its SHA-256 with the reply in the page.
 6. If `verified` is false, read again from `firstDifference` to `storedLength`, fix the file, and repeat from step 4. Do not continue with an unverified reply.
 

@@ -23,7 +23,43 @@ node "$SKILL/assets/review-server.mjs" serve --file "$FILE" --port 7788 --host c
 | `subagent(task)` | Codex subagent tool | In Review, the user requests delegation by handing out a comment or enabling Parallel mode. Start one worker per independent group from the delegated claim. The parent keeps reply and publish. |
 | `share(file)` | no generic public Artifact publisher | Profile uses `capabilities.share: copy`; offer the HTML file or an offline bundle instead of inventing a URL. |
 | `browser_capture` | Codex Browser controls, when installed | Navigate, resize, screenshot, and run `harvest-reference.js`. If Browser is unavailable, use screenshots supplied by the user. |
-| `user_browser` | **Not available** | Codex Browser has not been tested against the user's signed-in browser. The proofread skill stops and says so. |
+| `user_browser` | ChatGPT browser extension in the desktop app | Use the user's connected browser and the steps below. |
+
+## Signed-in browser for Proofread
+
+Use the ChatGPT browser extension in the user's signed-in browser profile.
+Follow the Chrome control skill to connect to the extension browser and read
+its browser documentation. The integrated browser cannot stand in for the
+user's connected profile.
+
+Proofread uses in-page scripts to paste copy and capture Markdown without
+changing the system clipboard. The read-only Playwright evaluator cannot
+perform those operations. Use the selected tab's documented `cdp` capability
+through the extension. If it is unavailable, tell the user that Proofread
+requires Developer mode with full CDP access for `https://chatgpt.com`. Honor
+the browser's site approval and stop if the user or workspace denies access.
+
+| Step | How |
+| --- | --- |
+| `open(url)` | Create a tab with `browser.tabs.new()` and navigate with `tab.goto(url)`. For each later batch, close the previous tab after verifying its reply and create a fresh tab. |
+| `run_script(tab, script)` | Use `runProofreadScript(tab, script)` as shown below. Pass each complete script and use its returned value. |
+| `screenshot(tab)` | Use `tab.screenshot()` and display the result through the browser tool. |
+| `close(tab)` | Use `tab.close()` on the tab created for the batch, including when the workflow stops early. |
+
+In the browser session, import the runner by absolute path from this plugin.
+Read each script file as UTF-8, or pass the reply slice expression as a string.
+Return the result to the workflow using the browser tool's normal output.
+
+```js
+const { readFile } = await import('node:fs/promises')
+const { runProofreadScript } = await import('/absolute/path/to/skills/review/hosts/codex-proofread.mjs')
+const session = await runProofreadScript(tab, await readFile('/absolute/path/to/skills/proofread/assets/page/session.js', 'utf8'))
+nodeRepl.write(session)
+```
+
+Run the sign-in and temporary-chat checks before inserting each batch. If a
+browser call fails, report the failed step and close the Proofread tab. A send
+may have completed before the tool reported a failure.
 
 ## Concrete start sequence
 
@@ -115,14 +151,15 @@ than the review server. The same rules apply:
   while the owner is still answering.
 - The profile has no `effortLevels`, so the review runs on the session's model
   whatever effort the owner picks.
-- `user_browser` is not available, so the Proofread experiment cannot run. Say
-  so if the owner turned it on, and carry on without it. For a site behind a
-  sign-in, ask the owner for screenshots.
+- When the owner turns on Proofread, use the signed-in browser steps above.
+  If Proofread stops, say why and carry on with Polish. For reference capture
+  behind a sign-in, ask the owner for screenshots if browser capture is unavailable.
 
 ## Install and discovery
 
 The plugin manifest at `plugins/vstack/.codex-plugin/plugin.json` exposes the
-Visual Stack skills to Codex. This adapter covers review and Polish. Install the repository marketplace, then install the plugin:
+Visual Stack skills to Codex. This adapter covers Review, Polish, and Proofread.
+Install the repository marketplace, then install the plugin:
 
 ```text
 codex plugin marketplace add Cavalry-Collective/visual-stack
