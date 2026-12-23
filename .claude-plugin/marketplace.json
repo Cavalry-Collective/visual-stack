@@ -38,6 +38,21 @@
         "visual-feedback",
         "screenshot"
       ]
+    },
+    {
+      "name": "astack",
+      "displayName": "Agent Stack",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/Cavalry-Collective/agent-stack.git",
+        "path": "./plugins/astack",
+        "ref": "main"
+      },
+      "description": "Set up a team of Hermes agents in minutes with opinionated defaults.",
+      "homepage": "https://github.com/Cavalry-Collective/agent-stack",
+      "repository": "https://github.com/Cavalry-Collective/agent-stack",
+      "license": "MIT",
+      "category": "productivity"
     }
   ]
 }
