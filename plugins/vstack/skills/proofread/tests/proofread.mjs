@@ -2,11 +2,13 @@
 
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { createHash } from 'node:crypto'
+import { createHash, webcrypto } from 'node:crypto'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { runInNewContext } from 'node:vm'
+import { runProofreadScript } from '../../review/hosts/codex-proofread.mjs'
 
 const SKILL_DIRECTORY = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
 const CLI = path.join(SKILL_DIRECTORY, 'assets', 'proofread.mjs')
@@ -92,6 +94,42 @@ try {
   assert.deepEqual(runInPage(verifyScript, replyText), { verified: true, length: replyText.length })
   assert.deepEqual(runInPage(verifyScript, `${replyText}More text`), { verified: false, storedLength: replyText.length + 9, savedLength: replyText.length, firstDifference: replyText.length })
   assert.equal(runInPage(verifyScript, undefined).verified, false, 'no stored reply fails')
+
+  // Codex evaluates the same scripts asynchronously and returns exact values, including reply whitespace.
+  const page = { window: { __proofreadReply: replyText }, crypto: webcrypto, TextEncoder }
+  let pageUrl = 'https://chatgpt.com/?temporary-chat=true'
+  let evaluations = 0
+  const tab = {
+    url: async () => pageUrl,
+    capabilities: {
+      async get (name) {
+        assert.equal(name, 'cdp')
+        return {
+          async send (method, params, options) {
+            evaluations++
+            assert.equal(method, 'Runtime.evaluate')
+            assert.equal(params.awaitPromise, true)
+            assert.equal(params.returnByValue, true)
+            assert.ok(options.timeoutMs > 35000)
+            try {
+              const value = await runInNewContext(params.expression, page)
+              return { result: { value } }
+            } catch {
+              return { exceptionDetails: { text: 'Uncaught' } }
+            }
+          },
+        }
+      },
+    },
+  }
+  const codexVerification = await runProofreadScript(tab, verifyScript)
+  assert.equal(codexVerification.verified, true)
+  assert.equal(codexVerification.length, replyText.length)
+  assert.equal(await runProofreadScript(tab, 'window.__proofreadReply.slice(0, 900)'), replyText)
+  await assert.rejects(runProofreadScript(tab, 'missingPageVariable'), /did not return a value/)
+  pageUrl = 'https://example.com/'
+  await assert.rejects(runProofreadScript(tab, 'window.__proofreadReply'), /requires a ChatGPT tab/)
+  assert.equal(evaluations, 3, 'scripts are only sent to ChatGPT')
 
   // Restore repairs what ChatGPT breaks: a wrapping fence, escaped frontmatter, bold headings, code blocks, and links.
   const sourceText = '---\ntitle: Guide\n---\n\n# Guide\n\nRead [the docs](https://example.com/docs).\n\n```bash\nnpm test\n```\n\nSee [the API](https://example.com/api).\n'

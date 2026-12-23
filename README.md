@@ -84,6 +84,8 @@ Or run Polish:
 $vstack:polish Audit the checkout page on localhost:3000.
 ```
 
+Run `$vstack:proofread` in the desktop app with the ChatGPT browser extension connected to a browser where you are signed into ChatGPT. Proofread uses Temporary Chat and requires Developer mode with full CDP access for `chatgpt.com`.
+
 <sup>1</sup> Codex support is experimental. Review can wake the originating Codex chat for trusted local reviews when you enable native monitoring. Other reviews and Polish use short check-ins. Ask Codex to resume watching if the check-ins stop.
 
 ## Requirements

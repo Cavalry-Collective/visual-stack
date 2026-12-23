@@ -8,6 +8,12 @@ The version in `plugins/vstack/.claude-plugin/plugin.json` is what your host
 compares against to decide an update is available. See the release checklist in
 [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
+## 6.29.0 — 2026-12-23
+
+**Added**
+
+- **Proofread in Codex.** Run `$vstack:proofread` in the desktop app to revise copy in a Temporary Chat using the ChatGPT browser extension and your existing sign-in. The extension needs Developer mode with full CDP access for `chatgpt.com`.
+
 ## 6.28.0 — 2026-12-23
 
 **Added**
