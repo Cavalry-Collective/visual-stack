@@ -39,6 +39,10 @@
           "type": "boolean",
           "description": "Host can navigate and run harvest scripts."
         },
+        "reviewSubagents": {
+          "type": "boolean",
+          "description": "Optional override for subagents in the Review workspace."
+        },
         "subagents": {
           "type": "boolean",
           "description": "Host can start a subagent that works beside the session. False hides the workspace's hand-out control."

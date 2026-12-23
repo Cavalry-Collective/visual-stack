@@ -22,6 +22,7 @@ Two capability fields describe delivery semantics rather than UI:
 | Field | Meaning |
 | --- | --- |
 | `capabilities.watch` | `stream` pushes events; `pull` uses bounded waits and explicit claims |
+| `capabilities.reviewSubagents` | Optional override for subagents in the Review workspace |
 | `capabilities.turnGate` | Whether the Host can stop a turn from ending with a delivered round unanswered |
 
 ---
@@ -80,6 +81,10 @@ node review-server.mjs watch --all --next --timeout 25
 - A short `listening` lease is renewed while each wait is active and expires if
   the Host stops calling. This, not a leftover process, proves **Linked**.
 - Multiple pull consumers may see the same offer; `claim` serialises delivery.
+
+An adapter may use an explicitly started local monitor to notify its owning host session that the engine has
+an offer. The monitor must leave claiming to the agent. A healthy monitor lease can show the review as
+Linked. The adapter falls back to bounded waits when the host cannot accept a native notification.
 
 ### `stop(handle)` — **required**
 

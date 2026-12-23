@@ -8,6 +8,14 @@ The version in `plugins/vstack/.claude-plugin/plugin.json` is what your host
 compares against to decide an update is available. See the release checklist in
 [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
+## 6.28.0 — 2026-12-23
+
+**Added**
+
+- **Native Codex review monitoring.** A trusted local review can wake its Codex
+  chat when a comment is sent or notify it while a regular turn is running.
+  Codex Review also supports Parallel mode for independent feedback.
+
 ## 6.27.0 — 2026-12-05
 
 **Added**

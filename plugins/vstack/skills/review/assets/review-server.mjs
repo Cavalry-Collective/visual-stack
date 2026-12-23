@@ -171,7 +171,7 @@ if (LIVE) {
     console.error('      are rewritten to stay inside the proxy, but bot protection, a login wall or a')
     console.error('      strict CSRF check can still refuse it. If the site misbehaves, say so.')
   }
-} else if (['watch', 'ack', 'unanswered'].includes(args._) && (args.all === true || args.all === 'true')) {
+} else if (['watch', 'ack', 'unanswered', 'disarm'].includes(args._) && (args.all === true || args.all === 'true')) {
   /* `watch --all` names no subject on purpose — it finds the live ones itself,
      so a session with several pages open arms one waiter instead of one each. */
   DIR = process.cwd(); NAME = 'all'; STORE = workDir(DIR, TOOL.review)
@@ -214,6 +214,8 @@ const P = {
   lock: () => path.join(STORE, 'transition.lock'),
   handshake: () => path.join(STORE, 'handshake'),
   offer: () => path.join(STORE, 'delivery-offer.json'),
+  owner: () => path.join(STORE, 'server-owner.json'),
+  monitor: () => path.join(STORE, 'monitor.json'),
   approved: () => path.join(STORE, 'approved'),
   share: () => path.join(STORE, 'share'),
   url: () => path.join(STORE, 'url'),
@@ -608,6 +610,93 @@ function offerDelivery (subject = here()) {
   return offer
 }
 
+const MONITOR_LEASE_MS = 15000
+const monitorPath = store => path.join(store, 'monitor.json')
+function monitorLease (store = STORE) {
+  const file = monitorPath(store)
+  try {
+    if (Date.now() - fs.statSync(file).mtimeMs < MONITOR_LEASE_MS) return readJSON(file)
+  } catch {}
+  return null
+}
+const monitorAllows = store => {
+  const monitor = monitorLease(store)
+  return !monitor?.ready || monitor.session === SESSION
+}
+const sessionFlag = () => SESSION ? ` --session ${JSON.stringify(SESSION)}` : ''
+
+/** Private IPC for a local notification adapter. Only the engine locks and
+ *  offers feedback. Connectivity affects presence and never claims a round. */
+function cmdMonitor () {
+  if (!process.send || !SESSION) {
+    console.error('The monitor requires an adapter and a review session.')
+    process.exitCode = 1
+    return
+  }
+  const server = readJSON(P.owner())
+  const origin = appOrigin()
+  if (origin && !['localhost', '127.0.0.1', '[::1]'].includes(new URL(origin).hostname)) {
+    process.send({ error: 'Native monitoring is limited to trusted local reviews.' }, () => process.disconnect())
+    return
+  }
+  let armed = false
+  const id = randomBytes(12).toString('hex')
+  process.on('message', message => {
+    if (message?.type !== 'check') return
+    let reply
+    try {
+      reply = withStoreLock(() => {
+        const owner = readJSON(P.owner())
+        if (!fs.existsSync(P.url()) || fs.existsSync(P.approved())) return { closed: true }
+        const existing = readJSON(P.monitor())
+        if (armed && existing?.id !== id) return { closed: true }
+        if (!server?.id || owner?.session !== SESSION || owner.id !== server.id) {
+          return { error: 'This review is not owned by the current session.' }
+        }
+        if (!armed && (monitorLease() || watchingRecently(P.watching()))) {
+          return { error: 'This review already has a monitor.' }
+        }
+        const ready = message.ready === true
+        const active = ready && message.active === true
+        if (!armed || existing.ready !== ready || existing.active !== active) {
+          writeJSON(P.monitor(), { id, session: SESSION, ready, active })
+        } else {
+          const now = new Date()
+          fs.utimesSync(P.monitor(), now, now)
+        }
+        armed = true
+        if (!ready) return { token: null }
+        if (anythingWaiting()) return { token: offerDelivery().token }
+        fs.rmSync(P.offer(), { force: true })
+        return { token: null }
+      })
+    } catch (error) {
+      reply = { error: error.message }
+    }
+    process.send(reply)
+  })
+  process.on('disconnect', () => {
+    if (!armed) return
+    withStoreLock(() => {
+      if (readJSON(P.monitor())?.id === id) fs.rmSync(P.monitor(), { force: true })
+    })
+  })
+}
+
+function cmdDisarm () {
+  if (!SESSION) return
+  for (const store of args.all ? liveStores() : [STORE]) {
+    const file = monitorPath(store)
+    const ownerFile = path.join(store, 'server-owner.json')
+    if (readJSON(file)?.session !== SESSION && readJSON(ownerFile)?.session !== SESSION) continue
+    withStoreLock(() => {
+      const owner = readJSON(ownerFile)
+      if (owner?.session === SESSION) writeJSON(ownerFile, { ...owner, session: null })
+      if (readJSON(file)?.session === SESSION) fs.rmSync(file, { force: true })
+    }, store)
+  }
+}
+
 /**
  * Complete the second half of pull delivery. Only this command records
  * `deliveredAt`, which means a REVIEW line left unread in a terminal buffer can
@@ -618,6 +707,10 @@ function cmdClaim () {
   if (!token) {
     console.error('Need --token <token> from a REVIEW offer')
     process.exit(1)
+  }
+  if (!monitorAllows(STORE)) {
+    console.error('This review has a monitor in another session.')
+    process.exit(2)
   }
   const offer = readJSON(P.offer())
   if (!offer || offer.token !== token) {
@@ -645,7 +738,15 @@ function cmdClaim () {
 
 /* Presence is the delivery consumer: an answered push watcher, or a bounded
    pull whose lease says the foreground call is still reaching the agent. */
-const agentListening = () => someoneWatching()
+function agentListening () {
+  if (someoneWatching()) return true
+  const monitor = monitorLease()
+  if (!monitor?.ready) return false
+  // A reachable idle chat cannot be applying an unanswered claim. Let the
+  // existing stalled-work recovery appear even while the monitor is online.
+  return monitor.active || !loadComments().some(comment =>
+    comment.deliveredTo === monitor.session && unanswered(comment))
+}
 
 const openComments = () => loadComments()
   .filter(comment => comment.state === 'open' && String(comment.note || '').trim())
@@ -1167,7 +1268,7 @@ async function cmdStream (stores, label, all, subjectFlags) {
         if (seen.has(store)) continue
         /* Not covered here and heartbeating anyway: another session's watcher
            has it, and it joins this one only once that heartbeat is gone. */
-        if (watchingRecently(inStore(store, 'watching')) || leasedRecently(inStore(store, 'listening'))) continue
+        if (!monitorAllows(store) || watchingRecently(inStore(store, 'watching')) || leasedRecently(inStore(store, 'listening'))) continue
         stores.push(store)
         seen.set(store, { flags: new Set() })
         say(`OPENED    ${label(store)} · now watching ${stores.length} review(s)`)
@@ -1216,6 +1317,7 @@ async function cmdNext (stores, label, all) {
 
   while (Date.now() < until) {
     for (const store of [...stores]) {
+      if (!monitorAllows(store)) continue
       const at = name => inStore(store, name)
       if (!fs.existsSync(at('url'))) {
         fs.rmSync(at('listening'), { force: true })
@@ -1230,14 +1332,14 @@ async function cmdNext (stores, label, all) {
         const offered = withStoreLock(() => {
           // Another pull consumer may have claimed between the outer check and
           // this lock. In that case there is no event for this call after all.
-          if (!anythingWaiting(subject)) return null
+          if (!monitorAllows(store) || !anythingWaiting(subject)) return null
           return offerDelivery(subject)
         }, store)
         if (!offered) continue
         lease.renew()
         lease.stop()
         console.log(`REVIEW    ${label(store)} · delivery offered, not yet claimed · token ${offered.token}`)
-        console.log(`CLAIM     node "${process.argv[1]}" claim ${subject.flags} --token ${offered.token}`)
+        console.log(`CLAIM     node "${process.argv[1]}" claim ${subject.flags} --token ${offered.token}${sessionFlag()}`)
         return
       }
     }
@@ -1274,7 +1376,7 @@ async function cmdWatch () {
      store named with `--file` is covered regardless: naming it is a deliberate
      takeover, which is how a review is adopted from a watcher that is stuck. */
   const next = args.next === true || args.next === 'true'
-  const unclaimed = store => !watchingRecently(inStore(store, 'watching')) &&
+  const unclaimed = store => monitorAllows(store) && !watchingRecently(inStore(store, 'watching')) &&
     (next || !leasedRecently(inStore(store, 'listening')))
   let stores = [...(all ? liveStores().filter(unclaimed) : []), ...many.map(storeFor)]
   // Named subjects only. Never fall back to the placeholder STORE from
@@ -1282,7 +1384,7 @@ async function cmdWatch () {
   // treating it as one exits the stream the moment it sees no `url` file
   // (classic race: watcher armed before serve wrote its url).
   if (!stores.length && !all) stores = [STORE]
-  stores = [...new Set(stores)]
+  stores = [...new Set(stores)].filter(monitorAllows)
   if (!stores.length && !(args.stream === true || args.stream === 'true')) {
     console.log('CLOSED — nothing to watch')
     return process.exit(0)
@@ -1448,7 +1550,7 @@ function cmdUnanswered () {
        question an agent asks before ending its turn, and answering "nothing
        outstanding" is how a dropped watch loop stays dropped. */
     if (!watchingRecently(inStore(store, 'watching')) &&
-        !leasedRecently(inStore(store, 'listening')) &&
+        !leasedRecently(inStore(store, 'listening')) && !monitorLease(store)?.ready &&
         anythingWaiting(subject)) stranded.push(subject)
     if (!owed.length) continue
     owing += owed.length
@@ -1974,12 +2076,15 @@ font:14px/1.6 ui-sans-serif,system-ui,-apple-system,sans-serif;color:#667;backgr
      the same comment to a second session is the race. */
   if (p === '/api/comments/requeue' && req.method === 'POST') {
     return withStoreLock(() => {
-      if (agentListening()) {
+      const comments = loadComments()
+      const monitor = monitorLease()
+      const ownedInFlight = monitor?.active && comments.some(comment =>
+        comment.deliveredTo === monitor.session && unanswered(comment))
+      if (someoneWatching() || ownedInFlight) {
         return sendJSON(res, 409, {
           error: 'The agent is listening — it still has this comment.',
         })
       }
-      const comments = loadComments()
       /* A delegated comment holds no slot, so it is stranded on the fact that
          the agent owes an answer on it and nothing is listening any more. */
       const stranded = comments.filter(comment => comment.state === 'open' &&
@@ -2162,11 +2267,17 @@ async function cmdServe () {
     throw e
   })
   const url = `http://localhost:${port}${BASE}/`
+  const owner = { id: randomBytes(12).toString('hex'), session: SESSION }
 
   /* Dropping the url file tells the session's waiter the link is over, so it
      stops waiting instead of hanging until its timeout. */
   const close = why => {
-    try { fs.rmSync(P.url(), { force: true }) } catch {}
+    withStoreLock(() => {
+      if (readJSON(P.owner())?.id !== owner.id) return
+      fs.rmSync(P.url(), { force: true })
+      fs.rmSync(P.owner(), { force: true })
+      fs.rmSync(P.monitor(), { force: true })
+    })
     try { fs.rmSync(servingFile(process.cwd(), STORE), { force: true }) } catch {}
     console.log(`closed (${why})`)
     process.exit(0)
@@ -2209,7 +2320,11 @@ async function cmdServe () {
 
   server.listen(port, '127.0.0.1', () => {
     fs.mkdirSync(STORE, { recursive: true })
-    fs.writeFileSync(P.url(), url + '\n')
+    withStoreLock(() => {
+      fs.rmSync(P.monitor(), { force: true })
+      writeJSON(P.owner(), owner)
+      fs.writeFileSync(P.url(), url + '\n')
+    })
     // So `watch --all`, run from here, finds this review wherever the page lives.
     try {
       fs.mkdirSync(servingDir(process.cwd()), { recursive: true })
@@ -2231,6 +2346,8 @@ switch (args._) {
   case 'reply': withStoreLock(cmdReply); break
   case 'ack': withStoreLock(cmdAck); break
   case 'claim': withStoreLock(cmdClaim); break
+  case 'monitor': cmdMonitor(); break
+  case 'disarm': cmdDisarm(); break
   case 'share': withStoreLock(cmdShare); break
   case 'status': cmdStatus(); break
   case 'unanswered': cmdUnanswered(); break

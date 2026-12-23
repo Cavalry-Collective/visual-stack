@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 import assert from 'node:assert/strict'
-import { spawn, spawnSync } from 'node:child_process'
+import { fork, spawn, spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -44,7 +44,7 @@ async function waitForServer () {
 }
 
 async function startServer () {
-  const child = spawn(process.execPath, [SERVER, 'serve', '--file', page, '--port', String(port), '--idle-timeout', '0', '--host', 'codex', '--no-open'], {
+  const child = spawn(process.execPath, [SERVER, 'serve', '--file', page, '--port', String(port), '--idle-timeout', '0', '--host', 'codex', '--session', 'native-owner', '--no-open'], {
     cwd: temp, stdio: ['ignore', 'pipe', 'pipe'],
   })
   server = child
@@ -71,7 +71,7 @@ const tick = () => spawnSync(process.execPath, [SERVER, 'watch', '--file', page]
   encoding: 'utf8', cwd: temp, timeout: 20_000,
 }).stdout
 
-let server
+let server, monitor
 try {
   fs.writeFileSync(page, '<!doctype html><title>Review test</title><p>Initial</p>')
   assert.equal(cli('publish', '--label', 'Initial').status, 0)
@@ -404,6 +404,49 @@ try {
   assert.equal(cli('publish', '--close', 'c15', '--label', 'Fifteenth done').status, 0)
   await post('/api/comments/dismiss', { id: 'c14' })
 
+  /* Native delivery keeps the offer pending until the owning chat claims it. */
+  monitor = fork(SERVER, ['monitor', '--file', page, '--session', 'native-owner'],
+    { cwd: temp, stdio: ['ignore', 'ignore', 'inherit', 'ipc'] })
+  const checkMonitor = () => new Promise(resolve => {
+    monitor.once('message', resolve)
+    monitor.send({ type: 'check', ready: true, active: true })
+  })
+  assert.deepEqual(await checkMonitor(), { token: null })
+  assert.equal((await request('/api/project')).body.watching, true)
+  await send([comment('c16', 'Sixteenth')])
+  const { token: nativeToken } = await checkMonitor()
+  assert.ok(nativeToken)
+  assert.equal((await checkMonitor()).token, nativeToken)
+  assert.equal(byId('c16').deliveredAt, null)
+  assert.equal(cli('claim', '--token', nativeToken, '--session', 'other').status, 2)
+  const offer = cli('watch', '--next', '--timeout', '1', '--session', 'native-owner')
+  assert.match(offer.stdout, /--session "native-owner"/)
+  assert.equal(cli('claim', '--token', nativeToken, '--session', 'native-owner').status, 0)
+  assert.equal(byId('c16').deliveredTo, 'native-owner')
+  assert.equal(cli('claim', '--token', nativeToken, '--session', 'native-owner').status, 2)
+
+  await post('/api/comments', { delegate: true, comments: [comment('c17', 'Seventeenth', { sentAt: stamp })] })
+  const { token: parallelToken } = await checkMonitor()
+  assert.match(cli('claim', '--token', parallelToken, '--session', 'native-owner').stdout, /CLAIMED .* delegated/)
+  assert.ok(byId('c16').activeAt)
+  assert.ok(byId('c17').delegatedAt)
+
+  const hook = path.resolve(HERE, '../../../hooks/codex-lifecycle.mjs')
+  const interrupt = session_id => spawnSync(process.execPath, [hook], {
+    encoding: 'utf8', cwd: temp, input: JSON.stringify({ hook_event_name: 'Interrupt', cwd: temp, session_id }),
+  })
+  assert.equal(interrupt('other').status, 0)
+  assert.deepEqual(await checkMonitor(), { token: null }, 'another chat cannot disarm this review')
+  assert.equal(interrupt('native-owner').status, 0)
+  assert.deepEqual(await checkMonitor(), { closed: true }, 'an interrupted monitor cannot arm itself again')
+  fs.rmSync(path.join(store, 'listening'), { force: true })
+  const recover = await post('/api/comments/requeue', {})
+  assert.deepEqual(recover.body.requeued.sort(), ['c16', 'c17'])
+  assert.match(tick(), /DELEGATE/)
+  assert.equal(cli('publish', '--close', 'c17', '--label', 'Seventeenth done').status, 0)
+  assert.match(tick(), /REVIEW/)
+  assert.equal(cli('publish', '--close', 'c16', '--label', 'Sixteenth done').status, 0)
+
   /* ── a store written by an older version is read where it lies ── */
 
   const old = path.join(temp, 'old')
@@ -464,6 +507,7 @@ try {
 
   console.log('review lifecycle integration: ok')
 } finally {
+  if (monitor?.connected) monitor.disconnect()
   server?.kill('SIGTERM')
   fs.rmSync(temp, { recursive: true, force: true })
 }

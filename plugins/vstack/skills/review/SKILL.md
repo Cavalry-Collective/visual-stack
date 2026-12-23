@@ -168,7 +168,9 @@ accepts a status going backwards when the reviewer deliberately sent it back.
 
 After starting the server, start the watch operation your Host adapter names. A profile with
 `capabilities.watch: stream` uses **`watch_stream`**; `pull` uses **`watch_next`**. Either is a
-different op from the `background` you used in §3.
+different op from the `background` you used in §3. If the adapter offers native notifications for a trusted local
+review and the owner asks for persistent monitoring, follow the adapter’s startup and notification
+instructions. Leave that monitor listening when you return control to the owner.
 
 ```bash
 node "$SKILL/assets/review-server.mjs" watch --all --stream              # push Host
@@ -197,8 +199,8 @@ you stopped calling. Comments the reviewer sends then sit undelivered. Every cal
 the command that resumes it on a `WAIT` line, including the one you claim from — answer the round,
 then start the next wait.
 
-The page says **Linked** while a push watcher is answered or a pull call's short consumer lease is
-fresh, and **Unlinked** in amber the rest of the time.
+The page says **Linked** while a push watcher is answered, a pull call’s lease is fresh, or a native
+monitor can reach its owning chat. It shows **Unlinked** in amber when none are active.
 
 Each event is one line (full table: `contracts/review-loop.md`):
 
@@ -262,8 +264,9 @@ Do this with it:
 With **Parallel mode** on, nothing takes the active slot. Your round is then: take the
 `DELEGATE` batch, group it, start the subagents, wait for them to report, and close each group.
 
-Your Host offers this only when its profile says `capabilities.subagents: true`. Where it does not,
-the workspace shows neither the card control nor the setting, and no `DELEGATE` event is ever sent.
+The Host profile controls whether the workspace offers the card control and Parallel mode.
+When the reviewer hands out feedback, a push watcher delivers a `DELEGATE` event. A pull consumer
+receives the delegated briefs after claiming its offer.
 
 On a delivery:
 
@@ -318,8 +321,8 @@ On a delivery:
    so the answer covers your deliveries and not another session's. On Claude Code a Stop hook runs
    this for you, with your session id, and holds your turn open until it is clean.
 7. Keep the adapter's **watch operation active** and say what changed in a few lines. Then wait —
-   don't ask "shall I continue?", the loop is the point. A pull Host immediately starts its next
-   bounded wait; a push Host leaves `watch_stream` running.
+   don't ask "shall I continue?", the loop is the point. Start the next bounded wait if that is your delivery method. A native monitor or push watcher
+   stays running.
 
 **Closing the browser tab closes the review.** The workspace holds an SSE
 connection; when the last one goes and none returns within the grace period
