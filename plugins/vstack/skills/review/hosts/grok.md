@@ -75,11 +75,18 @@ Grok cannot gate the end of a turn, so rule 14 of
 
 ## Install / discovery
 
-Grok has no plugin marketplace, so it discovers this the way it discovers any
-skill: a directory under `<grok-home>/skills/` or `<project>/.grok/skills/`.
-Clone the visual-stack repo somewhere stable, then write a thin entry skill in
-the project you want to review — it sets the host and reads this tree, so there
-is only one copy of the engine:
+Grok Build can install the plugin from a local Visual Stack checkout:
+
+```bash
+grok plugin install /path/to/visual-stack/plugins/vstack
+```
+
+The plugin can also be discovered through a Claude Code installation. Check
+`grok plugin list` before installing a second copy.
+
+For a skill-only installation, clone Visual Stack somewhere stable and write
+a thin entry skill under `<grok-home>/skills/` or `<project>/.grok/skills/`.
+Point it to this tree so all skills share the engine:
 
 ```markdown
 ---

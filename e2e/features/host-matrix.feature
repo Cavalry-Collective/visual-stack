@@ -29,7 +29,7 @@ Feature: Host matrix — Claude and Codex
     Examples:
       | host   | shown  |
       | claude | shown  |
-      | codex  | hidden |
+      | codex  | shown  |
 
   @browser
   Scenario: a comment handed out is worked on beside the round in flight
@@ -56,7 +56,7 @@ Feature: Host matrix — Claude and Codex
     Examples:
       | host   | shown  |
       | claude | shown  |
-      | codex  | hidden |
+      | codex  | shown  |
 
   @browser
   Scenario: with every comment handed out, one send arrives as one batch

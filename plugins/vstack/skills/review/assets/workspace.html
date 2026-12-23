@@ -2197,7 +2197,7 @@ const canShareArtifact = () => HOST.capabilities?.share === 'artifact';
 /** The Host can start a subagent, so a queued comment can be handed out to one
     (`subagent` in contracts/host.md). Where it cannot, the control is not
     offered — there is nothing on the other end to take the comment. */
-const canSubagent = () => HOST.capabilities?.subagents === true;
+const canSubagent = () => (HOST.capabilities?.reviewSubagents ?? HOST.capabilities?.subagents) === true;
 /** Thread role: writers use "agent"; readers accept legacy "claude". */
 const isAgent = by => by === 'agent' || by === 'claude';
 const fillAgent = s => String(s ?? '').replaceAll('{agent}', agentName());

@@ -34,6 +34,7 @@ Tests are standalone Node scripts — run them directly, one file per suite:
 node plugins/vstack/skills/review/tests/review-lifecycle.mjs   # end-to-end review server round-trip
 node plugins/vstack/skills/review/tests/host-profiles.mjs      # host profiles conform to host.schema.json
 node plugins/vstack/skills/review/tests/workdir.mjs            # .vstack/local working-dir resolution
+node plugins/vstack/skills/review/tests/codex-monitor.mjs    # native notification and local App Server framing
 node plugins/vstack/skills/review/tests/round-gate.mjs         # `unanswered` and the Stop hook that runs it
 node plugins/vstack/skills/review/tests/update-check.mjs       # per-host update detection and the banner it produces
 node plugins/vstack/skills/review/tests/design-tokens.mjs      # the shell's palette still matches design/tokens.css
@@ -160,13 +161,11 @@ The layering rule that everything else follows (`plugins/vstack/contracts/README
   `--host` / `VSTACK_HOST` (default `claude`). Loaded via `lib/host.mjs`.
 - **On-disk roles are stable:** review threads use `by: "agent" | "reviewer"`.
   Older files may say `"claude"`; readers treat that as `"agent"`.
-- **Hooks are adapter surface.** `plugins/vstack/hooks/hooks.json` is Claude
-  Code's only entry point into the plugin, and no other host reads it. It
-  registers one Stop hook, `hooks/round-gate.mjs`, which blocks the end of a
-  turn while a review comment the agent took delivery of is still unanswered.
-  The hook decides nothing itself: `review-server.mjs unanswered` owns what an
-  unfinished round is, so every host gets the same answer by running it. Rule 14
-  of `contracts/review-loop.md` is what it enforces.
+- **Hooks are adapter surface.** Claude uses `plugins/vstack/hooks/hooks.json`
+  and Codex uses the hook file named in its manifest. Both Stop hooks read the
+  session’s unanswered claims through `review-server.mjs unanswered`.
+  Codex’s Interrupt and SessionEnd hooks disarm its local monitor. The engine
+  keeps the ownership and claim rules shared across hosts.
 
 ### Two engines, one live-link protocol
 

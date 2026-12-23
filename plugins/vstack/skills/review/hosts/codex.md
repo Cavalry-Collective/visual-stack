@@ -8,7 +8,7 @@ Pass the host explicitly when starting a server. Codex shell calls do not
 necessarily share exported environment variables:
 
 ```bash
-node "$SKILL/assets/review-server.mjs" serve --file "$FILE" --port 7788 --host codex
+node "$SKILL/assets/review-server.mjs" serve --file "$FILE" --port 7788 --host codex --session "$CODEX_THREAD_ID"
 ```
 
 ## Operation map
@@ -16,11 +16,11 @@ node "$SKILL/assets/review-server.mjs" serve --file "$FILE" --port 7788 --host c
 | Host op | Codex tool | How |
 | --- | --- | --- |
 | `background(cmd)` | persistent shell execution (`exec_command`) | Start with a short yield and retain the returned session id. The review server must stay alive. |
-| `watch_next(cmd)` | foreground `exec_command` | Run `watch --all --next --timeout 25` with a 30-second tool yield. It completes inside the call with one event or `IDLE`; call it again while reviews remain open. |
+| `watch_next(cmd)` | foreground `exec_command` | Run `watch --all --next --timeout 25 --session "$CODEX_THREAD_ID"` with a 30-second tool yield. It completes inside the call with one event or `IDLE`; call it again while reviews remain open. |
 | `stop(handle)` | `write_stdin` | Send Ctrl-C (`\u0003`) to the retained review-server session. The bounded watcher leaves no process to stop. |
 | `run(cmd)` | foreground `exec_command` | Use for `claim`, `publish`, `reply`, `share`, `status`, and `unanswered`. |
 | `edit` | `apply_patch` | Change the wireframe or application source without overwriting unrelated work. |
-| `subagent(task)` | none | Profile uses `capabilities.subagents: false`. The workspace hides the hand-out control and the Parallel mode setting, so no `DELEGATE` event is ever sent and every comment waits its turn. Polish does every step itself, in order. |
+| `subagent(task)` | Codex subagent tool | In Review, the user requests delegation by handing out a comment or enabling Parallel mode. Start one worker per independent group from the delegated claim. The parent keeps reply and publish. |
 | `share(file)` | no generic public Artifact publisher | Profile uses `capabilities.share: copy`; offer the HTML file or an offline bundle instead of inventing a URL. |
 | `browser_capture` | Codex Browser controls, when installed | Navigate, resize, screenshot, and run `harvest-reference.js`. If Browser is unavailable, use screenshots supplied by the user. |
 | `user_browser` | **Not available** | Codex Browser has not been tested against the user's signed-in browser. The proofread skill stops and says so. |
@@ -34,45 +34,64 @@ FILE=wireframes/example.html
 node "$SKILL/assets/review-server.mjs" publish --file "$FILE" --label "Initial version"
 
 # persistent exec session; retain its session id
-node "$SKILL/assets/review-server.mjs" serve --file "$FILE" --port 7788 --host codex
+node "$SKILL/assets/review-server.mjs" serve --file "$FILE" --port 7788 --host codex --session "$CODEX_THREAD_ID"
 
 # foreground exec_command, yield 30s; it returns within 25s
-node "$SKILL/assets/review-server.mjs" watch --all --next --timeout 25
+node "$SKILL/assets/review-server.mjs" watch --all --next --timeout 25 --session "$CODEX_THREAD_ID"
 
 # REVIEW prints this exact command; run it before reading brief.md
-node "$SKILL/assets/review-server.mjs" claim --file <page.html> --token <token>
+node "$SKILL/assets/review-server.mjs" claim --file <page.html> --token <token> --session "$CODEX_THREAD_ID"
 ```
 
 Tell the user **http://localhost:7788/** (or `/__review/` for live `--app`).
 
-## Events and turn lifetime
+## Native notifications
 
-Codex uses bounded pull delivery because output written by a background terminal
-is not proof that the current agent turn read it:
+Use this path when the owner asks for persistent monitoring of a trusted local
+wireframe or development app. The workspace shares an origin with content
+under review, so use bounded waits for public or untrusted content. Use the
+ordinary server start above and an explicitly approved local execution of the
+monitor in a separate persistent shell session:
 
-1. Run `watch --all --next --timeout 25` as a foreground `exec_command` with a
-   30-second yield. Do not retain a watcher session id.
-2. `IDLE` means call the same command again. The pull lease keeps the workspace
-   Linked between prompt re-arms and expires if this turn stops calling. Every
-   bounded wait that ends prints a `WAIT` line carrying the exact command that
-   resumes it; nothing delivers a comment while no call is in flight.
-3. `REVIEW` is an offer, not a delivery. Run the exact `CLAIM` command printed
-   immediately. Only a successful claim marks the comment delivered and writes
-   `brief.md`; then read the brief and follow the core loop.
-4. On `SHARE`, `APPROVED`, or `CLOSED`, follow the core skill and review-loop contract.
-5. Run `unanswered --all` before you end a turn, and settle whatever it names.
-   It names two things: a round you were handed and left unanswered, which you
-   finish with `publish` or `reply`; and a live review with comments waiting and
-   nothing watching, which you settle by starting the bounded wait again. Codex
-   cannot gate the end of a turn, so rule 14 of
-   [review-loop.md](../../../contracts/review-loop.md) is yours to keep.
-6. Resume bounded waits after each publish. Do not send the final response
-   while the review is still active; keep the Codex turn open until approval,
-   closure, or an explicit request from the user to stop.
+```bash
+node "$SKILL/hosts/codex-monitor.mjs" --trust-review --file "$FILE"
+```
 
-Two Codex sessions may wait at once. They receive the same durable offer and
-`claim` serialises delivery; the loser is told to wait again. A Claude/Grok push
-watcher still has exclusive ownership, so a Codex pull does not steal its review.
+For live reviews use `--name "$NAME"` in place of `--file "$FILE"`, from the
+same directory as `serve`. The installed plugin’s Interrupt and SessionEnd
+hooks must be trusted in Codex. The monitor checks that the local App Server
+owns the chat and that the hooks are enabled and trusted. Wait for its linked
+message. If it cannot start, continue with bounded waits below.
+
+A `vstack.review_feedback` tool result means feedback is pending for the
+review you started. Run a short foreground check for that review:
+
+```bash
+node "$SKILL/assets/review-server.mjs" watch --file "$FILE" --next --timeout 1 --session "$CODEX_THREAD_ID"
+```
+
+Use `--name "$NAME"` for a live review. If it prints a claim, run that command
+and read the brief. A delegated claim names the individual briefs. Follow the
+Review skill’s grouping and delegation rules. If a notice has already been
+claimed or cleared, continue with the work in flight. After answering, leave
+the monitor linked and return control to the owner. It can wake this chat
+while idle or join its active regular turn. Approval, closure, or interruption
+ends the monitor. Stop the retained monitor process if the owner asks to stop
+while the chat is idle. When the owner resumes after an interruption, restart the review server with the same subject before starting a fresh monitor. Saved comments stay in the review.
+
+## Bounded waits
+
+1. Run `watch --all --next --timeout 25 --session "$CODEX_THREAD_ID"` as a
+   foreground shell call with a 30-second yield.
+2. On `IDLE`, run the command printed on the `WAIT` line again. On `REVIEW`,
+   run the printed claim before reading the brief. A delegated claim names one
+   brief per comment. Use a subagent per independent group when the reviewer
+   requested delegation. When tools are unavailable, work through the briefs
+   in order.
+3. On `APPROVED`, `CLOSED`, or `SHARE`, follow the core Review skill.
+4. Before ending a turn, run `unanswered --all --session "$CODEX_THREAD_ID"`
+   and finish or reply to any claimed round. The trusted Stop hook also checks
+   this. Resume bounded waits after each publish while the review is active.
 
 ## Share
 

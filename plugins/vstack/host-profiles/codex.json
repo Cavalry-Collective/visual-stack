@@ -4,9 +4,10 @@
   "capabilities": {
     "share": "copy",
     "watch": "pull",
-    "turnGate": false,
+    "turnGate": true,
     "browser": true,
     "subagents": false,
+    "reviewSubagents": true,
     "updateDetect": "codex-install"
   },
   "install": {

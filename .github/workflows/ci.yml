@@ -25,6 +25,8 @@ jobs:
           node-version: ${{ matrix.node }}
       - name: Review lifecycle
         run: node plugins/vstack/skills/review/tests/review-lifecycle.mjs
+      - name: Codex monitor
+        run: node plugins/vstack/skills/review/tests/codex-monitor.mjs
       - name: Host profiles
         run: node plugins/vstack/skills/review/tests/host-profiles.mjs
       - name: Working-directory resolution

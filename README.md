@@ -84,7 +84,7 @@ Or run Polish:
 $vstack:polish Audit the checkout page on localhost:3000.
 ```
 
-<sup>1</sup> Codex support is experimental. Codex has no background monitor that keeps a two-way link open, so Visual Stack has the agent check in at short intervals. Occasionally the agent stops checking too early. If that happens, ask it to resume watching.
+<sup>1</sup> Codex support is experimental. Review can wake the originating Codex chat for trusted local reviews when you enable native monitoring. Other reviews and Polish use short check-ins. Ask Codex to resume watching if the check-ins stop.
 
 ## Requirements
 

@@ -30,6 +30,11 @@ Your agent applies the feedback and updates the design in the same place, hopefu
 
 The older `/vstack:wireframe` still works. Codex support is experimental. See [Get started](../README.md#get-started) for what to expect.
 
+For a trusted local wireframe or app in Codex, ask for persistent monitoring
+and trust the Visual Stack Interrupt and SessionEnd hooks. Sending a comment
+can then wake the chat that opened the review. If the local monitor is
+unavailable, Codex can keep checking for comments at short intervals.
+
 ### What to point it at
 
 - **A new wireframe.** Describe the screen, and your agent builds it and opens it for comments.
