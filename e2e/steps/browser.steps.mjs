@@ -88,12 +88,15 @@ Then('the canvas shows no pins', async function () {
   }, 'every pin is off the canvas')
 })
 
-Then('the comment {string} is a draft on the review', async function (note) {
+async function assertDraft (note) {
   // The save is a request in flight, so give it the moment it needs to land.
   await eventually(() => {
     assert.equal(this.byNote(note).sentAt, null, 'still being written, not sent')
   }, `"${note}" is on the review as a draft`)
-})
+}
+
+Then('the comment {string} is a draft on the review', assertDraft)
+Then('the multiline comment is a draft on the review', assertDraft)
 
 Then('the review has no comments on disk', function () {
   const withWords = this.stored().filter(comment => String(comment.note || '').trim())
@@ -232,6 +235,19 @@ When('the reviewer saves it with Enter', async function () {
   await this.browserPage.locator('.item .gnote').press('Enter')
 })
 
+When('the reviewer adds a second line with Option+Enter', async function () {
+  const editor = this.browserPage.locator('.item .gnote')
+  const firstLine = await editor.inputValue()
+  await editor.press('End')
+  await editor.press('Shift+Enter')
+  assert.equal(await editor.inputValue(), firstLine)
+  await editor.dispatchEvent('keydown', { key: 'Enter', isComposing: true })
+  assert.equal(await editor.inputValue(), firstLine)
+  await editor.press('Alt+Enter')
+  assert.equal(await editor.inputValue(), firstLine + '\n')
+  await editor.pressSequentially('Try a warmer tone')
+})
+
 Then('the general comment editor is closed', async function () {
   await eventually(async () => {
     assert.equal(await this.browserPage.locator('.item .gnote').count(), 0, 'the box is still open')
@@ -242,7 +258,8 @@ Then('the general comment editor offers Save and the newline hint', async functi
   const card = this.browserPage.locator('.item', { has: this.browserPage.locator('.gnote') })
   assert.ok(await card.locator('.gsave').isVisible(), 'the Save button is there')
   const hint = await card.locator('.gfoot .hint').textContent()
-  assert.match(hint, /Shift\+Enter/, `the hint reads "${hint}"`)
+  const isMac = await this.browserPage.evaluate(() => navigator.platform.startsWith('Mac'))
+  assert.equal(hint, `${isMac ? 'Option' : 'Alt'}+Enter for a new line`)
 })
 
 const panelWidth = world =>

@@ -1,6 +1,7 @@
 import { After, setDefaultTimeout, setWorldConstructor } from '@cucumber/cucumber'
 import assert from 'node:assert/strict'
 import { spawn, spawnSync } from 'node:child_process'
+import { once } from 'node:events'
 import fs from 'node:fs'
 import http from 'node:http'
 import os from 'node:os'
@@ -232,10 +233,15 @@ export class ReviewWorld {
     return this.server.exitCode !== null
   }
 
-  teardown () {
-    this.watcher?.kill('SIGTERM')
-    this.server?.kill('SIGTERM')
+  async teardown () {
     this.app?.close()
+    // The server updates the review store during shutdown.
+    await Promise.all([this.watcher, this.server].map(async child => {
+      if (!child?.pid || child.exitCode !== null || child.signalCode !== null) return
+      const exited = once(child, 'exit')
+      child.kill('SIGTERM')
+      await exited
+    }))
     fs.rmSync(this.temp, { recursive: true, force: true })
   }
 }
@@ -243,4 +249,4 @@ export class ReviewWorld {
 setWorldConstructor(ReviewWorld)
 setDefaultTimeout(60_000)
 
-After(function () { this.teardown() })
+After(function () { return this.teardown() })

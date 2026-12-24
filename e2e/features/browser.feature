@@ -40,12 +40,17 @@ Feature: The workspace in a real browser
     Then the delivery names 1 open comment, 1 new
 
   @browser
-  Scenario: B7 — a general comment is saved by Enter, and not sent
+  Scenario: B7 — Option+Enter adds a new line and Enter saves a general comment
     When the reviewer starts a general comment "The whole thing reads cold"
     Then the general comment editor offers Save and the newline hint
-    When the reviewer saves it with Enter
+    When the reviewer adds a second line with Option+Enter
+    And the reviewer saves it with Enter
     Then the general comment editor is closed
-    And the comment "The whole thing reads cold" is a draft on the review
+    And the multiline comment is a draft on the review
+      """
+      The whole thing reads cold
+      Try a warmer tone
+      """
 
   @browser
   Scenario: B9 — a finished round brings its summary with it

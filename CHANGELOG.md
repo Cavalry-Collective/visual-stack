@@ -8,6 +8,12 @@ The version in `plugins/vstack/.claude-plugin/plugin.json` is what your host
 compares against to decide an update is available. See the release checklist in
 [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
+## 6.30.0 — 2026-12-24
+
+**Changed**
+
+- **New lines in Review comments and replies.** Press Option+Enter on a Mac or Alt+Enter on other keyboards. Press Enter to save a comment or send a reply.
+
 ## 6.29.0 — 2026-12-23
 
 **Added**
