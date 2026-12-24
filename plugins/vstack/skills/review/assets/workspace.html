@@ -1890,6 +1890,7 @@ const markColour = a => isClosed(a) ? MARK_DONE : MARK;
 /* ── language ─────────────────────────────────────────────────────────
    The workspace chrome speaks two languages; the page under review is
    untouched, and comments stay in whatever words the reviewer typed. */
+const newlineShortcut = navigator.platform.startsWith('Mac') ? 'Option+Enter' : 'Alt+Enter';
 const STR = {
   en: {
     viewLabel: 'View', annotateLabel: 'Annotate',
@@ -1979,7 +1980,7 @@ const STR = {
     raised: cap => `Raised on ${cap} — still unanswered`, onlyOne: 'Only one version so far',
     ultrawide: 'Ultrawide', desktop: 'Desktop', tablet: 'Tablet', phone: 'Phone',
     noServer: 'Could not reach the review server.',
-    save: 'Save', newlineHint: 'Shift+Enter for a new line',
+    save: 'Save', newlineHint: `${newlineShortcut} for a new line`,
     workingOn: n => `{agent} is working on ${n} comment${n > 1 ? 's' : ''}`,
     queuedOn: n => `${n} comment${n > 1 ? 's' : ''} waiting to be picked up`,
     notPickedUp: n => `${n} comment${n > 1 ? 's' : ''} sent — not picked up yet`,
@@ -2122,7 +2123,7 @@ const STR = {
     raised: cap => `在 ${cap} 提出 — 仍未解决`, onlyOne: '目前只有一个版本',
     ultrawide: '超宽屏', desktop: '桌面', tablet: '平板', phone: '手机',
     noServer: '无法连接评审服务器。',
-    save: '保存', newlineHint: 'Shift+Enter 换行',
+    save: '保存', newlineHint: `${newlineShortcut} 换行`,
     workingOn: n => `{agent} 正在处理 ${n} 条批注`,
     queuedOn: n => `${n} 条批注等待接收`,
     notPickedUp: n => `${n} 条批注已发送，尚未被接收`,
@@ -4154,6 +4155,19 @@ function reopen (a, mode) {
   render();
   toast(T(mode === 'revert' ? 'revertAsked' : 'refineAsked'));
 }
+function commentEnter (e) {
+  // Let the IME use Enter to accept its candidate.
+  if (e.key !== 'Enter' || e.isComposing || e.keyCode === 229) return false;
+  e.preventDefault();
+  if (e.shiftKey) return false;
+  if (!e.altKey) return true;
+
+  const editor = e.currentTarget;
+  editor.setRangeText('\n', editor.selectionStart, editor.selectionEnd, 'end');
+  editor.dispatchEvent(new Event('input', { bubbles: true }));
+  return false;
+}
+
 function wireComposer () {
   const note = composer.querySelector('.cnote');
   note.addEventListener('input', () => {
@@ -4170,13 +4184,8 @@ function wireComposer () {
     clearTimeout(note._t);
     note._t = setTimeout(() => { drawMarks(); renderPanel() }, 400);
   });
-  /* Enter saves, the way every comment box the reviewer already uses behaves.
-     Shift+Enter is the newline. An IME sends Enter to accept its candidates —
-     committing on that would eat the first word of every Chinese comment. */
   const submit = e => {
-    if (e.key !== 'Enter' || e.shiftKey || e.isComposing || e.keyCode === 229) return;
-    e.preventDefault();
-    closeComposer();
+    if (commentEnter(e)) closeComposer();
   };
   note.addEventListener('keydown', submit);
   composer.querySelector('.creply').addEventListener('keydown', submit);
@@ -4748,10 +4757,6 @@ function itemNode (a, { otherSize, done, asked } = {}) {
       save(); renderCounts();
     });
     gnote.addEventListener('blur', () => { if (!hasSubstance(a)) removeComment(a.id) });
-    /* Enter saves and stops there. Sending is the reviewer's own act, on their
-       own timing, for the whole list at once — a general comment is not the one
-       kind that leaves on its own. Shift+Enter is the newline, as everywhere
-       else in the workspace. */
     const finish = () => {
       a.note = gnote.value.trim();
       if (a._fresh && a.note) delete a._fresh;
@@ -4762,9 +4767,7 @@ function itemNode (a, { otherSize, done, asked } = {}) {
     };
     gnote.addEventListener('keydown', e => {
       if (e.key === 'Escape') { gnote.blur(); return }
-      if (e.key !== 'Enter' || e.shiftKey || e.isComposing || e.keyCode === 229) return;
-      e.preventDefault();
-      finish();
+      if (commentEnter(e)) finish();
     });
     const gsave = $('.gsave', el);
     if (gsave) gsave.onclick = e => { e.stopPropagation(); finish() };
@@ -4791,9 +4794,7 @@ function itemNode (a, { otherSize, done, asked } = {}) {
     ta.addEventListener('focus', () => { S.focusReply = a.id });
     ta.addEventListener('blur', () => { if (S.focusReply === a.id) S.focusReply = null });
     ta.addEventListener('keydown', e => {
-      if (e.key !== 'Enter' || e.shiftKey || e.isComposing || e.keyCode === 229) return;
-      e.preventDefault();
-      sendPanelReply(a, ta.value);
+      if (commentEnter(e)) sendPanelReply(a, ta.value);
     });
     $('.tsend', box).onclick = e => { e.stopPropagation(); sendPanelReply(a, ta.value) };
     $$('.tkill', box).forEach(b => b.onclick = e => {

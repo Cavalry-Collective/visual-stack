@@ -135,7 +135,7 @@ The page opens in **its own browser window** on the canvas — own viewport, own
 | Captions | stay hidden — a mark shows its note when it's open, or on hover in Annotate |
 | **Screen size** | ultrawide · desktop · tablet · phone. A comment belongs to the size it was made at and only shows there |
 | **Thread** | your replies appear on the comment itself and in the comment list, where they can be answered without going back to the mark. A question opens its thread on sight. A question that came with options shows them as buttons, one marked *Recommended*; pressing one answers with those words, and the box below still takes anything else |
-| **Save** (⏎) | on the comment — Enter commits it, Shift+Enter is a new line |
+| **Save** (⏎) | Enter saves the comment. Option+Enter (Alt+Enter) inserts a new line |
 | **Timeline** (bottom) | drag the handle to scrub through published versions; history is read-only |
 | **EN / 中文** | workspace chrome only — comments stay in whatever words they were written in |
 | **Delete** | on the comment, once it has words in it. It takes the comment off the user's list whatever state it is in, including one you are working on right now — you are not told, and you finish and close what you were given as normal |
