@@ -3839,7 +3839,7 @@ function passageAt (from, to) {
     const place = placeOf(el, side);
     const piece = { side, line: place.line, start: place.column + first, end: place.column + last, text: words.data.slice(first, last) };
     const joined = ranges.findLast(r => r.side === side && r.line === piece.line && r.end === piece.start);
-    if (joined) { joined.end = piece.end; joined.text += piece.text }
+    if (joined) { joined.end = piece.end; joined.text += piece.text; }
     else ranges.push(piece);
   }
   const spoken = ranges.filter(r => r.text.trim());
