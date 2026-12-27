@@ -33,6 +33,8 @@ jobs:
         run: node plugins/vstack/skills/review/tests/workdir.mjs
       - name: Round gate
         run: node plugins/vstack/skills/review/tests/round-gate.mjs
+      - name: Text page
+        run: node plugins/vstack/skills/review/tests/text-page.mjs
       - name: Update check
         run: node plugins/vstack/skills/review/tests/update-check.mjs
       - name: Design tokens

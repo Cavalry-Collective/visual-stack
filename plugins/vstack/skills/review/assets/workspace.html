@@ -168,7 +168,7 @@ body.panelshut #panelHandle:hover{background:var(--surface-2);border-color:var(-
    reading them blind. */
 @media (max-width:720px){
   :root{--panelw-compact:min(var(--panelw),74vw)}
-  #main{grid-template-columns:1fr}
+  #main{grid-template-columns:minmax(0,1fr)}
   /* Below the chrome, which is the bar plus whatever the shell put under it —
      an update notice, most of the time nothing. Measured, not assumed. */
   #panel{position:fixed;top:var(--chromeh,46px);right:0;bottom:0;width:var(--panelw-compact);z-index:45;
@@ -509,7 +509,7 @@ body.phase #hiNew{display:inline-flex}
   stroke-linecap:round;stroke-linejoin:round}
 
 /* ── canvas + the page's own browser window ── */
-#canvasArea{display:grid;grid-template-rows:minmax(0,1fr) auto;min-width:0}
+#canvasArea{display:grid;grid-template:minmax(0,1fr) auto / minmax(0,1fr);min-width:0}
 /* The dots live on the non-scrolling frame so they are painted once, instead of
    being repainted across the whole scrollable canvas on every scroll. */
 #stageArea{position:relative;overflow:hidden;background:var(--surface-2);
@@ -944,7 +944,8 @@ body.phase #hiNew{display:inline-flex}
 #btnClearHistory:disabled{opacity:.35;cursor:default;text-decoration:none}
 #btnClearHistory:disabled:hover{color:var(--ink-3)}
 #btnClearHistory[hidden],body.phase #btnClearHistory{display:none}
-@media(max-width:720px){#btnClearHistory{width:28px;font-size:0;text-decoration:none;text-align:center}
+@media(max-width:720px){#tlMeta{flex:0 1 auto}
+  #btnClearHistory{width:28px;font-size:0;text-decoration:none;text-align:center}
   #btnClearHistory::before{content:"⌫";font-size:15px}}
 
 /* ── floating banners — the shell's .banner/.dark/.good; only what this page
@@ -1025,6 +1026,56 @@ body.viewing #toolbar button[aria-pressed=true]{background:var(--surface-2);colo
 #zoombar button:hover{background:var(--surface-2);color:var(--ink)}
 #zoombar .z{min-width:44px;text-align:center;font:600 11px/1 var(--mono);color:var(--ink-2)}
 
+/* ── writing: a text file under review ──
+   Text has no window to be framed by and no screen it was drawn for, so it takes
+   the whole canvas and reflows with it. The marks, the panel and the timeline
+   are the ones every review uses. */
+body:not(.writing) #lookSwitch,body:not(.writing) #compareBar{display:none}
+body.writing #sizeSwitch,body.writing .window-bar,body.writing #zoombar,
+body.writing #toolbar [data-tool=move]{display:none}
+body.writing #stageArea{background:var(--surface)}
+body.writing #canvasWrap{overflow:hidden}
+body.writing #canvas{padding:0;display:block;min-height:0}
+body.writing #browser{border:0;border-radius:0;box-shadow:none;will-change:auto}
+body.writing #viewportBox,body.writing #frame{background:var(--surface)}
+#compareBar{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 26px 0 12px;
+  border-bottom:1px solid var(--line);font-size:12.5px;color:var(--ink-2)}
+#compareBar .file{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font:600 11px/1 var(--mono);color:var(--ink-3);padding:3px 0}
+#compareBar [hidden]{display:none}
+#compareBar label{display:flex;align-items:center;gap:7px;white-space:nowrap;min-width:0}
+#compareBar select{height:28px;max-width:220px;min-width:0;padding:0 6px;font-size:12.5px}
+#compareBar .count{white-space:nowrap;font-variant-numeric:tabular-nums}
+#compareBar .steps{display:flex;gap:2px}
+#compareBar .steps button{width:26px;height:26px;border-radius:6px;display:grid;place-items:center;color:var(--ink-2)}
+#compareBar .steps button:hover{background:var(--surface-2);color:var(--ink)}
+#compareBar .steps button:disabled{opacity:.3;cursor:default;background:none}
+#compareBar .steps svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;
+  stroke-linecap:round;stroke-linejoin:round}
+#lookSwitch .ico{display:none}
+/* Side by side needs two readable columns, and here there is room for one. */
+@media (max-width:720px){
+  #lookSwitch button{width:36px;padding:0;justify-content:center}
+  #lookSwitch .ico{display:block}
+  #lookSwitch .lbl,#lookSwitch [data-look=split],#compareBar .file,#compareBar .with{display:none}
+  #compareBar label{flex:1}
+}
+/* The words the pointer is running through, before there is a mark. */
+#dragWords .bar{position:absolute;border-radius:2px;background:Highlight;opacity:.35;pointer-events:none}
+/* In a comparison a tone behind the words is what the agent changed, so a
+   reviewer's mark on writing is a line and a number and never a tone. */
+.mark.passage{width:0;height:0}
+.mark.passage .bar{position:absolute;pointer-events:none}
+.mark.passage .bar::after{content:'';position:absolute;left:0;right:0;bottom:-2px;height:2px;background:var(--mk)}
+/* Only the line takes the press, so words already commented on can be again. */
+.mark.passage .bar::before{content:'';position:absolute;left:0;right:0;bottom:-5px;height:9px;
+  pointer-events:auto;cursor:pointer}
+body.writing .mark.strike .bar{background:none}
+body.writing .mark .num{top:-13px;font-size:9px;padding:2px 4px;border-radius:3px 3px 0 0;cursor:pointer}
+.mark.passage .lbl{position:absolute;left:0;top:26px;width:max-content;
+  max-width:280px;background:var(--mk);color:#fff;padding:3px 7px;border-radius:4px;
+  font:500 11.5px/1.35 var(--font);white-space:pre-wrap;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+
 /* ── modal ── */
 .confirmDialog{width:min(440px,calc(100% - 32px));padding:0;border:1px solid var(--line-2);border-radius:12px;
   background:var(--surface);color:var(--ink);box-shadow:var(--shadow-pop)}
@@ -1093,6 +1144,19 @@ body.viewing #toolbar button[aria-pressed=true]{background:var(--surface-2);colo
           <path d="M4.2 15.4 15.6 4a2.3 2.3 0 0 1 3.2 3.2L7.4 18.6l-4 1.2 0.8-4.4Z"/>
           <path d="M14.2 5.4l3.2 3.2"/>
         </svg><span class="lbl"></span><span class="kbd">esc</span>
+      </button>
+    </div>
+
+    <!-- Writing only: a text alone, or what changed in it since another version. -->
+    <div class="seg" id="lookSwitch">
+      <button data-look="clean" aria-pressed="true">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 10h14M5 14h14M5 18h8"/></svg><span class="lbl"></span>
+      </button>
+      <button data-look="unified" aria-pressed="false">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 7h9M10 17h9M3.5 7h3M3.5 17h3M5 15.5v3"/></svg><span class="lbl"></span>
+      </button>
+      <button data-look="split" aria-pressed="false">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM12 5v14"/></svg><span class="lbl"></span>
       </button>
     </div>
 
@@ -1199,11 +1263,22 @@ body.viewing #toolbar button[aria-pressed=true]{background:var(--surface-2);colo
                 <span class="vlabel" id="winVersion">v1</span>
                 <span class="size" id="winSize">1440 × 900</span>
               </div>
+              <div id="compareBar">
+                <span class="file" id="textFile"></span>
+                <label id="compareWith"><span class="with"></span>
+                  <select class="vs-field" id="against"></select></label>
+                <span class="count" id="changeCount" aria-live="polite"></span>
+                <span class="steps" id="changeSteps">
+                  <button data-step="-1"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3.5M4 7.2 8 3.2l4 4"/></svg></button>
+                  <button data-step="1"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v9.5M4 8.8l4 4 4-4"/></svg></button>
+                </span>
+              </div>
               <div id="viewportBox">
                 <div id="scroller">
                   <iframe id="frame" title="Wireframe under review"></iframe>
                   <div id="overlay"><div id="drag"></div>
                     <div id="hoverBox"></div>
+                    <div id="dragWords"></div>
                     <div id="dragArrow"><span class="shaft"></span></div>
                   </div>
                 </div>
@@ -2041,6 +2116,25 @@ const STR = {
     appChanged: '<b>The app changed</b> — reload to see it',
     nowRound: n => `Now on round ${n}`,
     noCapture: 'Nothing was sent for review from this round, so there is no capture of it',
+    /* writing */
+    lookClean: 'Clean', lookUnified: 'Unified', lookSplit: 'Side by side',
+    lookCleanTitle: 'This version on its own', lookUnifiedTitle: 'What changed, in one text',
+    lookSplitTitle: 'The earlier version beside this one',
+    nothingToCompare: 'There is nothing to compare yet. The next version can be compared with this one.',
+    compareWith: 'Compare with', changes: n => `${n} change${n === 1 ? '' : 's'}`,
+    previousChange: 'Previous change', nextChange: 'Next change',
+    earlierWords: 'Those words are from the earlier version. Delete words in the current text instead.',
+    /* What the same control says when the review is of writing, not a page. */
+    writing: {
+      annotate: 'Annotate — drag across words, or click a line (esc)',
+      commentHow: 'Drag across words, or click a line',
+      deleteHow: 'Drag across words, or click a line',
+      nothingToDelete: 'There are no words there to delete',
+      generalComment: 'On the whole text', addGeneral: 'Add a comment about the text as a whole',
+      clearKept: 'The text and version history will stay.',
+      view: 'View — read the text without marks (esc)',
+      offscreenToast: 'Those words are not in what is showing now',
+    },
   },
   zh: {
     viewLabel: '查看', annotateLabel: '批注',
@@ -2184,6 +2278,24 @@ const STR = {
     appChanged: '<b>应用已更新</b> — 重新加载查看',
     nowRound: n => `当前为第 ${n} 轮`,
     noCapture: '这一轮没有发送过评审，因此没有留下快照',
+    /* 文字评审 */
+    lookClean: '正文', lookUnified: '合并对比', lookSplit: '并排对比',
+    lookCleanTitle: '只看当前版本', lookUnifiedTitle: '在同一份文字中查看改动',
+    lookSplitTitle: '旧版本与当前版本并排显示',
+    nothingToCompare: '还没有可对比的版本，下一个版本可以与此版本对比。',
+    compareWith: '对比', changes: n => `${n} 处改动`,
+    previousChange: '上一处改动', nextChange: '下一处改动',
+    earlierWords: '这些文字来自旧版本。请在当前文字中删除。',
+    writing: {
+      annotate: '批注 — 划选文字，或点击一行（Esc）',
+      commentHow: '划选文字，或点击一行',
+      deleteHow: '划选文字，或点击一行',
+      nothingToDelete: '那里没有可删除的文字',
+      generalComment: '关于全文', addGeneral: '添加一条关于全文的批注',
+      clearKept: '文字和版本历史都会保留。',
+      view: '查看 — 不带标记地阅读（Esc）',
+      offscreenToast: '当前显示的内容中没有这些文字',
+    },
   },
 };
 let LANG = 'en';
@@ -2203,7 +2315,7 @@ const canSubagent = () => (HOST.capabilities?.reviewSubagents ?? HOST.capabiliti
 const isAgent = by => by === 'agent' || by === 'claude';
 const fillAgent = s => String(s ?? '').replaceAll('{agent}', agentName());
 const T = k => {
-  const v = STR[LANG]?.[k] ?? STR.en[k];
+  const v = (S.text && STR[LANG]?.writing[k]) || (STR[LANG]?.[k] ?? STR.en[k]);
   if (typeof v === 'function') return (...args) => fillAgent(v(...args));
   return fillAgent(v);
 };
@@ -2258,6 +2370,10 @@ const S = {
   app: null, startPath: '/', route: null,
   // The frame followed a link off the site: another origin, nothing readable.
   offsite: false,
+  // Writing under review: which look the reviewer picked and which version they
+  // compare with. Null until they pick, so a first draft opens on its own and
+  // the version after it opens showing what changed.
+  text: false, look: null, against: null, change: -1,
 };
 const isHistory = () => S.viewing !== S.version;
 /** The frame holds a running app, not a file we published. */
@@ -2280,6 +2396,8 @@ async function boot () {
   S.runtime = data.mode || (inline ? 'artifact' : 'local');
   S.name = data.name || 'Wireframe';
   S.fileName = data.fileName || 'page.html';
+  S.text = !!data.text;
+  document.body.classList.toggle('writing', S.text);
   S.html = data.html || '';
   S.versions = data.versions || [];
   S.comments = data.comments || [];
@@ -2312,6 +2430,7 @@ async function boot () {
   measureChrome();
   document.title = S.name + (phase ? ' — Phases' : ' — Review') + ' · Visual Stack';
   $('#urlBar').textContent = live() ? S.route : S.fileName;
+  $('#textFile').textContent = S.fileName;
   LANG = VSShell.lang;
   buildSizes(); wireChrome(); wireComposer(); buildTimeline(); applyLang();
   if (live()) enterLiveMode();
@@ -2706,6 +2825,7 @@ function applyLang () {
       `<b>${esc(T(name))}</b><kbd>${key}</kbd><em>${esc(T(how))}</em>`;
     b.setAttribute('aria-label', `${T(name)} (${key}) — ${T(how)}`);
   }
+  labelCompare();
   $('#hiNew .lbl').textContent = T('hiNew');
   $('#hiNew').title = T('hiNewTitle');
   renderReset(); renderParallelMode();
@@ -2738,6 +2858,7 @@ function setLang (l) {
   if (l === LANG) return;
   LANG = l;
   applyLang();
+  if (S.text) loadFrame(true);   // the page labels what moved
 }
 
 /* How tall the chrome ended up. At compact widths the comments float over the
@@ -2756,6 +2877,7 @@ function measureChrome () {
 function wireChrome () {
   $$('#modeSwitch button').forEach(b => b.onclick = () => setMode(b.dataset.mode));
   $$('#toolbar button').forEach(b => b.onclick = () => setTool(b.dataset.tool));
+  wireCompare();
   $('#btnClear').onclick = openClearDialog;
   $('#btnCancelClear').onclick = () => $('#clearDialog').close();
   $('#btnConfirmClear').onclick = confirmClearComments;
@@ -2821,15 +2943,16 @@ function frameSrc () {
       return { srcdoc: S.versions.find(v => v.n === S.viewing)?.html
         || '<p style="font:14px system-ui;padding:24px">Not captured in this bundle.</p>' };
     }
-    return { src: `${API}/version/${S.viewing}` };
+    return { src: `${API}/version/${S.viewing}${S.text ? '?' + compareQuery() : ''}` };
   }
   // Live: the app is served through this same origin, so the frame just asks
   // for a route. Reloading keeps the reviewer where they were rather than
   // dumping them back at the front door.
   if (live()) return { src: S.route || S.startPath || '/' };
-  return inlined() ? { srcdoc: S.html } : { src: `/page?t=${Date.now()}` };
+  return inlined() ? { srcdoc: S.html } : { src: `/page?t=${Date.now()}${S.text ? '&' + compareQuery() : ''}` };
 }
 function applyWindowSize () {
+  if (S.text) return fillCanvas();
   browser.style.width = S.size.width + 'px';
   vpBox.style.height = S.size.height + 'px';
   $('#winSize').textContent = `${S.size.width} × ${S.size.height}`;
@@ -2860,12 +2983,115 @@ function loadFrame (keepScroll) {
       const cap = S.versions.find(v => v.n === S.viewing);
       $('#urlBar').textContent = cap?.route ? `${cap.route} · ${capFor(S.viewing)}` : capFor(S.viewing);
     }
+    if (S.text) followTheme();
     sizeFrame(); drawMarks();
+    if (S.text) showCompare();
     vpBox.scrollTop = asked ? sc : 0;
     if (!keepScroll && asked) fitZoom();
     if (S.runtime === 'phase') paintNew();
     if (!asked) renderPanel();
   };
+}
+
+/* ─────────────── writing: the canvas, and what it compares ───────────────
+   The server renders a text file as a page, alone or against an earlier version,
+   and every run of words in it carries the line and column it came from. What is
+   left for the workspace is to ask for the right page. */
+
+function fillCanvas () {
+  const wrap = $('#canvasWrap');
+  browser.style.width = '100%';
+  const height = Math.max(120, wrap.clientHeight - $('#compareBar').offsetHeight);
+  vpBox.style.height = height + 'px';
+  // Every comment on writing belongs to one size; only its room changes.
+  S.size = { id: 'desktop', width: wrap.clientWidth, height };
+}
+const themeWatch = new MutationObserver(() => { if (S.text) followTheme() });
+themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+/** The text is part of the workspace, so it wears the theme the reviewer chose. */
+function followTheme () {
+  const chosen = document.documentElement.getAttribute('data-theme');
+  if (!fdoc) return;
+  if (chosen) fdoc.documentElement.setAttribute('data-theme', chosen);
+  else fdoc.documentElement.removeAttribute('data-theme');
+}
+
+const narrow = window.matchMedia('(max-width:720px)');
+/** Versions the one on screen can be compared with, oldest first. */
+const earlierVersions = () => S.versions.filter(v => v.captured !== false && v.n < S.viewing);
+/** The oldest until the reviewer picks: one round can publish several versions,
+    and what they want to see is everything that has happened to the text. */
+function againstNow () {
+  const earlier = earlierVersions();
+  return (earlier.find(v => v.n === S.against) || earlier[0])?.n ?? null;
+}
+function lookNow () {
+  if (againstNow() === null) return 'clean';
+  const look = S.look || 'unified';
+  return look === 'split' && narrow.matches ? 'unified' : look;
+}
+function compareQuery () {
+  const look = lookNow();
+  return new URLSearchParams({
+    look, language: LANG, ...(look === 'clean' ? {} : { against: againstNow() }),
+  });
+}
+function wireCompare () {
+  $$('#lookSwitch button').forEach(b => b.onclick = () => {
+    if (b.dataset.look === lookNow()) return;
+    if (againstNow() === null) { toast(T('nothingToCompare')); return }
+    S.look = b.dataset.look;
+    reloadText();
+  });
+  $('#against').onchange = e => { S.against = Number(e.target.value); reloadText() };
+  $$('#changeSteps button').forEach(b => b.onclick = () => stepChange(Number(b.dataset.step)));
+  narrow.addEventListener('change', () => { if (S.text && S.look === 'split') reloadText() });
+}
+function reloadText () {
+  closeComposer();
+  showCompare();
+  loadFrame(true);
+}
+function labelCompare () {
+  for (const b of $$('#lookSwitch button')) {
+    const key = 'look' + b.dataset.look[0].toUpperCase() + b.dataset.look.slice(1);
+    $('.lbl', b).textContent = T(key);
+    b.title = T(key + 'Title');
+    b.setAttribute('aria-label', T(key));
+  }
+  $('#compareWith .with').textContent = T('compareWith');
+  $('#against').setAttribute('aria-label', T('compareWith'));
+  for (const b of $$('#changeSteps button')) {
+    const label = T(b.dataset.step === '1' ? 'nextChange' : 'previousChange');
+    b.title = label;
+    b.setAttribute('aria-label', label);
+  }
+  if (S.text) showCompare();
+}
+const changedRows = () => fdoc ? [...fdoc.querySelectorAll('[data-change]')] : [];
+/** The controls, saying what the frame is showing. */
+function showCompare () {
+  const look = lookNow(), against = againstNow(), comparing = look !== 'clean';
+  $$('#lookSwitch button').forEach(b => {
+    b.setAttribute('aria-pressed', String(b.dataset.look === look));
+    b.setAttribute('aria-disabled', String(against === null && b.dataset.look !== 'clean'));
+  });
+  for (const id of ['#compareWith', '#changeCount', '#changeSteps']) $(id).hidden = !comparing;
+  if (!comparing) return;
+  $('#against').innerHTML = earlierVersions().map(v =>
+    `<option value="${v.n}"${v.n === against ? ' selected' : ''}>${esc(`v${v.n} · ${v.label || ''}`)}</option>`).join('');
+  S.change = -1;
+  const total = changedRows().length;
+  $('#changeCount').textContent = T('changes')(total);
+  $$('#changeSteps button').forEach(b => { b.disabled = !total });
+}
+function stepChange (by) {
+  const rows = changedRows();
+  if (!rows.length) return;
+  S.change = S.change < 0 ? (by > 0 ? 0 : rows.length - 1) : (S.change + by + rows.length) % rows.length;
+  rows.forEach((row, i) => row.classList.toggle('current', i === S.change));
+  $('#changeCount').textContent = `${S.change + 1} / ${rows.length}`;
+  showDocY(Math.max(0, docRect(rows[S.change]).y - 120));
 }
 
 /* ─────────────── live: which screen are we on ───────────────
@@ -3149,6 +3375,8 @@ function fitZoom () {
   // The refit is debounced, so it can land after the canvas has gone — a phase
   // page, or a bundle that swapped the body out.
   if (!wrap) return;
+  // Writing has no scale to fit: it takes the canvas and the lines reflow.
+  if (S.text) { fillCanvas(); if (fdoc) { fitFrameHeight(); drawMarks() } return }
   setZoom(Math.min(1, (wrap.clientWidth - 52) / S.size.width, (wrap.clientHeight - 52) / (S.size.height + 36)));
   S.fitted = true;
 }
@@ -3194,7 +3422,7 @@ function setMode (m) {
   overlay.classList.toggle('view', m === 'view');
   overlay.style.pointerEvents = '';
   document.body.classList.toggle('viewing', m === 'view');
-  overlay.style.cursor = m === 'annotate' ? 'crosshair' : 'default';
+  overlay.style.cursor = m !== 'annotate' ? 'default' : S.text ? 'text' : 'crosshair';
   clearHoverOutline();
   // View mode is where the page gets driven — modals opened, tabs switched.
   // Coming back to Annotate, the marks answer to whatever is on screen now.
@@ -3204,6 +3432,7 @@ const toggleMode = () => setMode(S.mode === 'annotate' ? 'view' : 'annotate');
 
 /** Picking a tool is picking what to draw, so it says the pointer is drawing. */
 function setTool (t) {
+  if (S.text && t === 'move') return;
   S.tool = t;
   $$('#toolbar button').forEach(b => {
     b.setAttribute('aria-pressed', String(b.dataset.tool === t));
@@ -3569,6 +3798,138 @@ function strikeRange (a, host) {
   return r;
 }
 
+/* ═══════════════ writing: a comment on exactly these words ═══════════════
+   A passage is stored as places in the file — side, line, columns — and the
+   words themselves. It is drawn wherever those words are now, so it holds
+   between the three looks and after the lines above it have changed. `after` is
+   the version being read, `before` the earlier one it is compared with. */
+
+const runsOf = side => [...fdoc.querySelectorAll(`.run[data-${side}]`)].filter(el => el.firstChild);
+const placeOf = (el, side) => {
+  const [line, column] = el.dataset[side].split(':').map(Number);
+  return { line, column };
+};
+/** The words the pointer ran through, or the line under a press. */
+function passageAt (from, to) {
+  if (!fdoc) return null;
+  const range = to ? rangeBetween(from, to) : null;
+  const split = fdoc.querySelector('main')?.dataset.look === 'split';
+  // Side by side, a drag stays in the column it began in.
+  const pressed = elAt(from)?.closest?.('.line');
+  const column = split
+    ? pressed?.dataset.side || (to && elementOf(caretAt(from)?.startContainer)?.closest?.('.line')?.dataset.side)
+    : null;
+  if (split && !column) return null;
+  let runs;
+  if (range) runs = [...fdoc.querySelectorAll('.run')].filter(el => el.firstChild && range.intersectsNode(el));
+  else {
+    runs = pressed ? [...pressed.querySelectorAll('.run')].filter(el => el.firstChild) : [];
+    // A press takes the line as it reads now, without the words cut from it.
+    const current = runs.filter(el => el.dataset.after);
+    if (current.length) runs = current;
+  }
+  const ranges = [];
+  for (const el of runs) {
+    const side = column || (el.dataset.after ? 'after' : 'before');
+    if (!el.dataset[side] || (column && el.closest('.line').dataset.side !== column)) continue;
+    const words = el.firstChild;
+    const first = range && range.startContainer === words ? range.startOffset : 0;
+    const last = range && range.endContainer === words ? range.endOffset : words.length;
+    if (last <= first) continue;
+    const place = placeOf(el, side);
+    const piece = { side, line: place.line, start: place.column + first, end: place.column + last, text: words.data.slice(first, last) };
+    const joined = ranges.findLast(r => r.side === side && r.line === piece.line && r.end === piece.start);
+    if (joined) { joined.end = piece.end; joined.text += piece.text; }
+    else ranges.push(piece);
+  }
+  const spoken = ranges.filter(r => r.text.trim());
+  return spoken.length ? { version: S.viewing, against: againstNow(), ranges: spoken } : null;
+}
+
+/** Each line on screen as its words and the runs they are in, by side. */
+let textLines = null;
+function linesShown (side) {
+  textLines ||= {};
+  if (textLines[side]) return textLines[side];
+  const lines = new Map();
+  for (const el of runsOf(side)) {
+    const { line, column } = placeOf(el, side);
+    if (!lines.has(line)) lines.set(line, { text: '', runs: [] });
+    const entry = lines.get(line);
+    entry.runs.push({ el, column });
+    entry.text += el.textContent;
+  }
+  return textLines[side] = lines;
+}
+/** Where a range's words are on one side of the page now: their own place if
+    they are still there, else the nearest line that holds them. */
+function findWords (range, side) {
+  const lines = linesShown(side);
+  const own = lines.get(range.line);
+  if (own?.text.slice(range.start, range.end) === range.text) return { line: range.line, start: range.start, side };
+  let best = null;
+  for (const [line, { text }] of lines) {
+    for (let start = text.indexOf(range.text); start >= 0; start = text.indexOf(range.text, start + 1)) {
+      const far = Math.abs(line - range.line) * 1000 + Math.abs(start - range.start);
+      if (!best || far < best.far) best = { line, start, side, far };
+    }
+  }
+  return best;
+}
+function boxesFor (found, length) {
+  const boxes = [];
+  for (const { el, column } of linesShown(found.side).get(found.line).runs) {
+    const from = Math.max(0, found.start - column), to = Math.min(el.firstChild.length, found.start + length - column);
+    if (to <= from) continue;
+    const range = fdoc.createRange();
+    range.setStart(el.firstChild, from);
+    range.setEnd(el.firstChild, to);
+    boxes.push(...[...range.getClientRects()].map(docBox).filter(b => b.w > 0 && b.h > 0));
+  }
+  return boxes;
+}
+/** Where a passage is drawn: the words as they read now, or as they stood in the
+    earlier version if that is on screen too. None when neither shows them. */
+function passageBoxes (passage) {
+  if (!fdoc) return [];
+  const compared = lookNow() === 'clean' ? null : againstNow();
+  return passage.ranges.flatMap(range => {
+    const madeOn = range.side === 'after' ? passage.version : passage.against;
+    const found = (range.side === 'after' && findWords(range, 'after'))
+      || (compared === madeOn && findWords(range, 'before'));
+    return found ? boxesFor(found, range.text.length) : [];
+  });
+}
+function capturePassage (kind, from, to) {
+  const passage = passageAt(from, to);
+  if (!passage) return null;
+  if (kind === 'strike') {
+    passage.ranges = passage.ranges.filter(range => range.side === 'after');
+    if (!passage.ranges.length) return { earlier: true };
+  }
+  const first = passageBoxes(passage)[0];
+  if (!first) return null;
+  return {
+    kind, scope: 'text', passage, point: { x: first.x, y: first.y },
+    text: passage.ranges.map(range => range.text).join(' '), anchorVersion: S.version,
+  };
+}
+/** The selection as it is being drawn. The page's own highlight would run across
+    both columns of a comparison. */
+function dragWords (from, to) {
+  const passage = passageAt(from, to);
+  $('#dragWords').innerHTML = (passage ? passageBoxes(passage) : []).map(onOverlay).map(b =>
+    `<span class="bar" style="left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px"></span>`).join('');
+}
+function endPassage (drag, p) {
+  $('#dragWords').innerHTML = '';
+  const strikes = drag.tool === 'delete';
+  const mark = capturePassage(strikes ? 'strike' : 'comment', drag.start, drag.moved ? p : null);
+  if (mark?.earlier) return toast(T('earlierWords'));
+  if (mark) return addComment(mark);
+  if (strikes) toast(T('nothingToDelete'));
+}
+
 /** The element a freshly captured anchor describes — it is still under the
     cursor, so the selector is exact. */
 function findAnchorEl (an) {
@@ -3595,7 +3956,7 @@ const anchorIsThin = an => !an.id && !an.text && !an.label && !an.role;
    annotation is JSON on its way to disk, and a DOM node is not. */
 let domEpoch = 0;
 const elCache = new Map(), missCache = new Map();
-function forgetAnchors () { domEpoch++; elCache.clear(); missCache.clear() }
+function forgetAnchors () { domEpoch++; elCache.clear(); missCache.clear(); textLines = null }
 function findAnchor (a) {
   const an = a.anchor;
   if (!an || !fdoc) return null;
@@ -3649,6 +4010,12 @@ function isShown (el) {
  *               because a comment nobody can see is a comment nobody answers
  */
 function anchorState (a) {
+  if (a.passage) {
+    const boxes = passageBoxes(a.passage);
+    if (!boxes.length) return { show: false };
+    const first = boxes[0], last = boxes.at(-1);
+    return { show: true, boxes, rect: { x: first.x, y: first.y, w: 1, h: Math.max(first.h, last.y + last.h - first.y) } };
+  }
   const drawn = a.rect || (a.point ? { x: a.point.x, y: a.point.y, w: 1, h: 1 } : { x: 20, y: 20, w: 1, h: 1 });
   if (!a.anchor || !fdoc) return { rect: drawn, show: true };
   const el = findAnchor(a);
@@ -3754,6 +4121,7 @@ overlay.addEventListener('pointermove', e => {
   const p = pt(e);
   if (Math.abs(p.x - drag.start.x) > 4 || Math.abs(p.y - drag.start.y) > 4) drag.moved = true;
   if (!drag.moved) return;
+  if (S.text) return dragWords(drag.start, p);
   if (drag.tool === 'move') return dragArrow(drag.start, p);
   if (drag.tool === 'delete') return dragSelect(drag.start, p);
   const d = $('#drag');
@@ -3773,6 +4141,7 @@ overlay.addEventListener('pointerup', e => {
   overlayRect = null;
   $('#drag').style.display = 'none';
   $('#dragArrow').style.display = 'none';
+  if (S.text) return endPassage(d, p);
   if (d.tool === 'move') return endMove(d, p);
   if (d.tool === 'delete') return endDelete(d, p);
   if (!d.moved) return addComment({ kind: 'comment', point: d.start, ...anchorFor(d.start) });
@@ -3792,7 +4161,8 @@ function hoverOutline (e) {
   const box = $('#hoverBox');
   const on = S.mode === 'annotate' && (S.tool === 'move' || S.tool === 'delete')
     && !isHistory() && !composerOpen();
-  const el = on && !e.target.closest('.mark') ? elAt(pt(e)) : null;
+  const under = on && !e.target.closest('.mark') ? elAt(pt(e)) : null;
+  const el = S.text ? under?.closest?.('.line') : under;
   if (!el || el === fdoc?.body || el === fdoc?.documentElement) { box.style.display = 'none'; return }
   const r = onOverlay(docRect(el));
   box.style.display = 'block';
@@ -4318,7 +4688,7 @@ const offRoute = a => live() && !!a.route && a.route !== shownRoute();
 
 function visibleAnn () {
   const list = isHistory()
-    ? (S.reviews[S.viewing]?.annotations || []).map(normalise)
+    ? (S.reviews?.[S.viewing]?.annotations || []).map(normalise)
     : S.ann;
   /* Addressed comments keep their marks off the page while the Addressed group
      is folded: a page covered in marks for things already dealt with is a page
@@ -4350,6 +4720,7 @@ function drawMark (a) {
   const shape = area ? 'area'
     : a.kind === 'move' ? 'move'
     : a.kind === 'strike' ? 'strike' + (a.scope === 'text' ? '' : ' el')
+    : a.passage ? 'passage'
     : 'pin';
   const d = document.createElement('div');
   d.className = 'mark ' + shape + cls;
@@ -4362,9 +4733,9 @@ function drawMark (a) {
   d.innerHTML =
       a.kind === 'move' ? `<span class="tail"></span><span class="shaft"></span><span class="drop"></span><span class="num">${n}</span>${label}`
     : a.kind === 'strike' ? `<span class="box" hidden></span><span class="num">${n}</span>${label}`
-    : area ? `<span class="num">${n}</span>${label}`
+    : area || a.passage ? `<span class="num">${n}</span>${label}`
     : esc(String(n)) + label;
-  if (!area && a.kind !== 'move' && a.kind !== 'strike') d.title = a.note || T('comment');
+  if (!area && !a.passage && a.kind !== 'move' && a.kind !== 'strike') d.title = a.note || T('comment');
   d.onclick = ev => { ev.stopPropagation(); openComposer(a.id) };
   overlay.appendChild(d);
 }
@@ -4383,7 +4754,7 @@ function positionMarks () {
     node.style.left = r.x + 'px';
     node.style.top = r.y + 'px';
     if (a.kind === 'move') placeArrow(node, a, st);
-    else if (a.kind === 'strike' && !placeStrike(node, a, st)) {
+    else if ((a.kind === 'strike' || a.passage) && !placeStrike(node, a, st)) {
       node.classList.add('gone');
       off.add(a.id);
       continue;
@@ -4449,7 +4820,7 @@ function textLineBoxes (el) {
 /** Strike bars are measured fresh every time the page moves: the words where
     they are now, or every line inside the element. */
 function placeStrike (node, a, st) {
-  let boxes = [], outline = null;
+  let boxes = st.boxes || [], outline = null;
   if (st.el) {
     if (a.scope === 'text') {
       const range = strikeRange(a, st.el);
@@ -4512,7 +4883,8 @@ function renderPanel () {
   const body = $('#pbody');
   const wasAt = rowTops(body), wasScrolled = body.scrollTop;
   body.innerHTML = '';
-  $('#pscope').textContent = isHistory() ? T('readOnly')(S.viewing) : sizeLabel(S.size.id);
+  $('#pscope').textContent = isHistory() ? T('readOnly')(S.viewing) : S.text ? '' : sizeLabel(S.size.id);
+  $('#pscope').hidden = !$('#pscope').textContent;
   // "Open" means unfinished — a comment Claude has asked a question about is
   // still very much open, and hiding it would strand the conversation.
   // Addressed comments are never mixed in with the live ones — they get their
@@ -5535,7 +5907,8 @@ function renderShare () {
   // Nothing to publish in a live review: what is under the marks is somebody's
   // running app, reachable only from this machine, and a link to a wireframe is
   // not a thing this review has.
-  if (S.runtime === 'artifact' || live() || !canShareArtifact()) {
+  // Writing is a file already: it is shared by sending it.
+  if (S.runtime === 'artifact' || live() || S.text || !canShareArtifact()) {
     b.hidden = true; $('#shareRule').hidden = true; return;
   }
   const s = S.share;

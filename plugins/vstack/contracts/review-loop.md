@@ -25,6 +25,7 @@ calls a comment done. Everything the workspace shows is derived from that list.
 | Mode | Identity | What the agent changes |
 | --- | --- | --- |
 | **File** | `--file <page.html>` | That HTML file |
+| **Text** | `--file <any other text file>` | That text file. The engine shows it as a page and can compare it with an earlier version |
 | **Live** | `--app <url>` + `--name <slug>` | App source (or notes for a third-party site) |
 
 ---
@@ -40,6 +41,7 @@ calls a comment done. Everything the workspace shows is derived from that list.
 | `kind` | `comment` · `area` · `general` · `move` · `strike` |
 | `anchor` | Element identity (tag, id, cls, role, label, text, region, sel) |
 | `move` / `strike` / `covers` | Payload for the drawn marks |
+| `passage` | Text only — `{ version, against, ranges }`, the exact words marked. Each range is `{ side, line, start, end, text }`: `after` is the version on screen, `before` the one it was compared with. `start` and `end` count characters from 0 |
 | `route` | Live only — the app path it was made on |
 | `size` | Screen size it was made at |
 | `seenAt` | Version on screen when it was written. Display only |

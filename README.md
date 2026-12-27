@@ -24,7 +24,7 @@ Visual Stack is a collection of tools to help you review, polish, and build with
 
 ## Review
 
-Review works with new wireframes and running apps, at desktop, tablet and phone sizes.
+Review works with new wireframes and running apps, at desktop, tablet and phone sizes. It also opens any text file, so you can comment on the exact words and compare versions.
 
 <img src="docs/assets/wireframe-demo.gif" alt="Review demo on a todo app. The reviewer pins a comment, drags a box over the task list, strikes out words in a button and sends all three. The agent publishes the next version into the same tab." width="600">
 

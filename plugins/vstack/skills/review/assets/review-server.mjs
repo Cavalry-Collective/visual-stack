@@ -6,6 +6,7 @@
  *
  *   a file  — a wireframe, an exported screen, any self-contained HTML page.
  *             Served inside the workspace, with a version frozen on each publish.
+ *             Any other text file is writing: text-page.mjs turns it into the page.
  *   an app  — something already running on localhost. The server reverse-proxies
  *             it, so the reviewer drives the real UI inside the workspace and
  *             comments land on real elements, on the route they were made on.
@@ -43,6 +44,7 @@
  *     comments.json         every comment for this review — the whole truth
  *     brief.md              the active comment, rewritten on every delivery
  *     versions/v<n>.html    frozen copy of each published version
+ *                           (v<n>.txt for writing — its exact characters)
  *                           (live: the DOM as it stood when a review was sent)
  *     versions/v<n>.meta.json  label and date — a snapshot to look at, nothing more
  *     reviews/v<n>/         only ever read: where a store filled by an older
@@ -86,6 +88,7 @@ import {
   writeAtomic, watchingRecently, leasedRecently, renewLease,
   startHeartbeat, startLease, startPresence, openInBrowser,
 } from '../../../lib/live-link.mjs'
+import { isTextFile, renderTextPage } from './text-page.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 
@@ -190,6 +193,9 @@ if (LIVE) {
   STORE = subjectDir(DIR, TOOL.review, NAME)
 }
 
+/** Writing rather than a page: framed through text-page.mjs, commented on by line. */
+const TEXT = !!FILE && isTextFile(FILE)
+
 /** Where the workspace lives when the app owns the root path space. */
 const BASE = LIVE ? '/__review' : ''
 /** How every other command names this same review. */
@@ -202,7 +208,7 @@ const delegatedBriefName = id => `brief-${String(id).replace(/[^a-zA-Z0-9]/g, ''
 const P = {
   state: () => path.join(STORE, 'state.json'),
   versions: () => path.join(STORE, 'versions'),
-  version: n => path.join(STORE, 'versions', `v${n}.html`),
+  version: n => path.join(STORE, 'versions', `v${n}.${TEXT ? 'txt' : 'html'}`),
   /* Every comment for this review, in one list. Older stores kept a copy of a
      comment in each version's directory; `review(n)` is only ever read now. */
   comments: () => path.join(STORE, 'comments.json'),
@@ -286,6 +292,8 @@ function pageName () {
     if (args.name && args.name !== true) return String(args.name)
     return loadState().name || (APP ? APP.host : NAME)
   }
+  // Writing may quote a <title> without having one.
+  if (TEXT) return NAME
   const m = /<title[^>]*>([^<]*)<\/title>/i.exec(fs.readFileSync(FILE, 'utf8'))
   const t = m && m[1].trim()
   return t || NAME
@@ -320,6 +328,7 @@ function subjectOf (store) {
   return {
     store, state, live, name,
     file: state.file || null,
+    text: !!state.text,
     origin: state.app || null,
     flags: live ? `--name "${name}"` : `--file "${state.file || ''}"`,
     comments: path.join(store, 'comments.json'),
@@ -454,10 +463,22 @@ const SCREENS = [
 const elLine = anchor => '`<' + anchor.tag + (anchor.id ? ` id="${anchor.id}"` : '') +
   (anchor.cls ? ` class="${anchor.cls}"` : '') + (anchor.role ? ` role="${anchor.role}"` : '') + '>`'
 
+/** Words in a text file: the line and the characters, then the words in full. A
+ *  shortened quote would leave the agent guessing where the passage ends. */
+function passageLine (passage) {
+  return passage.ranges.map(range => {
+    const place = `line ${range.line}, characters ${range.start + 1}–${range.end}`
+    return range.side === 'before'
+      ? `words no longer in the text (${place} of v${passage.against}): “${range.text}”`
+      : `${place} of v${passage.version}: “${range.text}”`
+  }).join(' · ')
+}
+
 /** Where a comment is, said the way a person would: the thing it is on first,
  *  the part of the page it lives in second, coordinates last. */
 function whereLine (comment) {
   if (comment.kind === 'general') return 'the page as a whole — not attached to an element'
+  if (comment.passage) return passageLine(comment.passage)
   const geo = comment.kind === 'area' && comment.rect
     ? `area ${Math.round(comment.rect.w)}×${Math.round(comment.rect.h)} at ${Math.round(comment.rect.x)},${Math.round(comment.rect.y)}`
     : `at ${Math.round(comment.point?.x || 0)},${Math.round(comment.point?.y || 0)}`
@@ -482,7 +503,9 @@ function moveLine (comment) {
   return `${place} ${elLine(target.anchor)}${words ? ` “${words}”` : ''} (${dragged})`
 }
 
-const strikeLine = comment => comment.scope === 'text'
+const strikeLine = comment => comment.passage
+  ? 'exactly the words quoted above, and mend the sentence around them if it needs it'
+  : comment.scope === 'text'
   ? `the text “${String(comment.text || '').slice(0, 160)}” — remove those words, leave the rest of the element`
   : 'this element and everything in it'
 
@@ -490,7 +513,7 @@ const coversLine = comment => comment.covers.map(c => `\`<${c.tag}>\` “${c.tex
 
 function renderBrief (subject, going, fresh, delegated) {
   const L = []
-  L.push(`# ${subject.live ? 'Live UI review' : 'Wireframe review'} — ${subject.name} · v${subject.state.version || 1}`)
+  L.push(`# ${subject.live ? 'Live UI review' : subject.text ? 'Text review' : 'Wireframe review'} — ${subject.name} · v${subject.state.version || 1}`)
   L.push(delegated
     ? `${going.length} delegated comment — work it beside the round in flight, not after it`
     : `${going.length} active comment — finish it or ask before taking the next` +
@@ -512,6 +535,11 @@ function renderBrief (subject, going, fresh, delegated) {
       'change as you make it, so land whole changes rather than half of one.')
   } else {
     L.push(`Apply these to \`${subject.file ? path.basename(subject.file) : subject.name}\`, then publish the next version.`)
+    if (subject.text) {
+      L.push('')
+      L.push('Each comment quotes the words it is about and the version they were read in. If the text ' +
+        'has moved on since, find the same words rather than trusting the line number.')
+    }
   }
   if (going.some(comment => comment.kind === 'move' || comment.kind === 'strike')) {
     L.push('')
@@ -527,8 +555,11 @@ function renderBrief (subject, going, fresh, delegated) {
   for (const screen of SCREENS) {
     const list = bySize[screen.id]
     if (!list?.length) continue
-    L.push(`## ${screen.label} — ${screen.width} × ${screen.height}`)
-    L.push('')
+    // Writing has no screen size to say it was read at.
+    if (!subject.text) {
+      L.push(`## ${screen.label} — ${screen.width} × ${screen.height}`)
+      L.push('')
+    }
     for (const comment of list) {
       L.push(`### ${comment.id}${fresh.has(comment.id) ? ' · NEW' : ''}`)
       if (!fresh.has(comment.id)) L.push('*You have had this one before and it is still open — carry on with it rather than starting again.*')
@@ -759,7 +790,7 @@ function listVersions () {
   if (!fs.existsSync(P.versions())) return []
   const ns = new Set()
   for (const f of fs.readdirSync(P.versions())) {
-    const m = /^v(\d+)\.(html|meta\.json)$/.exec(f)
+    const m = /^v(\d+)\.(html|txt|meta\.json)$/.exec(f)
     if (m) ns.add(Number(m[1]))
   }
   return [...ns].sort((a, b) => a - b).map(n => ({
@@ -853,6 +884,7 @@ function cmdPublish (quiet) {
     const state = loadState()
     state.version = n
     state.name = pageName()
+    state.text = TEXT
     saveState(state)
   }
   /* One summary at a time, and it belongs to the round that has just landed —
@@ -1635,6 +1667,7 @@ function payload () {
     version: currentVersion(),
     name: pageName(),
     fileName: LIVE ? (APP ? APP.host : state.app || '') : path.basename(FILE),
+    text: TEXT,
     app: appOrigin(),
     base: BASE,
     startPath: state.start || '/',
@@ -1755,7 +1788,7 @@ function clearHistory () {
   const current = loadState().version
   if (fs.existsSync(P.versions())) {
     for (const file of fs.readdirSync(P.versions())) {
-      const match = /^v(\d+)\.(?:html|meta\.json)$/.exec(file)
+      const match = /^v(\d+)\.(?:html|txt|meta\.json)$/.exec(file)
       if (match && Number(match[1]) !== current) {
         fs.rmSync(path.join(P.versions(), file), { force: true })
       }
@@ -1929,6 +1962,20 @@ function serveWorkspace (res) {
   send(res, 200, withUpdate(html, update), MIME['.html'])
 }
 
+/** Writing, as the page the workspace frames. `against` and `look` in the query
+ *  ask for a comparison with an earlier version. */
+function serveText (res, file, query) {
+  const against = Number(query.get('against'))
+  const earlier = Number.isInteger(against) && against > 0 ? P.version(against) : null
+  send(res, 200, renderTextPage({
+    title: NAME,
+    text: fs.readFileSync(file, 'utf8'),
+    against: earlier && fs.existsSync(earlier) ? fs.readFileSync(earlier, 'utf8') : null,
+    look: query.get('look'),
+    language: query.get('language'),
+  }), MIME['.html'])
+}
+
 async function handle (req, res) {
   const url = new URL(req.url, 'http://localhost')
   const raw = decodeURIComponent(url.pathname)
@@ -1941,7 +1988,7 @@ async function handle (req, res) {
   }
 
   if (p === '/' || p === '/index.html') return serveWorkspace(res)
-  if (p === '/page' && !LIVE) return serveStatic(res, FILE)
+  if (p === '/page' && !LIVE) return TEXT ? serveText(res, FILE, url.searchParams) : serveStatic(res, FILE)
   if (p === '/api/project') {
     try { return sendJSON(res, 200, payload()) } catch (e) { return sendJSON(res, 500, { error: failureText(e) }) }
   }
@@ -1965,7 +2012,7 @@ async function handle (req, res) {
   const vm = p.match(/^\/api\/version\/(\d+)$/)
   if (vm) {
     const f = P.version(Number(vm[1]))
-    if (fs.existsSync(f)) return serveStatic(res, f)
+    if (fs.existsSync(f)) return TEXT ? serveText(res, f, url.searchParams) : serveStatic(res, f)
     // A live round only has a capture if a review was sent from it. Say so in
     // the frame rather than showing a 404 where a screen should be.
     if (LIVE) {
@@ -2227,7 +2274,10 @@ async function cmdServe () {
     if (LIVE) {
       state.app = APP.origin
       if (args.start && args.start !== true) state.start = String(args.start).startsWith('/') ? args.start : '/' + args.start
-    } else state.file = FILE
+    } else {
+      state.file = FILE
+      state.text = TEXT
+    }
     saveState(state)
   }
   // Terminal signals belong to the review that raised them. A new one starts
@@ -2330,7 +2380,7 @@ async function cmdServe () {
       fs.mkdirSync(servingDir(process.cwd()), { recursive: true })
       writeAtomic(servingFile(process.cwd(), STORE), STORE + '\n')
     } catch {}
-    console.log(`${LIVE ? 'live review' : 'wireframe'} · ${pageName()} · v${loadState().version}`)
+    console.log(`${LIVE ? 'live review' : TEXT ? 'writing' : 'wireframe'} · ${pageName()} · v${loadState().version}`)
     console.log(`  workspace  ${url}`)
     console.log(LIVE ? `  app        ${APP.origin} (proxied)` : `  page       ${FILE}`)
     if (LIVE) console.log(`  store      ${STORE}`)

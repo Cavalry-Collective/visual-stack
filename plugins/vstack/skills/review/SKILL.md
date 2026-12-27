@@ -1,6 +1,6 @@
 ---
 name: review
-description: Visual Stack's primary tool. Build a UI wireframe and open it in an interactive review workspace where the user comments directly on the page, turning those comments into the next iteration — or point the same workspace at an app that is already running and review the real thing. Use when the user wants a wireframe, UI mockup, screen design or prototype built; wants to review, annotate, mark up or comment on a page, a design, an existing UI, a running app or a website; wants to iterate on a UI; asks to use Visual Stack; or invokes $vstack:review, /vstack:review, or the older /vstack:wireframe. For an audit that proposes changes, use vstack:polish.
+description: Visual Stack's primary tool. Build a UI wireframe and open it in an interactive review workspace where the user comments directly on the page, turning those comments into the next iteration — or point the same workspace at an app that is already running, or at any piece of writing, and review the real thing. Use when the user wants a wireframe, UI mockup, screen design or prototype built; wants to review, annotate, mark up or comment on a page, a design, an existing UI, a running app or a website; wants to review, mark up or compare versions of writing such as an email, post, spec or README; wants to iterate on a UI; asks to use Visual Stack; or invokes $vstack:review, /vstack:review, or the older /vstack:wireframe. For an audit that proposes changes, use vstack:polish.
 ---
 
 ## 0 · Host (do this first)
@@ -23,11 +23,12 @@ tool mapping.
 **Read the adapter before §3.** Every `background`, `watch_stream` / `watch_next`, `stop`,
 `share`, and `browser_capture` step is fulfilled exactly as that file says.
 
-A two-way review loop. The user comments on the screen; you apply the comments, ask about anything ambiguous, and publish the next version. Two things can go under it:
+A two-way review loop. The user comments on the screen; you apply the comments, ask about anything ambiguous, and publish the next version. Three things can go under it:
 
 | | what it is | what you change |
 |---|---|---|
 | **A page** (§1–§3) | a wireframe you just generated, an exported screen, a prototype — any self-contained HTML file | the file |
+| **Writing** (§8) | any text file: an email, a post, a spec, a README. The file type does not matter | the file |
 | **A UI that exists** (§7) | an app on localhost, or a website on the internet: the real screens, real data, real states | the source code — or, for a site you don't own, a note about it |
 
 ```
@@ -114,7 +115,7 @@ it is open and name the URL — **http://localhost:7788/** — so a machine that
 could not open anything still has it, then arm the waiter (§5). Pass
 `--no-open` when the user asked you not to take over their screen.
 
-Reviewing a running app instead? Same server, `--app` in place of `--file` — see §7.
+Reviewing a running app instead? Same server, `--app` in place of `--file` — see §7. Reviewing writing? Same commands with a text file — see §8.
 
 ## 4 · What the user gets
 
@@ -340,7 +341,7 @@ closes and stays however the reviewer last left it.
 ## 6 · Publish the wireframe as a shareable link
 
 Skip this section when Host `capabilities.share` is not `artifact`, or when the
-review is live — the UI hides the control in both cases, and there is no public
+review is of writing (send the file itself), or when the review is live — the UI hides the control in both cases, and there is no public
 URL backend. Offer a file path or
 `bundle-artifact.mjs` instead (adapter may say more).
 
@@ -504,6 +505,37 @@ route.
   is under the marks is an app running on this machine, not a design that can be
   sent. If they ask for one, say that, and offer a screenshot (Host op
   `browser_capture`) instead.
+
+## 8 · Reviewing writing
+
+Use this when the user wants to comment on, mark up or compare versions of something written. Any
+file that is not HTML opens this way by itself: same commands, same loop (§3 and §5), no flag. Skip
+§1 and §2, which are about designing a page.
+
+1. **Put the writing in a file.** If the draft exists only in chat, save it to a file first, as
+   Markdown or plain text. Write no HTML for it.
+2. **Publish the original before you edit.** When the user asks you to improve existing writing,
+   `publish` it untouched as v1, then edit and publish v2. The first review is then already a
+   comparison. Publish a new draft of your own once, as v1.
+3. **Serve and watch** as in §3 and §5.
+
+The reviewer sees the exact characters in the file, with headings in bold and nothing else formatted.
+
+| | |
+|---|---|
+| **Comment** (c) | drag across the exact words, across paragraphs too, or click for the whole line. The + in the comment list is about the whole text |
+| **Delete** (d) | drag across words, or click a line, to strike it out. The mark is the instruction; a note is optional |
+| **Clean · Unified · Side by side** | the text alone, or compared with an earlier version the reviewer picks. A phone has no Side by side |
+| Not offered | Move, screen sizes, *Publish a link* and `bundle-artifact.mjs`. If they want to share it, send the file |
+
+On a delivery, the brief quotes the marked words and gives their line, characters and version:
+
+- **Find the quoted words, not the line number.** Your earlier edits may have moved them.
+- **Words quoted from an earlier version may no longer be in the file.** A comment on them is usually
+  about the change you made, for example to bring them back.
+- **Change what the comment asks for and leave the rest alone.** Every other difference shows up as a
+  change the reviewer has to read.
+- **A delete takes out the quoted words.** Mend the sentence around them if it needs it, no more.
 
 ## Notes
 
