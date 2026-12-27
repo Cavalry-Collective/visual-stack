@@ -38,8 +38,20 @@ unavailable, Codex can keep checking for comments at short intervals.
 ### What to point it at
 
 - **A new wireframe.** Describe the screen, and your agent builds it and opens it for comments.
+- **Writing.** Name any text file, as in `/vstack:review Review docs/launch-email.md with me.` See [Reviewing writing](#reviewing-writing).
 - **A running app.** Give its address, as in `/vstack:review Open localhost:3000 for review.` Your agent applies each comment to the source code.
 - **A public website.** Give its URL. The code isn't yours, so each comment becomes a note about the design.
+
+### Reviewing writing
+
+Any text file opens as a clean page, whatever its type. Two tools work on the words themselves:
+
+- **Comment.** Drag across the exact words, or click a line to comment on all of it.
+- **Delete.** Drag across words, or click a line, to strike them out.
+
+Use the + in the comment list for feedback on the whole text.
+
+From the second version on, the page shows what changed. Choose **Unified** to see the changes in one text, **Side by side** to see both versions, or **Clean** to read the new version alone. You can compare with any earlier version, and comment on words that changed, words that stayed and words that were taken out. A phone shows Clean and Unified only.
 
 ## Why Review?
 

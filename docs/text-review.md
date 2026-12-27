@@ -4,9 +4,6 @@ To make reviewing writing as quick as reviewing a screen, VStack Review opens an
 standard reading page. The reviewer marks the words themselves, and compares any version with an
 earlier one.
 
-**Status: design under review.** The clickable design is `wireframes/text-review.html`. Nothing is
-built until it is approved.
-
 ## What stays the same
 
 - The View and Annotate modes, the note on the canvas, the comment list and its threads.
@@ -30,12 +27,12 @@ The toolbar has two tools. Move stays in wireframe and app reviews only.
 
 | Tool | Key | Drag | Click |
 |---|---|---|---|
-| Comment | c | comments on exactly those words | comments on the paragraph |
-| Delete | d | strikes exactly those words | strikes the paragraph |
+| Comment | c | comments on exactly those words | comments on the whole line |
+| Delete | d | strikes exactly those words | strikes the whole line |
 
 - A selection may cross paragraphs. No length limit cuts the words the agent receives.
 - The + in the comment list comments on the whole document.
-- A comment on deleted text is allowed, for example to ask for it back.
+- A comment on deleted text is allowed, for example to ask for it back. Deleting it is not, because it is already gone.
 
 ## Comparing versions
 
@@ -44,18 +41,11 @@ The toolbar has two tools. Move stays in wireframe and app reviews only.
 - The reviewer chooses which earlier version to compare with. One round can produce several
   versions, because the agent answers one comment at a time.
 - Changes are found by word inside a paragraph. A moved paragraph is labelled as moved.
+- Edits close together show as one edit, so a rewritten sentence stays readable.
 - Colour behind the words is what the agent changed. Lines and numbered pins are what the reviewer
   wants changed. Signs in the margin repeat the colours for readers who cannot tell them apart.
 - v1 of a new draft has nothing to compare with, so it opens in Clean.
 - A phone shows Clean and Unified only.
-
-## Release order
-
-1. The reading page with Comment and Delete.
-2. The comparison views.
-
-Each release passes every existing suite under both hosts, new text scenarios, and a browser check
-of a wireframe review and a running-app review.
 
 ## Left for later
 

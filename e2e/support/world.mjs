@@ -86,6 +86,16 @@ export class ReviewWorld {
     await this.serve(['--file', this.page], hostId)
   }
 
+  async startTextReview (text) {
+    this.live = false
+    this.name = 'draft.md'
+    this.page = path.join(this.temp, 'draft.md')
+    fs.writeFileSync(this.page, text)
+    const published = this.cli('publish', ...this.subjectArgs(), '--label', 'First draft')
+    assert.equal(published.status, 0, published.stderr)
+    await this.serve(['--file', this.page], this.hostId)
+  }
+
   async startLiveReview () {
     this.live = true
     this.name = 'testapp'

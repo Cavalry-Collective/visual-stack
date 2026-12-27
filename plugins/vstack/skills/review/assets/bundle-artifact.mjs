@@ -16,6 +16,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { subjectDir, TOOL } from '../../../lib/workdir.mjs'
 import { loadHost, resolveHostId, withHost } from '../../../lib/host.mjs'
+import { isTextFile } from './text-page.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 
@@ -30,6 +31,10 @@ const args = process.argv.slice(2).reduce((o, a, i, arr) => {
 const FILE = path.resolve(args.file || '')
 if (!args.file || !fs.existsSync(FILE)) {
   console.error('Pass --file <page.html>')
+  process.exit(1)
+}
+if (isTextFile(FILE)) {
+  console.error('A bundle carries a page. For writing, send the file itself.')
   process.exit(1)
 }
 const DIR = path.dirname(FILE)

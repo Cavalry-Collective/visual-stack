@@ -36,6 +36,7 @@ node plugins/vstack/skills/review/tests/host-profiles.mjs      # host profiles c
 node plugins/vstack/skills/review/tests/workdir.mjs            # .vstack/local working-dir resolution
 node plugins/vstack/skills/review/tests/codex-monitor.mjs    # native notification and local App Server framing
 node plugins/vstack/skills/review/tests/round-gate.mjs         # `unanswered` and the Stop hook that runs it
+node plugins/vstack/skills/review/tests/text-page.mjs          # how writing is compared, and the page it is shown on
 node plugins/vstack/skills/review/tests/update-check.mjs       # per-host update detection and the banner it produces
 node plugins/vstack/skills/review/tests/design-tokens.mjs      # the shell's palette still matches design/tokens.css
 node plugins/vstack/skills/proofread/tests/proofread.mjs       # proofread's batches, reply checks, restore and host rules
@@ -170,7 +171,8 @@ The layering rule that everything else follows (`plugins/vstack/contracts/README
 ### Two engines, one live-link protocol
 
 - `skills/review/assets/review-server.mjs` — the wireframe review loop. Serves
-  a self-contained HTML page inside the workspace, or reverse-proxies a running
+  a self-contained HTML page inside the workspace, shows any other text file as
+  a page (`text-page.mjs`, which also compares versions), or reverse-proxies a running
   app (`--app`) so the workspace shares an origin with what it annotates (that
   origin-sharing is why comments can attach to elements, not coordinates). CLI
   subcommands (`serve`, `watch`, `publish`, `reply`, `ack`, `share`, `status`,

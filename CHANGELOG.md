@@ -8,6 +8,18 @@ The version in `plugins/vstack/.claude-plugin/plugin.json` is what your host
 compares against to decide an update is available. See the release checklist in
 [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
+## 6.31.0 — 2026-12-27
+
+**Added**
+
+- **Review writing.** Point Review at any text file, such as an email, a spec or a README. Drag across the exact words to comment on them or strike them out.
+- **Compare versions of a text.** From the second version on, the page shows what changed, in one text or side by side. Compare with any earlier version, and comment on words that changed, stayed or were taken out.
+
+**Fixed**
+
+- On a phone, the version details at the bottom of Review no longer run past the right edge of the screen.
+- Stepping back to an earlier version in Review no longer causes an error on the page.
+
 ## 6.30.0 — 2026-12-24
 
 **Changed**
