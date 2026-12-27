@@ -95,18 +95,10 @@ button:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px sol
 .now{box-shadow:inset 3px 0 var(--ink)}
 .m{cursor:pointer}
 .m.comment{box-shadow:inset 0 -2px var(--brand)}
-.m.strike,.m.replace{text-decoration:line-through;text-decoration-color:var(--brand);text-decoration-thickness:2px}
-.m.move{outline:1.5px dashed var(--brand);outline-offset:1px;border-radius:2px;opacity:.6}
-.put{color:var(--brand);font-weight:600;cursor:pointer}
-.dest{border:1.5px dashed var(--brand);border-radius:3px;padding:0 3px;cursor:pointer}
+.m.strike{text-decoration:line-through;text-decoration-color:var(--brand);text-decoration-thickness:2px}
 .pin{display:inline-grid;place-items:center;width:19px;height:19px;margin-right:3px;border:0;padding:0;border-radius:50% 50% 50% 3px;background:var(--brand);color:var(--surface);font:700 10px/1 var(--font);vertical-align:3px;user-select:none}
 .pin.ok{background:var(--ok)}
-.annotating[data-tool=move] .line{cursor:grab;user-select:none}
-.handle{position:absolute;left:-30px;top:3px;width:26px;height:22px;border:0;border-radius:4px;background:var(--surface-2);color:var(--ink-2);display:none;padding:0;line-height:1;cursor:grab;touch-action:none}
-.annotating[data-tool=move] .handle{display:block}
-.pick{background:var(--mark)}
-#drop{position:fixed;z-index:18;background:var(--brand);pointer-events:none}
-.viewing .m,.viewing .dest{all:unset}.viewing .pin,.viewing .put,.viewing .dest{display:none}
+.viewing .m{all:unset}.viewing .pin{display:none}
 .panel{width:310px;flex:none;position:sticky;top:52px;height:calc(100vh - 52px);overflow:auto;background:var(--surface);border-left:1px solid var(--line);padding:12px 12px 100px}
 .panel h2{font-size:14px;margin:0;display:flex;align-items:center;justify-content:space-between}
 .panel h3{font-size:12px;color:var(--ink-3);margin:18px 0 6px;font-weight:600}
@@ -141,16 +133,14 @@ button:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px sol
 <div class="main">
   <div class="tools" role="toolbar" aria-label="Marking tools">
     <button data-t="comment" title="Comment (c): drag across words, or click a paragraph" aria-label="Comment"><svg viewBox="0 0 24 24"><path d="M4.2 15.4 15.6 4a2.3 2.3 0 0 1 3.2 3.2L7.4 18.6l-4 1.2.8-4.4Z"/></svg></button>
-    <button data-t="move" title="Move (m): drag a sentence, or the handle for the whole paragraph" aria-label="Move"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M9.2 6.2 12 3.4l2.8 2.8M9.2 17.8l2.8 2.8 2.8-2.8M6.2 9.2 3.4 12l2.8 2.8M17.8 9.2l2.8 2.8-2.8 2.8"/></svg></button>
     <button data-t="strike" title="Delete (d): drag across words, or click a paragraph" aria-label="Delete"><svg viewBox="0 0 24 24"><path d="M16.2 7.6c-.7-1.4-2.2-2.2-4-2.2-2.3 0-3.9 1.2-3.9 3 0 1.4 1 2.3 2.8 2.9M8 15.4c.6 1.9 2.3 3.1 4.5 3.1 2.4 0 4-1.3 4-3.2 0-1-.4-1.8-1.2-2.4M3.5 12h17"/></svg></button>
-    <button data-t="replace" title="Replace (r): drag across words, then type the new ones" aria-label="Replace"><svg viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg></button>
   </div>
   <main class="stage"><div class="sheet" id="sheet"><div class="bar" id="bar"></div><div class="doc" id="doc"></div></div>
     <div id="composer" hidden></div></main>
   <aside class="panel" aria-label="Comments"><h2>Comments <button class="btn" id="general" aria-label="Add a general comment">+</button></h2><div id="list"></div></aside>
 </div>
 <footer class="time"><div class="track" id="track"></div><div class="meta" id="meta"></div></footer>
-<div id="drop" hidden></div><div id="say" role="status" hidden></div>
+<div id="say" role="status" hidden></div>
 <script>
 const VERSIONS=[
 {label:'Original',text:`# One inbox for support
@@ -238,27 +228,22 @@ function wordDiff(a,b){const x=words(a),y=words(b),o=[];let i=0,j=0;
 const editable=()=>S.ver===VERSIONS.length-1;
 const shown=()=>editable()?marks:[];
 function pieces(text,cls,side,p,off,seen){const cuts=new Set([0,text.length]);const list=[];
- shown().forEach(m=>{m.ranges.forEach(r=>{if(r.side===side&&r.p===p){list.push([m,r]);[r.s-off,r.e-off].forEach(c=>c>0&&c<text.length&&cuts.add(c))}});if(m.to&&side==='new'&&m.to.p===p&&!m.to.block){const c=m.to.off-off;if(c>0&&c<text.length)cuts.add(c)}});
+ shown().forEach(m=>{m.ranges.forEach(r=>{if(r.side===side&&r.p===p){list.push([m,r]);[r.s-off,r.e-off].forEach(c=>c>0&&c<text.length&&cuts.add(c))}});});
  const c=[...cuts].sort((a,b)=>a-b);let h='';
  for(let i=0;i<c.length-1;i++){const s=c[i],e=c[i+1];
-  h+=dest(p,off+s,side,seen);
   const on=list.filter(([,r])=>r.s<off+e&&r.e>off+s);
   on.forEach(([m,r])=>{if(!seen.has(m.n)&&r===m.ranges[0]){seen.add(m.n);h+=pin(m)}});
-  h+=`<span class="t ${cls} ${on.map(([m])=>'m '+m.kind).join(' ')}" data-side="${side}" data-p="${p}" data-off="${off+s}" ${on[0]?`data-m="${on[0][0].n}"`:''}>${esc(text.slice(s,e))}</span>`;
-  on.forEach(([m,r])=>{if(m.kind==='replace'&&m.note&&r===m.ranges.at(-1)&&r.e<=off+e)h+=`<span class="put" data-m="${m.n}"> ${esc(m.note)}</span>`})}
+  h+=`<span class="t ${cls} ${on.map(([m])=>'m '+m.kind).join(' ')}" data-side="${side}" data-p="${p}" data-off="${off+s}" ${on[0]?`data-m="${on[0][0].n}"`:''}>${esc(text.slice(s,e))}</span>`;}
  return h}
 const pin=m=>`<button class="pin" data-m="${m.n}" aria-label="Comment ${m.n}">${m.n}</button>`;
-function dest(p,off,side,seen){if(side!=='new')return'';return shown().filter(m=>m.to&&!m.to.block&&m.to.p===p&&m.to.off===off&&!seen.has('d'+m.n)).map(m=>{seen.add('d'+m.n);return`<span class="dest" data-m="${m.n}">${esc(quote(m))}</span> `}).join('')}
-const line=(html,p,side,text)=>`<div class="line ${/^#/.test(text)?'h':''}" data-line="${p}" data-side="${side}">${side==='new'&&editable()?`<button class="handle" data-p="${p}" aria-label="Move paragraph">⠿</button>`:''}${html}</div>`;
-const blockDest=(p,look)=>shown().filter(m=>m.to?.block&&m.to.p===p).map(m=>`<div class="row">${look==='split'?'<span class="g"></span><div></div>':''}<span class="g"></span><div class="line" style="margin:8px 0"><span class="dest" data-m="${m.n}">${esc(quote(m))}</span></div></div>`).join('');
+const line=(html,p,side,text)=>`<div class="line ${/^#/.test(text)?'h':''}" data-line="${p}" data-side="${side}">${html}</div>`;
 function draw(){
  const b=paras(S.ver),first=S.ver===0,look=first?'clean':S.look;if(S.from>=S.ver)S.from=Math.max(0,S.ver-1);
  const a=paras(S.from),seen=new Set();let h='',changes=0;
  $('#sheet').classList.toggle('split',look==='split');
- if(look==='clean')b.forEach((t,p)=>{h+=blockDest(p)+`<div class="row gap"><span class="g">${p+1}</span>${line(pieces(t,'','new',p,0,seen),p,'new',t)}</div>`});
+ if(look==='clean')b.forEach((t,p)=>{h+=`<div class="row gap"><span class="g">${p+1}</span>${line(pieces(t,'','new',p,0,seen),p,'new',t)}</div>`});
  else for(const r of compare(a,b)){const c=r.same||(r.moved&&r.w===null)?'':` data-change="${changes++}"`,mv=r.moved?`<div class="tag">${r.w===null?'Moved from here':'Moved to here'}</div>`:'';
   const sign=r.same?r.w+1:r.o===null?'+':r.w===null?'−':'~',g=`<span class="g ${r.same?'':'on'}">${sign}</span>`;
-  if(r.w!==null)h+=blockDest(r.w,look);
   if(r.rewrite&&look==='unified'){h+=`<div class="row"${c}><span class="g on">−</span>${line(pieces(a[r.o],'del','old',r.o,0,seen),r.o,'old',a[r.o])}</div><div class="row"><span class="g on">+</span>${line(pieces(b[r.w],'ins','new',r.w,0,seen),r.w,'new',b[r.w])}</div>`;continue}
   if(look==='unified'){let html;
    if(r.same)html=pieces(b[r.w],'','new',r.w,0,seen);else if(r.w===null)html=mv+pieces(a[r.o],'del','old',r.o,0,seen);else if(r.o===null)html=mv+pieces(b[r.w],r.moved?'':'ins','new',r.w,0,seen);
@@ -268,7 +253,6 @@ function draw(){
    const L=r.o===null?'<span class="g"></span><div class="line void"></div>':`<span class="g">${r.o+1}</span>`+line((r.w===null?mv:'')+(d?d.filter(x=>x.k!=='ins').map(x=>pieces(x.t,x.k==='del'?'del':'','old',r.o,x.old,seen)).join(''):pieces(a[r.o],!r.same&&!r.moved?'del':'','old',r.o,0,seen)),r.o,'old',a[r.o]);
    const R=r.w===null?'<span class="g"></span><div class="line void"></div>':`<span class="g">${r.w+1}</span>`+line((r.o===null?mv:'')+(d?d.filter(x=>x.k!=='del').map(x=>pieces(x.t,x.k==='ins'?'ins':'','new',r.w,x.new,seen)).join(''):pieces(b[r.w],!r.same&&!r.moved?'ins':'','new',r.w,0,seen)),r.w,'new',b[r.w]);
    h+=`<div class="row"${c}>${L}${R}</div>`}}
- h+=blockDest(b.length,look);
  $('#doc').innerHTML=h;$$('#doc .row').forEach(r=>r.style.marginBottom='14px');
  $('#bar').innerHTML=first?'<span>First draft. Comparison starts with the next version.</span>':
   (look==='clean'?'<span>No changes shown</span>':`<label>Compare v${S.ver+1} with <select id="from" name="from">${VERSIONS.slice(0,S.ver).map((v,i)=>`<option value="${i}" ${i===S.from?'selected':''}>v${i+1} · ${v.label}</option>`).join('')}</select></label><span class="grow"></span><span>${changes} ${changes===1?'change':'changes'}</span><span class="nav"><button data-step="-1" aria-label="Previous change">↑</button> <button data-step="1" aria-label="Next change">↓</button></span>`)+(editable()?'':'<span class="grow"></span><b>Earlier version, read only</b>');
@@ -279,16 +263,16 @@ function draw(){
  $('#track').innerHTML=VERSIONS.map((v,i)=>`<button data-ver="${i}" aria-current="${i===S.ver}">v${i+1}</button>`).join('');
  $('#meta').innerHTML=`<b>${VERSIONS[S.ver].label}</b>v${S.ver+1}${editable()?' · current':''}`;
  list()}
-const NAMES={comment:'Comment',strike:'Delete',move:'Move',replace:'Replace',general:'Whole document'};
+const NAMES={comment:'Comment',strike:'Delete',general:'Whole document'};
 const quote=m=>m.ranges.map(r=>paras(r.side==='old'?m.from??S.from:2)[r.p].slice(r.s,r.e)).join(' ').trim();
 function list(){const open=marks.filter(m=>!m.done),done=marks.filter(m=>m.done);
- const card=m=>`<div class="card ${S.sel===m.n?'sel':''}" data-card="${m.n}"><div class="k"><span class="pin ${m.done?'ok':''}">${m.n}</span>${NAMES[m.kind]}<button class="x" data-x="${m.n}" aria-label="Remove comment ${m.n}">✕</button></div>${m.ranges.length?`<div class="q">“${esc(quote(m))}”</div>`:''}${m.note?`<div class="n">${m.kind==='replace'?'With: ':''}${esc(m.note)}</div>`:''}${m.reply?`<div class="reply"><b>Claude</b><br>${esc(m.reply.text)}${m.answer?`<div class="n"><b>You</b><br>${esc(m.answer)}</div>`:m.reply.options.map(o=>`<button data-answer="${m.n}">${esc(o)}</button>`).join('')}</div>`:''}</div>`;
+ const card=m=>`<div class="card ${S.sel===m.n?'sel':''}" data-card="${m.n}"><div class="k"><span class="pin ${m.done?'ok':''}">${m.n}</span>${NAMES[m.kind]}<button class="x" data-x="${m.n}" aria-label="Remove comment ${m.n}">✕</button></div>${m.ranges.length?`<div class="q">“${esc(quote(m))}”</div>`:''}${m.note?`<div class="n">${esc(m.note)}</div>`:''}${m.reply?`<div class="reply"><b>Claude</b><br>${esc(m.reply.text)}${m.answer?`<div class="n"><b>You</b><br>${esc(m.answer)}</div>`:m.reply.options.map(o=>`<button data-answer="${m.n}">${esc(o)}</button>`).join('')}</div>`:''}</div>`;
  $('#list').innerHTML=open.map(card).join('')+(done.length?'<h3>Addressed</h3>'+done.map(card).join(''):'');$('#send').disabled=!open.length}
 let sayT;function say(t){const s=$('#say');s.textContent=t;s.hidden=false;clearTimeout(sayT);sayT=setTimeout(()=>s.hidden=true,2600)}
 /* ── marking ── */
 function add(m){m.n=next++;m.from=S.from;marks.push(m);S.sel=m.n;draw();compose(m)}
-function compose(m,general){const c=$('#composer'),need=m.kind==='comment'||m.kind==='replace'||general;
- c.innerHTML=`<b>${NAMES[general?'general':m.kind]}</b>${m.ranges.length?`<div class="q">“${esc(quote(m))}”</div>`:''}<textarea name="note" aria-label="Note" placeholder="${m.kind==='replace'?'New wording':need?'What needs to change?':'Add a note (optional)'}">${esc(m.note||'')}</textarea><div class="f"><button class="btn" data-c="x">Remove</button><button class="btn primary" data-c="ok">Save</button></div>`;
+function compose(m,general){const c=$('#composer'),need=m.kind==='comment'||general;
+ c.innerHTML=`<b>${NAMES[general?'general':m.kind]}</b>${m.ranges.length?`<div class="q">“${esc(quote(m))}”</div>`:''}<textarea name="note" aria-label="Note" placeholder="${need?'What needs to change?':'Add a note (optional)'}">${esc(m.note||'')}</textarea><div class="f"><button class="btn" data-c="x">Remove</button><button class="btn primary" data-c="ok">Save</button></div>`;
  c.hidden=false;const st=$('.stage').getBoundingClientRect(),el=$(`#doc [data-m="${m.n}"]`)?.getBoundingClientRect();
  const x=el?el.left-st.left:80,y=el?el.bottom-st.top+30:70;c.style.left=Math.max(8,Math.min(x,st.width-300))+'px';c.style.top=y+'px';
  const t=c.querySelector('textarea');t.focus({preventScroll:true});
@@ -300,30 +284,14 @@ function chosen(){const sel=getSelection();if(!sel.rangeCount||sel.isCollapsed)r
  $$('#doc .t').forEach(t=>{if(!r.intersectsNode(t)||(S.look==='split'&&t.dataset.side!==side))return;const n=t.firstChild,o=+t.dataset.off;let s=0,e=n.length;if(r.startContainer===n)s=r.startOffset;if(r.endContainer===n)e=r.endOffset;if(e<=s)return;
   const p=+t.dataset.p,l=out.findLast(q=>q.p===p&&q.side===t.dataset.side);if(l&&l.e===o+s)l.e=o+e;else out.push({side:t.dataset.side,p,s:o+s,e:o+e})});return out}
 const whole=l=>{const p=+l.dataset.line,side=l.dataset.side;return[{side,p,s:0,e:paras(side==='old'?S.from:S.ver)[p].length}]};
-function sentence(p,off){const t=paras(S.ver)[p];let s=0;for(const m of t.matchAll(/.*?[.?!](?:\s+|$)|.+$/g)){s=m.index;if(off<s+m[0].length)return{side:'new',p,s,e:s+m[0].length}}return{side:'new',p,s:0,e:t.length}}
-function caret(x,y){const c=document.caretPositionFromPoint?.(x,y),r=c?null:document.caretRangeFromPoint?.(x,y),n=c?.offsetNode||r?.startContainer,o=c?.offset??r?.startOffset,t=n?.parentElement?.closest('.t');return t&&t.dataset.side==='new'?{p:+t.dataset.p,off:+t.dataset.off+o}:null}
-let down=null,skip=false;
+let skip=false;
 $('#doc').addEventListener('pointerdown',e=>{skip=false;const c=$('#composer');if(!c.hidden){c.close();skip=true;return}
- if(S.mode!=='annotate')return;if(!editable()){say('Go back to the current version to comment.');return}
- if(e.target.closest('.pin,.put,.dest'))return;
- if(S.tool!=='move')return;const hd=e.target.closest('.handle'),at=hd?null:caret(e.clientX,e.clientY);if(!hd&&!at)return;
- e.preventDefault();$('#doc').setPointerCapture(e.pointerId);
- let ranges;if(hd){const p=+hd.dataset.p,b=paras(S.ver);let end=p;if(/^#/.test(b[p])){const lv=b[p].match(/^#+/)[0].length;while(end+1<b.length&&!(/^#/.test(b[end+1])&&b[end+1].match(/^#+/)[0].length<=lv))end++}ranges=[];for(let i=p;i<=end;i++)ranges.push({side:'new',p:i,s:0,e:b[i].length})}else ranges=[sentence(at.p,at.off)];
- down={ranges,block:!!hd,x:e.clientX,y:e.clientY,to:null};
- $$('#doc .t').forEach(t=>ranges.some(r=>t.dataset.side==='new'&&+t.dataset.p===r.p&&+t.dataset.off<r.e&&+t.dataset.off+t.textContent.length>r.s)&&down.block&&t.classList.add('pick'))});
-$('#doc').addEventListener('pointermove',e=>{if(!down||Math.hypot(e.clientX-down.x,e.clientY-down.y)<6)return;const d=$('#drop');down.to=null;d.hidden=true;
- if(down.block){const ls=$$('#doc .line[data-side=new]');let l=ls.find(q=>{const r=q.getBoundingClientRect();return e.clientY<r.top+r.height/2}),p=l?+l.dataset.line:paras(S.ver).length,r=(l||ls.at(-1)).getBoundingClientRect();
-  if(p>=down.ranges[0].p&&p<=down.ranges.at(-1).p+1)return;down.to={p,block:true};Object.assign(d.style,{left:r.left+'px',top:(l?r.top-9:r.bottom+5)+'px',width:r.width+'px',height:'3px'});d.hidden=false}
- else{const c=caret(e.clientX,e.clientY);if(!c)return;const q=sentence(c.p,c.off),off=c.off-q.s<q.e-c.off?q.s:q.e,f=down.ranges[0];if(c.p===f.p&&off>=f.s&&off<=f.e)return;
-  const t=$$('#doc .t').find(t=>t.dataset.side==='new'&&+t.dataset.p===c.p&&off>=+t.dataset.off&&off<=+t.dataset.off+t.textContent.length);if(!t)return;const r=document.createRange();r.setStart(t.firstChild,off-t.dataset.off);r.collapse(true);const b=r.getBoundingClientRect();if(!b.height)return;
-  down.to={p:c.p,off};Object.assign(d.style,{left:b.left-1+'px',top:b.top-2+'px',width:'3px',height:b.height+4+'px'});d.hidden=false}});
-$('#doc').addEventListener('pointerup',()=>{$('#drop').hidden=true;if(!down)return;const d=down;down=null;skip=true;if(!d.to){draw();return}add({kind:'move',ranges:d.ranges,to:d.to})});
-$('#doc').addEventListener('pointercancel',()=>{down=null;$('#drop').hidden=true;draw()});
-$('#doc').addEventListener('click',e=>{const m=e.target.closest('[data-m]'),picked=S.mode==='annotate'&&S.tool!=='move'&&editable()&&!skip?chosen():[];
+ if(S.mode!=='annotate')return;if(!editable()){say('Go back to the current version to comment.')}});
+$('#doc').addEventListener('click',e=>{const m=e.target.closest('[data-m]'),picked=S.mode==='annotate'&&editable()&&!skip?chosen():[];
  if(skip){skip=false;return}
  if(picked.length){getSelection().removeAllRanges();return add({kind:S.tool,ranges:picked})}
  if(m){const k=marks.find(q=>q.n===+m.dataset.m);S.sel=k.n;draw();compose(k);return}
- const l=e.target.closest('.line[data-line]');if(l&&S.mode==='annotate'&&editable()&&S.tool!=='move')add({kind:S.tool,ranges:whole(l)})});
+ const l=e.target.closest('.line[data-line]');if(l&&S.mode==='annotate'&&editable())add({kind:S.tool,ranges:whole(l)})});
 document.addEventListener('click',e=>{const q=s=>e.target.closest(s);let b;
  if(b=q('#mode button')){S.mode=b.dataset.v;draw()}
  else if(b=q('#look button')){S.look=b.dataset.v;S.change=-1;draw()}
@@ -336,7 +304,7 @@ document.addEventListener('click',e=>{const q=s=>e.target.closest(s);let b;
  else if(q('#general')){const m={kind:'comment',ranges:[],n:next++};marks.push(m);compose(m,true)}
  else if(q('#send'))say('Sent. Claude takes them one at a time, oldest first.')});
 document.addEventListener('change',e=>{if(e.target.id==='from'){S.from=+e.target.value;S.change=-1;draw()}});
-document.addEventListener('keydown',e=>{if(/TEXTAREA|SELECT/.test(e.target.tagName)||e.metaKey||e.ctrlKey||e.altKey)return;const t={c:'comment',m:'move',d:'strike',r:'replace'}[e.key];if(t){S.tool=t;S.mode='annotate';draw()}else if(e.key==='Escape'){S.mode=S.mode==='view'?'annotate':'view';draw()}});
+document.addEventListener('keydown',e=>{if(/TEXTAREA|SELECT/.test(e.target.tagName)||e.metaKey||e.ctrlKey||e.altKey)return;const t={c:'comment',d:'strike'}[e.key];if(t){S.tool=t;S.mode='annotate';draw()}else if(e.key==='Escape'){S.mode=S.mode==='view'?'annotate':'view';draw()}});
 if(innerWidth<=960&&S.look==='split')S.look='unified';
 draw();
 </script></body></html>

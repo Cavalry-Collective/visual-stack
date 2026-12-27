@@ -9,7 +9,7 @@ built until it is approved.
 
 ## What stays the same
 
-- The View and Annotate modes, the toolbar, the note on the canvas, the comment list and its threads.
+- The View and Annotate modes, the note on the canvas, the comment list and its threads.
 - Send, the one-at-a-time queue, versions and the timeline. The agent makes the edits; a mark is an
   instruction and never changes the text by itself.
 - Reviews of wireframes and running apps. Text behaviour applies only to a text review.
@@ -26,12 +26,12 @@ built until it is approved.
 
 ## Marking text
 
+The toolbar has two tools. Move stays in wireframe and app reviews only.
+
 | Tool | Key | Drag | Click |
 |---|---|---|---|
 | Comment | c | comments on exactly those words | comments on the paragraph |
-| Move | m | moves the sentence; the handle moves the paragraph, or a heading's whole section | nothing |
 | Delete | d | strikes exactly those words | strikes the paragraph |
-| Replace | r | strikes the words and takes the new wording | does the same for the paragraph |
 
 - A selection may cross paragraphs. No length limit cuts the words the agent receives.
 - The + in the comment list comments on the whole document.
@@ -51,7 +51,7 @@ built until it is approved.
 
 ## Release order
 
-1. The reading page and the four tools.
+1. The reading page with Comment and Delete.
 2. The comparison views.
 
 Each release passes every existing suite under both hosts, new text scenarios, and a browser check
