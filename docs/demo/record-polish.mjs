@@ -191,7 +191,7 @@ const sections =
 
 let report = fs.readFileSync(path.join(SKILL, 'report-template.html'), 'utf8')
 report = report.replace(/<title>.*?<\/title>/, '<title>Todo app · Polish round 1</title>')
-report = report.replace('<h1>Target</h1>', '<h1>Todo app</h1>')
+report = report.replace('<h1>Target</h1>', '<h1>Todo app</h1>').replace(/  <p class="unchecked"[^\n]*\n/, '')
 report = report.replace('Polish · Round 1 · Clean', 'Polish · Round 1 · Showcase').replace('打磨 · 第 1 轮 · 简洁', '打磨 · 第 1 轮 · 惊艳')
 report = report.replace(/(<script type="text\/plain" id="handoff-context">)[\s\S]*?(<\/script>)/,
   '$1\nTarget: docs/demo/pages/v1.html, the todo page the review demo uses.\nDelivery: build in this repo.\n$2')

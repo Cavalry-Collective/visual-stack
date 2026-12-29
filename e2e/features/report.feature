@@ -10,6 +10,12 @@ Feature: A Polish report answered in its own tab
     And the reviewer opens the review
 
   @browser
+  Scenario: a host that cannot set its workers' effort hides the setting
+    Given a Polish review is started on its own with host "grok"
+    When the reviewer opens the review
+    Then the options offer agents at once and no effort
+
+  @browser
   Scenario: R0 — a level picked in 中文 becomes a report in the same tab
     When the reviewer switches the review to 中文
     Then the level panels read in 中文

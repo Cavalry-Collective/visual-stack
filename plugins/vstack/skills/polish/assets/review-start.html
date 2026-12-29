@@ -745,7 +745,7 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
         <div class="seg" role="group" aria-labelledby="deliveryLabel"><button type="button" data-delivery="build" data-t="deliveryBuild"></button><button type="button" data-delivery="report" data-t="deliveryReport"></button></div>
         <p class="opt-hint" id="deliveryHint"></p>
       </div>
-      <div class="opt">
+      <div class="opt" id="effortOpt">
         <p class="opt-label" id="effortLabel" data-t="effortLabel"></p>
         <div class="seg" role="group" aria-labelledby="effortLabel"><button type="button" data-effort="low" data-t="effortLow"></button><button type="button" data-effort="medium" data-t="effortMedium"></button><button type="button" data-effort="high" data-t="effortHigh"></button></div>
         <p class="opt-hint" id="effortHint"></p>
@@ -1334,6 +1334,7 @@ window.VSScrub = (function () {
     effortMedium: ['Medium', '中'],
     effortHigh: ['High', '高'],
     runsOn: ['Runs on {model} at {effort} effort.', '使用 {model}，推理强度为{effort}。'],
+    runsAt: ['Runs at {effort} effort on {agent}’s current model.', '{agent} 沿用当前模型，推理强度为{effort}。'],
     ownModel: ['{agent} keeps its current model.', '{agent} 沿用当前模型。'],
     checksLabel: ['Checks', '检查项'],
     checkFailures: ['Failure handling', '故障处理'],
@@ -1660,15 +1661,18 @@ window.VSScrub = (function () {
   $('#agentsRange').addEventListener('input', function () { chosenAgents = Number(this.value); paintAgents() })
   /* Effort picks the model and reasoning effort the review runs at, from the host profile. */
   var EFFORTS = ['low', 'medium', 'high']
+  var effortLevels = window.__VSTACK_HOST__ && window.__VSTACK_HOST__.effortLevels
+  /* A host that cannot set its workers' effort gets no setting that would do nothing. */
+  var hasEffort = !window.__VSTACK_HOST__ || !!effortLevels
   var chosenEffort = null
   var effortOf = function () { return chosenEffort || (EFFORTS.indexOf(doc.effort) !== -1 ? doc.effort : 'medium') }
   var effortKey = function (effort) { return 'effort' + effort.charAt(0).toUpperCase() + effort.slice(1) }
   var paintEffort = function () {
     var effort = effortOf()
     $$('[data-effort]').forEach(function (button) { button.setAttribute('aria-pressed', String(button.dataset.effort === effort)) })
-    var levels = window.__VSTACK_HOST__ && window.__VSTACK_HOST__.effortLevels
-    var run = levels && levels[effort]
-    var how = run ? t('runsOn').replace('{model}', run.modelName).replace('{effort}', t(effortKey(run.effort)).toLowerCase()) : t('ownModel')
+    var run = effortLevels && effortLevels[effort]
+    var how = run ? t(run.modelName ? 'runsOn' : 'runsAt').replace('{model}', run.modelName).replace('{effort}', t(effortKey(run.effort)).toLowerCase()) : t('ownModel')
+    $('#effortOpt').hidden = !hasEffort
     $('#effortHint').textContent = how
     paintSummary()
   }
@@ -1694,7 +1698,8 @@ window.VSScrub = (function () {
   var optionsOpen = false
   var paintSummary = function () {
     var switches = switchesOf()
-    var parts = [t(deliveryOf() === 'report' ? 'deliveryReport' : 'deliveryBuild'), t('effortSummary').replace('{effort}', t(effortKey(effortOf())))]
+    var parts = [t(deliveryOf() === 'report' ? 'deliveryReport' : 'deliveryBuild')]
+    if (hasEffort) parts.push(t('effortSummary').replace('{effort}', t(effortKey(effortOf()))))
     if (hasSubagents) parts.push(t('agentsSummary').replace('{n}', agentsOf()))
     var guide = guideSummary()
     if (guide) parts.push(guide)

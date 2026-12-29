@@ -40,6 +40,7 @@ node plugins/vstack/skills/review/tests/text-page.mjs          # how writing is 
 node plugins/vstack/skills/review/tests/update-check.mjs       # per-host update detection and the banner it produces
 node plugins/vstack/skills/review/tests/design-tokens.mjs      # the shell's palette still matches design/tokens.css
 node plugins/vstack/skills/proofread/tests/proofread.mjs       # proofread's batches, reply checks, restore and host rules
+node plugins/vstack/skills/polish/tests/coverage.mjs           # the audit coverage a Polish report needs before it opens
 ```
 
 The Gherkin end-to-end suite lives in `e2e/` — the one directory with a

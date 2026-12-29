@@ -42,7 +42,7 @@ The owner also sets these in the page. Each is saved with the pick:
 
 | Setting | Key | Default | What it changes |
 |---|---|---|---|
-| **Effort**: Low, Medium or High | `effort` | `medium` | The model and reasoning effort the workers run at. See *Run the work in parallel* below. |
+| **Effort**: Low, Medium or High | `effort` | `medium` | The model and reasoning effort the workers run at. Hidden when the Host profile has no `effortLevels`. See *Run the work in parallel* below. |
 | **Agents at once**: a slider from 1 to 10 | `agents` | `6` | The number of workers that run concurrently. Hidden when the Host profile has `capabilities.subagents: false`. |
 | **Failure handling** | `failures` | `false` | The review forces failures and adds the checks in *Option: Failure handling* in `lenses.md`, at any level. |
 | **Proofread** (experimental) | `proofread` | `false` | The report's words and new UI copy go through `vstack:proofread`, in Step 4 and Step 5. |
@@ -86,11 +86,11 @@ The selection also saves `lang`, either `en` or `zh`, indicating the language di
 
 ### Run the work in parallel
 
-Split Steps 2 to 5 across workers, so independent parts run at the same time. If the Host profile has `capabilities.subagents: false`, skip this section and do every step yourself, in order.
+Split Steps 2 to 5 across workers, so independent parts run at the same time. This skill asks for that delegation, so start the workers without asking the owner. One session that audits everything spends its attention on the first screens and reports less. If the Host profile has `capabilities.subagents: false`, or no worker will start, do every step yourself, in order, with the same coverage.
 
 Start each worker with Host op `subagent`:
 
-- Pass the model and reasoning effort that the profile's `effortLevels` names for `effort`. If the profile has no `effortLevels`, pass neither.
+- Pass the reasoning effort that the profile's `effortLevels` names for `effort`, and the model if it names one. If the profile has no `effortLevels`, pass neither.
 - Start the reader at `medium`, the default. It starts before the owner picks, so their `effort` is not saved yet.
 - Give it one narrow task, the target, the files it must read, and a folder of its own for output: `$R-work/<worker id>/`.
 - Say exactly what it returns, as in the table below.
@@ -102,8 +102,8 @@ Run these parts in workers:
 | Part | Workers | Each worker returns |
 |---|---|---|
 | **Step 2: read** | One reader. Start it as soon as the page is served, as it does not depend on the selected level. | `$R-work/guide.md`, the project's design rules and tokens, and the files behind each screen in scope. |
-| **Step 3: walk** | One per flow or group of screens in the survey. | Its screenshots with their sizes, its measurements and console errors, and a verdict with evidence for every check that applies to its part. |
-| **Step 3: failures** | When `failures` is true, one per dependency or failure in *Option: Failure handling* in `lenses.md`. | A verdict with evidence for each failure check, and screenshots of each failure state. |
+| **Step 3: walk** | One per flow or group of screens in the survey. | Its screenshots with their sizes, its measurements and console errors, and `coverage.json` with a verdict and evidence for every check that applies to its part, as in *Recording coverage* in `lenses.md`. |
+| **Step 3: failures** | When `failures` is true, one per dependency or failure in *Option: Failure handling* in `lenses.md`. | `coverage.json` with a verdict and evidence for each failure check on the screens it drove, and screenshots of each failure state. |
 | **Step 4: sections** | One per finding, or per group of findings on one screen. | The section HTML in both languages, its Today and Proposed pictures, its spec block, and the check ID and evidence for the chat reply. |
 | **Revisions** | After `SENT`, one per steered or `vary` section. | The revised section HTML, with its id kept. |
 | **Step 5: build** | One per approved slice, but only when slices change different files. Otherwise build the slices yourself, in order. | The files it changed, the tests it ran, and what it left out. |
@@ -163,7 +163,7 @@ Open whatever we are working on, whether that is a dev server, a preview or a li
 
 If the target requires authentication, follow *Signing in* below.
 
-If the adapter says `browser_capture` is not available, ask the owner for screenshots of each screen and take sizes from the stylesheets. Say in chat what you could not measure.
+If `browser_capture` offers several ways to reach a browser, try each in the adapter's order. Only when none works, ask the owner for screenshots of each screen, take sizes from the stylesheets, and record what you could not measure as `untested`.
 
 Collect evidence:
 
@@ -187,7 +187,8 @@ If the authentication provider rejects the visible browser window, for example w
    - Name the check that failed, with its evidence and its location in the code. See *How to report a failed check* in `lenses.md`.
    - Propose a concrete change with values, such as "13.5px, weight 600, two-line clamp".
    - Show every finding as a before and after pair of screenshots of the product, with one short title. See *Pictures* in `report.md`.
-   - Report one finding per kind of defect.
+   - Report every kind of defect you found, one finding per kind. Do not trim the list to the top few.
+   - Name the checks each section reports in its `data-checks`.
    - Show two or more ways to fix one problem as variations of one section. See *Variations* in `report.md`.
    - For a change to something the owner clearly chose, offer a way to keep the idea, such as a variation.
 2. Build the review as one self-contained HTML page. Copy `assets/report-template.html` and fill it, in the format in `report.md`. Save it over the start page at `$R.html`.
@@ -195,8 +196,14 @@ If the authentication provider rejects the visible browser window, for example w
    - Write for the owner in plain words, with no ratios, pixel sizes or design terms. See *A section* in `report.md`.
    - Cut every word a picture already says. A title, a reason of one or two sentences, and one detail per picture are the whole text.
    - If `proofread` is true, run `vstack:proofread` on the titles, reasons and captions. Read `../proofread/SKILL.md` and follow it. If it stops, say why in chat and carry on.
-3. Set `stage` to `report` in the answers file. Keep every other key. Write the HTML first: the open tab reloads into the report as soon as `stage` changes.
-4. Reply in chat with the verdict, the top changes, what already works and what you did not test. Keep the reply short.
+3. Open the report with the coverage check. It compares every `coverage.json` with the checks in `lenses.md`, saves the verdicts as `$R-checks.md`, and sets `stage` to `report` only when nothing is missing. Never set that `stage` by hand.
+
+   ```bash
+   node "<this skill dir>/assets/coverage.mjs" --json "$R.json" --open
+   ```
+
+   If it prints `GAPS`, go back to the product, close each gap it names, and run it again. Record what you observed, and never write a verdict for a check you did not run.
+4. Reply in chat with the verdict, the top changes, what already works and what you did not test. Include the `COVERED` line. Keep the reply short.
 
 Product code stays unchanged until the owner chooses **Approve & finish** or says to build.
 

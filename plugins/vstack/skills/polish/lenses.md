@@ -70,9 +70,44 @@ Pick the mode for each flow:
 ## Covering the page
 
 1. **Survey first.** List every section, component, form and interactive element at each screen size. For each element that opens something, name what it opens, such as a modal, drawer, panel, menu, form step or tooltip, and screenshot that state. Save the list beside the answers file as `<target>-round-<n>-survey.md`. Run every check against it.
-2. **Give every check a verdict.** Pass with its evidence, fail with each instance, or not applicable with the reason. Save the verdicts as `<target>-round-<n>-checks.md`, and summarise them in chat.
-3. **Report what a visitor can see.** A failed check becomes a report section only if someone who is not a designer can see the problem in the Today picture without reading the caption. List the other failures in chat.
+2. **Give every check a verdict.** Record it for every screen, in the format in *Recording coverage* below, and summarise the verdicts in chat. Give each check its own verdict. Never answer several checks with one sentence.
+3. **Report everything a visitor can see.** A failed check becomes a report section if someone who is not a designer can see the problem in the Today picture without reading the caption. There is no maximum number of sections, so never stop at the top few. List the other failures in chat, and give each a `notShown` reason.
 4. **Confirm what you measure.** A measured failure is a lead. Confirm it in a screenshot before you report it. A fluid type scale or a centred block is not a failure on its own.
+
+### Recording coverage
+
+Each worker writes `coverage.json` in its own output folder. Without workers, write one in `$R-work/main/`.
+
+```json
+{
+  "screens": [
+    {"id": "home", "mode": "website", "captures": [
+      {"width": 375, "file": "home-375.jpg"},
+      {"width": 1440, "file": "home-1440.jpg"}
+    ]}
+  ],
+  "checks": [
+    {"id": "C1", "screens": ["home"], "verdict": "pass", "evidence": "Title 32px, body 16px, one filled button per view."},
+    {"id": "C6", "screens": ["home"], "verdict": "fail", "evidence": "Form hints 1.9:1, .signup input::placeholder."},
+    {"id": "R7", "screens": ["home"], "verdict": "untested", "blocker": "production", "evidence": "Stopped before Send on the live site."}
+  ]
+}
+```
+
+- **`screens`**: every screen and flow in the survey, with its `mode`, `website` or `web-app`. Each needs a picture 430 px wide or narrower and one 1280 px or wider. File names are relative to `coverage.json`. If a picture cannot be taken, say why in `missing`.
+- **`checks`**: a verdict for every check that applies at this level, on every screen of its mode. One row may name several screens when the evidence covers them all.
+- **`verdict`**: `pass`, `fail`, `na` or `untested`. Every row needs `evidence`. For `na`, give the reason. A worker that only adds verdicts to screens another worker walked, such as a failures worker, leaves its own `screens` list empty.
+- **`notShown`**: on a `fail` that will not be a report section, why the owner could not see it in a picture.
+- **`blocker`**: on an `untested` row, what stopped you. No other reason counts. If none applies, run the check.
+
+| `blocker` | Meaning |
+|---|---|
+| `production` | *What you may press* forbids it on this target. |
+| `sign-in` | The screen needs a sign-in you do not have. |
+| `no-browser` | No browser is available, as in `browser_capture` in the adapter. |
+| `host-tool` | The browser tool cannot do it, such as throttle the network. |
+| `owner` | The owner left it out of scope. |
+| `workflow` | In depth only: a workflow's agent covers it. |
 
 ## How to report a failed check
 
