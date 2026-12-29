@@ -6,7 +6,7 @@ Each level includes every level below it.
 
 | Level | What you do | How you work |
 |---|---|---|
-| **Clean** | Find what looks wrong. | Review the screens and distinct states in scope. Check whether the hierarchy, labels and grouping make the next action clear. |
+| **Clean** | Find visual issues. | Review the screens and distinct states in scope. Check whether the hierarchy, labels and grouping make the next action clear. |
 | **Refined** | Find what behaves wrong. | Drive the workflows in scope. Start with the main task, then check the other interactions and states. |
 | **Showcase** | Bring it to life. | Start from one idea the brand already owns, and make it move. |
 
@@ -42,9 +42,9 @@ The following rules apply to every target:
 
 ## Recommending a level
 
-Recommend the level that would help this product most now. Skip the recommendation if the level is already set. Spend a brief look at the main screen in the browser, desktop first for a web app and at both desktop and phone widths for a website. Save a screenshot only if the audit can reuse it as evidence from this round.
+Recommend the level that would most benefit the product in its current state. Skip the recommendation if the level has already been set. Briefly inspect the main screen in the browser, starting with desktop for a web app and reviewing both desktop and phone widths for a website. Save a screenshot only if it can be reused as evidence in the current audit round.
 
-- Recommend **Clean** if visual hierarchy, labels or layout already make it hard to tell what to do, or if several visual checks fail at a glance.
+- Recommend **Clean** if the visual hierarchy, labels or layout already make it difficult to tell what to do, or if several visual checks fail at a glance.
 - Recommend **Refined** if the screen looks right.
 - Recommend **Showcase** if the screen looks right and a click through its main flow behaves.
 
@@ -69,13 +69,13 @@ Pick the mode for each flow:
 
 ## Choose the viewport coverage
 
-- **Web app.** Start at 1440 × 900 or the owner's desktop size. Review each screen and distinct state in scope there. Follow the main task from entry to outcome and look for unclear actions, hard-to-find information, unnecessary steps, dead ends and poor recovery. At Clean, assess what the visible states communicate. At Refined and Showcase, exercise the task and recovery within *What you may press*. Finish with a short 375 × 667 phone pass on representative task screens, including the main entry, navigation and any essential controls or overlays likely to break. Check overflow, clipping, reachability and whether the task can still proceed. Inspect other sizes or repeat interactions when a breakpoint changes the UI, the phone pass reveals a problem, or the owner asks for deeper responsive coverage.
-- **Website.** Review at 375 × 667 and 1440 × 900. Inspect the layout at the other listed sizes for overflow and clipping. Drive the main journey at both primary sizes at Refined and Showcase.
-- **Explicit focus.** Use the owner's requested sizes or devices for the detailed pass. For a mobile-first web app, walk the main task on the phone and take a desktop baseline where available. Apply the policy per flow for a mixed product.
+- **Web app.** Start at 1440 × 900 or the owner's desktop viewport size. Review every screen and distinct state in scope at that size. Follow the main task from entry to outcome, looking for unclear actions, hard-to-find information, unnecessary steps, dead ends and inadequate error recovery. At Clean, assess what the visible states communicate. At Refined and Showcase, exercise the task and test recovery within the limits of *What you may press*. Finish with a brief phone pass at 375 × 667 on representative task screens, including the main entry point, navigation, and any essential controls or overlays likely to break. Check for overflow and clipping, ensure controls remain reachable, and verify that the task can still proceed. Inspect additional viewport sizes or repeat interactions when a breakpoint changes the UI, the phone pass reveals an issue, or the owner requests more extensive responsive coverage.
+- **Website.** Review at 375 × 667 and 1440 × 900. Inspect the layout at the other listed viewport sizes for overflow and clipping. At Refined and Showcase, walk through the main user journey at both primary sizes.
+- **Explicit focus.** Use the viewport sizes or devices requested by the owner for the detailed pass. For a mobile-first web app, walk through the main task on a phone and capture a desktop baseline where available. For a mixed product, apply the appropriate policy to each flow.
 
 ## Covering the page
 
-1. **Survey once.** List the screens, tasks and distinct states in scope in task order. At secondary sizes, record layout, controls or states that change. On repeated components with the same implementation and behaviour, run shared checks on a representative instance and confirm that the evidence applies before reusing it. Save the survey beside the answers file as `<target>-round-<n>-survey.md`, including the sizes and states actually inspected.
+1. **Survey once.** List the screens, tasks and distinct states in scope in task order. At secondary viewport sizes, record any changes to layouts, controls or states. For repeated components that share the same implementation and behaviour, run shared checks on a representative instance and confirm that the evidence applies to the other instances before reusing it. Save the survey alongside the answers file as `<target>-round-<n>-survey.md`, including the viewport sizes and states actually inspected.
 2. **Give every check a verdict.** Record it for every screen, in the format in *Recording coverage* below, and summarise the verdicts in chat. Give each check its own verdict. Never answer several checks with one sentence.
 3. **Report everything a visitor can see.** A failed check becomes a report section if someone who is not a designer can see the problem in the Today picture without reading the caption. There is no maximum number of sections, so never stop at the top few. List the other failures in chat, and give each a `notShown` reason.
 4. **Confirm what you measure.** A measured failure is a lead. Confirm it in a screenshot before you report it. A fluid type scale or a centred block is not a failure on its own.
@@ -100,7 +100,7 @@ Each worker writes `coverage.json` in its own output folder. Without workers, wr
 }
 ```
 
-- **`screens`**: every screen and flow in the survey, with its `mode`, `website` or `web-app`. Each needs a desktop picture (1280 px or wider). Websites and individually reviewed in-depth screen items also need a phone picture (430 px or narrower) per screen. For ordinary web-app reviews and in-depth web-app workflows, include a phone picture of at least one sampled web-app screen in the round or workflow. A website picture cannot stand in for that sample. File names are relative to `coverage.json`. If the screen cannot be captured, give the reason in `missing`. If only the required phone picture was blocked, record the reason in `phoneMissing` on that screen and disclose it with the untested checks. Leave both fields out on desktop-only screens outside the phone sample.
+- **`screens`**: every screen and flow in the survey, with its `mode` set to `website` or `web-app`. Each requires a desktop screenshot (1280 px or wider). Websites and individually reviewed in-depth screen items also require a phone screenshot (430 px or narrower) for each screen. For ordinary web-app reviews and in-depth web-app workflows, include a phone screenshot of at least one sampled web-app screen per round or workflow, respectively. A website screenshot cannot substitute for this sample. File names are relative to `coverage.json`. If a screen cannot be captured, record the reason in `missing`. If only the required phone screenshot could not be captured, record the reason in `phoneMissing` for that screen and disclose it alongside the untested checks. Omit both fields for desktop-only screens outside the phone sample.
 - **`checks`**: a verdict for every check that applies at this level, on every screen of its mode. One row may name several screens when the evidence covers them all.
 - **`verdict`**: `pass`, `fail`, `na` or `untested`. Every row needs `evidence`. For `na`, give the reason. A worker that only adds verdicts to screens another worker walked, such as a failures worker, leaves its own `screens` list empty.
 - **`notShown`**: on a `fail` that will not be a report section, why the owner could not see it in a picture.
@@ -191,11 +191,11 @@ Apply this check only when `trimCopy` is true in the answers file. It applies at
 Interact with the product as a real user would, within the limits specified in *What you may press* above:
 
 - throttle the network, so loaders have time to show;
-- follow links and use buttons on the workflows in scope, testing distinct controls and destinations;
-- operate each distinct input using both the mouse and keyboard: open select and drop-down menus, type into search fields and comboboxes, select a date, toggle checkboxes, radio buttons and switches, drag sliders, and select a disposable file;
+- follow links and use buttons throughout the workflows in scope, testing distinct controls and destinations;
+- operate each distinct input using both the mouse and keyboard: open select and drop-down menus, type into search fields and comboboxes, select dates, toggle checkboxes, radio buttons and switches, drag sliders, and select a disposable file;
 - submit each form empty, then again with wrong values;
 - open every menu, modal, drawer, panel and state;
-- hover and focus controls that reveal something, such as a tooltip, a hover card or row actions, and check their touch equivalent in the phone pass;
+- hover over and focus controls that reveal additional content or actions, such as tooltips, hover cards or row actions, and check their touch equivalents during the phone pass;
 - press Back and refresh.
 
 ### Both modes
@@ -252,7 +252,7 @@ Interact with the product as a real user would, within the limits specified in *
 - **R13 · Tooltips and hover content.** Everything that appears on hover:
   - also appears on keyboard focus, and has a tap or long-press equivalent on a touch screen;
   - appears after a short delay and stays open while the pointer moves into it;
-  - fits at the sizes covered in the viewport pass, and never covers the control it describes;
+  - fits within the viewport sizes covered during the viewport pass and never obscures the control it describes;
   - is never the only way to reach an action.
 - **R14 · Input controls.**
   - **Selects and drop-downs:** open on click, Enter, Space and the arrow keys. The arrow keys move through the options, typing a letter jumps to a match, and Esc closes without changing the value. The chosen value shows after it closes. A long list scrolls, and no option text is clipped. On a phone, a select uses the native picker or a sheet.

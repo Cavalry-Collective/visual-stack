@@ -153,7 +153,7 @@ Redraw the workflows before the review:
 ## Step C: Review each screen and workflow
 
 1. Set `status` to `queued` on every screen and workflow that `exclude` does not name. Use `patch` with `--set status=queued`.
-2. Start one Host `subagent` for each screen and each workflow, using the model and effort corresponding to `effort`, as described in *Run the work in parallel* in Polish. Queue the main workflows first, then their key screens, then the rest in map order. Run no more than `agents` concurrently, defaulting to `6` when unspecified. Start the next queued item as soon as one finishes. Give each agent its own headless browser, initialized from the saved session when available.
+2. Start one Host `subagent` for each screen and workflow, using the model and effort corresponding to `effort`, as described in *Run the work in parallel* in Polish. Queue the main workflows first, followed by their key screens and then the remaining items in map order. Run no more than `agents` concurrently, defaulting to `6` when unspecified. Start the next queued item as soon as an active item finishes. Give each agent its own headless browser, initialised from the saved session when available.
 3. Set `status` to `running` when an agent starts. For a workflow, set `at` to the index of the step it is on, from 0, as it reports moving on. The map puts the beam on that step.
 4. When an agent returns, set `status` to `done` and `found` to the number of findings, or `status` to `failed`. For a workflow that broke, leave `at` on the step where it broke. Then add its findings to the report straight away, as in Step D. Do not wait for the other agents.
 5. Before you accept an agent's result, check its coverage. If it prints `GAPS`, send the agent back to close them, or close them yourself.
@@ -163,7 +163,7 @@ Redraw the workflows before the review:
    ```
 
    Add `--workflow` for a workflow's folder.
-6. If the Host has no `subagent`, do the same work yourself in the same queue order, one item at a time.
+6. If the Host has no `subagent`, perform the same work yourself, processing one item at a time in the same queue order.
 
 Give each screen's agent this brief, filled in:
 
@@ -181,8 +181,7 @@ Pictures: <path to skills/polish/report.md>, the section "Pictures".
 
 Cover the screen as in "Covering the page" in lenses.md. Review only this screen:
 for a page, leave out the overlays it opens; for an overlay, leave out the page behind it.
-For a web-app screen, inspect on desktop first, then take the required phone picture
-while checking for clipping and reachable controls. Follow the website viewport pass for website screens.
+For a web-app screen, inspect the desktop layout first, then capture the required phone screenshot while checking for clipping and ensuring controls remain reachable. For website screens, follow the website viewport pass.
 
 Save into <$R>.screens/<id>/:
 - survey.md, and coverage.json with this one screen, as "Recording coverage" in lenses.md describes
@@ -209,10 +208,7 @@ Checks: the workflow checks WF1 to WF7 in <path to this file>.
 Design guide: <path to $R-work/guide.md>. Read it first, as instructed in "The design guide" in lenses.md.
 Pictures: <path to skills/polish/report.md>, the section "Pictures".
 
-Follow "Choose the viewport coverage" in lenses.md. For a web app, walk the workflow on
-desktop first and sample the main entry and essential controls on a phone. For a website,
-walk the workflow at both primary sizes. At every step give each applicable workflow check a
-verdict and capture the required baseline pictures. Report each step as you reach it.
+Follow *Choose the viewport coverage* in `lenses.md`. For a web app, walk through the workflow on desktop first, then sample the main entry point and essential controls on a phone. For a website, walk through the workflow at both primary viewport sizes. At each step, record a verdict for every applicable workflow check and capture the required baseline screenshots. Report each step as you reach it.
 
 Save into <$R>.workflows/<id>/:
 - walk.md: each step, what you did and what you saw
@@ -268,10 +264,10 @@ A send writes back every key in the answers file. After each `SENT`, read `revie
    - If the section has no answer, add the screen to it in place, keeping its id: a crop if the section has fewer than three, and a line in its spec.
    - If the owner approved it, add the screen to its spec only. The approval covers the same fix on the new screen.
    - If the owner rejected it, add nothing, and name the screen in chat.
-3. Give each workflow with findings its own category, named after the workflow, such as "Buy a shirt". Rank the first batch by task impact, as in *Categories* and *Pages and workflows* in `report.md`. Write `#groups` and each section's `data-page` using the workflow's id, such as `w-buy`, or the page's screen id.
+3. Give each workflow with findings its own category, named after the workflow, such as "Buy a shirt". Rank the first batch of findings by task impact, as described in *Categories* and *Pages and workflows* in `report.md`. Write `#groups` and each section's `data-page` using the workflow's ID, such as `w-buy`, or the page's screen ID.
 4. Show a workflow finding with the steps that lead to the break as Today, as a strip of up to four step pictures with a box on the step that breaks. Show the fixed step as Proposed.
 5. Put a new screen section at the end of its category, and a new screen category after the last one. Order the first batch as *Categories* in `report.md` says. Later sections stay where they are added, so the owner does not lose their place.
-6. Write each section as items 2 and 3 of Polish's Step 4 say, including Proofread when it is on.
+6. Follow *When several fixes share a screen* in `report.md` when findings overlap visually. Write each section according to items 2 and 3 of Polish's Step 4, including Proofread when enabled.
 
 ### When the last agent returns
 

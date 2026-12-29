@@ -12,12 +12,9 @@ compares against to decide an update is available. See the release checklist in
 
 **Changed**
 
-- **Polish starts with the main task on desktop for web apps.** It samples
-  representative phone screens and reuses evidence from shared components.
-  Website audits still cover both desktop and phone.
-- **Findings that make tasks harder come first.** Reports lead with blockers
-  and avoidable friction. Minor layout fixes follow, and mobile blockers can
-  still lead.
+- **Polish starts with the main task on desktop for web apps.** It checks representative screens on a phone and reuses evidence from shared components. Website audits continue to cover both desktop and phone.
+- **Findings that make tasks harder come first.** Reports prioritise blockers and avoidable friction, followed by minor layout issues. Mobile blockers receive the same priority as desktop blockers.
+- **See how proposed fixes fit together.** When several fixes affect the same screen, Polish previews compatible changes together while letting you decide on each independently usable fix.
 
 ## 6.32.0 — 2026-12-29
 
