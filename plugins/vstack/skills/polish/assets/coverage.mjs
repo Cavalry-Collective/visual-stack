@@ -125,6 +125,12 @@ function readWork (work) {
     .map(readPart)
 }
 
+/** The template's comments show example markup, which must not count as a section. */
+function withoutComments (html) {
+  const [start, ...rest] = html.split('<!--')
+  return start + rest.map(part => part.includes('-->') ? part.slice(part.indexOf('-->') + 3) : '').join('')
+}
+
 const cell = value => String(value ?? '').replaceAll('|', '\\|').replace(/\s+/g, ' ')
 function verdictTable (parts) {
   const rows = parts.flatMap(part => part.checks).map(row =>
@@ -150,7 +156,7 @@ function main (argv) {
     reported = new Set(findings.map(finding => finding.check))
     gaps = findGaps({ parts, checks: all, round, reported })
   } else {
-    const html = fs.readFileSync(`${base}.html`, 'utf8').replace(/<!--[\s\S]*?-->/g, '')
+    const html = withoutComments(fs.readFileSync(`${base}.html`, 'utf8'))
     const sections = html.match(/<article\b[^>]*\bdata-decide\b[^>]*>/g) || []
     reported = new Set(sections.flatMap(tag => (tag.match(/data-checks="([^"]*)"/)?.[1] || '').split(/\s+/)))
     gaps = findGaps({ parts, checks: all, round, reported })
