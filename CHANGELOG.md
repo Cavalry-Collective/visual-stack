@@ -8,6 +8,17 @@ The version in `plugins/vstack/.claude-plugin/plugin.json` is what your host
 compares against to decide an update is available. See the release checklist in
 [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
+## 6.33.0 — 2026-12-30
+
+**Changed**
+
+- **Polish starts with the main task on desktop for web apps.** It samples
+  representative phone screens and reuses evidence from shared components.
+  Website audits still cover both desktop and phone.
+- **Findings that make tasks harder come first.** Reports lead with blockers
+  and avoidable friction. Minor layout fixes follow, and mobile blockers can
+  still lead.
+
 ## 6.32.0 — 2026-12-29
 
 **Changed**

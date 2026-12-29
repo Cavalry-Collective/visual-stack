@@ -53,7 +53,7 @@ Group the sections under one heading per category, `<h2 class="area-title cat">`
 
 - Name each category in plain words after the check that failed, such as Readability, Phone or What stands out. Give the check's ID, such as C6, in the chat reply. See `lenses.md`.
 - In Showcase, name each category after the area it improves, such as Entrance, Scroll or Transitions.
-- Put the category that most harms use first, and the worst section first inside it.
+- Lead with what stops people from completing a task or recovering from an error. Follow with issues that cause hesitation or repeated effort, such as unclear navigation, hard-to-find actions, confusing labels, or missing feedback. Put visual inconsistencies and minor layout defects after those. Rank phone findings by the same impact: a covered Submit button can lead the report.
 - Leave out a category with no findings.
 
 The index groups the sections the same way.
@@ -63,17 +63,17 @@ The index groups the sections the same way.
 When the review covers multiple pages or a workflow, the owner can browse findings by page or category. The page defaults to the page-based view and remembers the owner's preference.
 
 - List the groups once in `<ol id="groups" hidden>`, after `#handoff-context`. Give each item a `data-page` attribute and its name in both languages.
-- Order the groups as the reader encounters them: workflows first, followed by `all` for issues affecting every page, then individual pages in survey order.
+- Put the group with the most consequential finding first so it leads the default page view. For groups with similar impact, use the order readers encounter them. A shared issue belongs in `all` and can lead when it has the greatest impact.
 - Assign each section a `data-page` attribute corresponding to its group. An issue affecting a shared header, footer or other element across every page belongs in a single section with `data-page="all"`, named "On every page".
 - Give each section `data-screen`, either `mobile` or `desktop`, and `data-width`, indicating the width at which it was captured, such as `375`. The page displays these values on the section.
-- Write the sections in category order, as specified in *Categories*. Within each category, place a page's Mobile section before its Desktop section, and order a workflow's sections by step. In the page-based view, this ordering is preserved within each group.
+- Write the sections in category order, as specified in *Categories*. Within each category and group, put the finding with the most impact first. For equally important findings, favour the primary viewport, then use task order. The page-based view preserves the written order within each group.
 - Omit `#groups` for a single-page review. The page then displays findings by category only.
 
 Make the Proposed picture from the real thing where you can: render the change in a copy of the product. Draw it in HTML with the product's tokens when you cannot. Say in chat what a drawing leaves out.
 
 ## Variations
 
-Show two or more ways to fix one problem as variations of one section. Never give each way a section of its own.
+Start with one proposed fix. When two fixes involve a real choice for the owner, or the owner requests options, show them as variations of one section.
 
 - Put one Proposed figure in the `.cmp` for each variation.
 - Give each one a `data-variant` name of one or two words, such as `data-variant="Band"`.

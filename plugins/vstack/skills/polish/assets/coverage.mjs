@@ -59,17 +59,21 @@ export function checksIn (markdown) {
 }
 
 const isText = value => typeof value === 'string' && value.trim() !== ''
+const capturesOf = screen => Array.isArray(screen.captures) ? screen.captures : []
+const hasPhone = screen => capturesOf(screen).some(capture => capture.width <= PHONE_MAX)
 
-function screenGaps (screen, dir) {
+function screenGaps (screen, dir, requirePhonePerScreen) {
   const where = `screen "${screen.id}"`
   const gaps = []
   if (!MODES.includes(screen.mode)) gaps.push(`${where}: mode must be ${MODES.join(' or ')}`)
-  const captures = Array.isArray(screen.captures) ? screen.captures : []
+  const captures = capturesOf(screen)
   for (const capture of captures) {
     if (!isText(capture.file) || !fs.existsSync(path.resolve(dir, capture.file))) gaps.push(`${where}: no picture at ${capture.file}`)
   }
   if (isText(screen.missing)) return gaps
-  if (!captures.some(capture => capture.width <= PHONE_MAX)) gaps.push(`${where}: no phone picture, and no "missing" reason`)
+  if ((requirePhonePerScreen || screen.mode === 'website') && !hasPhone(screen) && !isText(screen.phoneMissing)) {
+    gaps.push(`${where}: no phone picture, and no reason it could not be taken`)
+  }
   if (!captures.some(capture => capture.width >= DESKTOP_MIN)) gaps.push(`${where}: no desktop picture, and no "missing" reason`)
   return gaps
 }
@@ -94,12 +98,18 @@ function verdictGaps (row, reported) {
  * @param checks   the checks the document defines, from checksIn
  * @param round    the answers file
  * @param reported Set of check ids that a finding reports
+ * @param requirePhonePerScreen whether this is an individually reviewed in-depth screen
  */
-export function findGaps ({ parts, checks, round, reported }) {
+export function findGaps ({ parts, checks, round, reported, requirePhonePerScreen = false }) {
   const screens = parts.flatMap(part => part.screens)
   const rows = parts.flatMap(part => part.checks)
   if (!screens.length) return ['no screens recorded']
-  const gaps = parts.flatMap(part => part.screens.flatMap(screen => screenGaps(screen, part.dir)))
+  const gaps = parts.flatMap(part => part.screens.flatMap(screen => screenGaps(screen, part.dir, requirePhonePerScreen)))
+  const appScreens = screens.filter(screen => screen.mode === 'web-app')
+  const sampled = appScreens.some(screen => hasPhone(screen) || isText(screen.phoneMissing))
+  if (!requirePhonePerScreen && !sampled && appScreens.some(screen => !isText(screen.missing))) {
+    gaps.push('web app: no phone picture in the sample')
+  }
   gaps.push(...rows.flatMap(row => verdictGaps(row, reported)))
   for (const check of checks.filter(each => each.when(round))) {
     const covered = new Set(rows.filter(row => row.id === check.id).flatMap(row => row.screens || []))
@@ -154,7 +164,7 @@ function main (argv) {
   if (item) {
     const findings = JSON.parse(fs.readFileSync(path.join(item, 'findings.json'), 'utf8'))
     reported = new Set(findings.map(finding => finding.check))
-    gaps = findGaps({ parts, checks: all, round, reported })
+    gaps = findGaps({ parts, checks: all, round, reported, requirePhonePerScreen: !workflow })
   } else {
     const html = withoutComments(fs.readFileSync(`${base}.html`, 'utf8'))
     const sections = html.match(/<article\b[^>]*\bdata-decide\b[^>]*>/g) || []
@@ -163,7 +173,8 @@ function main (argv) {
     if (round.level === 'showcase' && sections.length < SHOWCASE_MIN_SECTIONS) {
       gaps.push(`showcase proposes at least ${SHOWCASE_MIN_SECTIONS} enhancements; the report has ${sections.length} sections`)
     }
-    const incomplete = parts.some(part => part.checks.some(row => row.verdict === 'untested') || part.screens.some(screen => isText(screen.missing)))
+    const incomplete = parts.some(part => part.checks.some(row => row.verdict === 'untested') ||
+      part.screens.some(screen => isText(screen.missing) || isText(screen.phoneMissing)))
     if (incomplete && !/<p\b[^>]*\bid="unchecked"[^>]*>/.test(html)) gaps.push('something went untested, but the report has no #unchecked line saying so')
     writeAtomic(`${base}-checks.md`, verdictTable(parts))
   }

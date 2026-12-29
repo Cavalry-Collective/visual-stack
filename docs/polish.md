@@ -30,9 +30,11 @@ Codex support is experimental. See [Get started](../README.md#get-started) for d
 
 | Level | What your agent does |
 |---|---|
-| **Clean** | Finds visual issues. Opens every menu, tab, and form step, then checks hierarchy, spacing, alignment, typography, colour, components, and copy at eight screen sizes, from an iPhone SE to a 1920px desktop. |
-| **Refined** | Everything in Clean, plus interaction issues. Clicks every link and button, submits each form empty and with invalid values, simulates a slow network, and tests Back and refresh. Checks validation, loading, control states, and jarring transitions. |
+| **Clean** | Checks whether the hierarchy, labels, and layout make it clear where to look and what to do next. Reviews distinct menus, tabs, and form states in scope. |
+| **Refined** | Everything in Clean, plus a walk through the tasks in scope. Checks navigation, unnecessary steps, validation, recovery, and whether the user can tell a task succeeded. |
 | **Showcase** | Everything in Refined, plus the finishing touches that make a site stand out. Adds animations, parallax effects, smooth transitions, scroll interactions, and playful details that bring the design to life. |
+
+For web apps, Polish starts with the main task on desktop and checks representative screens and essential controls on a phone. For websites, it reviews both desktop and phone layouts. Tell it if users primarily work on a different device. The report leads with the issues that make tasks harder to find or finish.
 
 ## Why Polish?
 
