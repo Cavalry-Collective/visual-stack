@@ -28,14 +28,14 @@ const run = (...extra) => {
 const stage = () => JSON.parse(fs.readFileSync(`${base}.json`, 'utf8')).stage
 const pass = (id, screens = ['home']) => ({ id, screens, verdict: 'pass', evidence: 'Measured at 375 and 1440.' })
 
-function audit ({ round = {}, screen = {}, rows, html = '', worker = 'home' }) {
+function audit ({ round = {}, screen = {}, additionalScreens = [], rows, html = '', worker = 'home' }) {
   fs.rmSync(`${base}-work`, { recursive: true, force: true })
   const dir = path.join(`${base}-work`, worker)
   fs.mkdirSync(dir, { recursive: true })
   for (const width of [375, 1440]) fs.writeFileSync(path.join(dir, `home-${width}.jpg`), 'x')
   const captures = [375, 1440].map(width => ({ width, file: `home-${width}.jpg` }))
   fs.writeFileSync(path.join(dir, 'coverage.json'), JSON.stringify({
-    screens: [{ id: 'home', mode: 'website', captures, ...screen }], checks: rows,
+    screens: [{ id: 'home', mode: 'website', captures, ...screen }, ...additionalScreens], checks: rows,
   }))
   fs.writeFileSync(`${base}.json`, JSON.stringify({ stage: 'audit', level: 'clean', lang: 'en', ...round }))
   fs.writeFileSync(`${base}.html`, html)
@@ -96,6 +96,33 @@ try {
   assert.match(run().out, /no picture at gone\.jpg/)
   audit({ rows: clean, screen: { captures: [], missing: 'No browser on this host.' }, html: '<p id="unchecked">Not checked</p>' })
   assert.equal(run().code, 0, 'a host without a browser can report, once it says so')
+
+  const desktop = [{ width: 1440, file: 'home-1440.jpg' }]
+  const editor = { id: 'editor', mode: 'web-app', captures: desktop }
+  const appChecks = inFamily('C', 'CA').map(id => pass(id, ['editor']))
+  audit({ rows: [...clean, ...appChecks], additionalScreens: [editor] })
+  assert.match(run().out, /web app: no phone picture in the sample/, 'a website picture cannot cover the app phone pass')
+
+  const appHome = inFamily('C', 'CA').map(id => pass(id))
+  audit({ rows: [...appHome, ...appChecks], screen: { mode: 'web-app' }, additionalScreens: [editor] })
+  assert.equal(run('--open').code, 0, 'one web-app phone sample can cover a multi-screen round')
+
+  const blockedPhone = { mode: 'web-app', captures: desktop, phoneMissing: 'The browser cannot resize to phone width.' }
+  audit({ rows: appHome, screen: blockedPhone })
+  assert.match(run().out, /no #unchecked line/, 'the report discloses a blocked phone sample')
+  audit({ rows: appHome, screen: blockedPhone, html: '<p id="unchecked">Phone width could not be tested.</p>' })
+  assert.equal(run().code, 0)
+  audit({ rows: appHome, screen: { ...blockedPhone, captures: [] }, html: '<p id="unchecked">Phone width could not be tested.</p>' })
+  assert.match(run().out, /no desktop picture/, 'a blocked phone pass still requires the desktop baseline')
+
+  const desktopItem = audit({ rows: appHome, screen: { mode: 'web-app', captures: desktop } })
+  fs.writeFileSync(path.join(desktopItem, 'findings.json'), '[]')
+  assert.match(run('--item', desktopItem).out, /home.*no phone picture/, 'an individual in-depth screen still needs both baselines')
+
+  const workflowRows = workflow.map(check => pass(check.id, ['home', 'editor']))
+  const appWorkflow = audit({ rows: workflowRows, screen: { mode: 'web-app' }, additionalScreens: [editor] })
+  fs.writeFileSync(path.join(appWorkflow, 'findings.json'), '[]')
+  assert.equal(run('--item', appWorkflow, '--workflow').code, 0, 'an in-depth app workflow accepts a phone sample')
 
   const refined = inFamily('C', 'CW', 'R', 'RW').map(id => pass(id))
   audit({ rows: refined, round: { level: 'showcase' }, html: section('') })
