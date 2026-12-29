@@ -39,10 +39,6 @@
           "type": "boolean",
           "description": "Host can navigate and run harvest scripts."
         },
-        "reviewSubagents": {
-          "type": "boolean",
-          "description": "Optional override for subagents in the Review workspace."
-        },
         "subagents": {
           "type": "boolean",
           "description": "Host can start a subagent that works beside the session. False hides the workspace's hand-out control."
@@ -77,7 +73,7 @@
       "type": "object",
       "required": ["low", "medium", "high"],
       "additionalProperties": false,
-      "description": "The model and reasoning effort for each effort level Polish offers. Absent means the Host keeps the session's own model.",
+      "description": "The reasoning effort, and optionally the model, for each effort level Polish offers. Absent means the Host cannot set either, and the page hides the Effort setting.",
       "properties": {
         "low": { "$ref": "#/$defs/effortLevel" },
         "medium": { "$ref": "#/$defs/effortLevel" },
@@ -88,10 +84,11 @@
   "$defs": {
     "effortLevel": {
       "type": "object",
-      "required": ["model", "modelName", "effort"],
+      "required": ["effort"],
+      "dependentRequired": { "model": ["modelName"], "modelName": ["model"] },
       "additionalProperties": false,
       "properties": {
-        "model": { "type": "string", "minLength": 1, "description": "The model the adapter passes when it starts the work." },
+        "model": { "type": "string", "minLength": 1, "description": "The model the adapter passes when it starts the work. Absent means the session's own model." },
         "modelName": { "type": "string", "minLength": 1, "description": "The model's name as the page shows it." },
         "effort": { "type": "string", "enum": ["low", "medium", "high"], "description": "The reasoning effort the adapter passes." }
       }

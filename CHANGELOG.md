@@ -8,6 +8,16 @@ The version in `plugins/vstack/.claude-plugin/plugin.json` is what your host
 compares against to decide an update is available. See the release checklist in
 [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
+## 6.32.0 — 2026-12-29
+
+**Changed**
+
+- **Polish audits as thoroughly in Codex and Grok as in Claude.** Codex now splits the audit across subagents, as Claude does, and the start page offers it Agents at once. Grok has exact steps for starting them. These audits use more tokens than before.
+- **A Polish report opens only after a full audit.** Every screen needs phone and desktop pictures, and every check needs a verdict with evidence. A check can be skipped only for a real obstacle, such as a live site or a missing browser.
+- **The report says what was not checked.** One line under the title names anything that could not be tested, and why.
+- **Effort works in Codex.** It sets the reasoning effort and keeps your current model. Grok hides the setting, because it cannot set effort for its subagents.
+- **Codex and Grok can take screenshots with Playwright** when no browser tool is connected, before asking you for them.
+
 ## 6.31.0 — 2026-12-27
 
 **Added**

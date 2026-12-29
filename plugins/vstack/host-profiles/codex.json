@@ -6,8 +6,7 @@
     "watch": "pull",
     "turnGate": true,
     "browser": true,
-    "subagents": false,
-    "reviewSubagents": true,
+    "subagents": true,
     "updateDetect": "codex-install"
   },
   "install": {
@@ -17,5 +16,16 @@
       "codex plugin add vstack@cavalry-collective"
     ],
     "auto": null
+  },
+  "effortLevels": {
+    "low": {
+      "effort": "low"
+    },
+    "medium": {
+      "effort": "medium"
+    },
+    "high": {
+      "effort": "high"
+    }
   }
 }

@@ -539,6 +539,20 @@ Given('a Polish review is started on its own', async function () {
   await this.startReportServer(fs.readFileSync(START_PAGE, 'utf8'), { stage: 'choose', decisions: {}, overall: '', revised: {} })
 })
 
+Given('a Polish review is started on its own with host {string}', async function (hostId) {
+  this.server.kill()
+  this.serverLog = ''
+  await this.startReportServer(fs.readFileSync(START_PAGE, 'utf8'), { stage: 'choose', decisions: {}, overall: '', revised: {} }, hostId)
+})
+
+Then('the options offer agents at once and no effort', async function () {
+  const page = this.browserPage
+  assert.doesNotMatch(await page.locator('#optSummary').innerText(), /effort/i)
+  await page.locator('#optToggle').click()
+  assert.equal(await page.locator('#agentsOpt').isVisible(), true)
+  assert.equal(await page.locator('#effortOpt').isVisible(), false)
+})
+
 When('the reviewer opens the review', async function () {
   await this.browserPage.goto(this.reportUrl)
   await this.browserPage.locator('.panel[data-level="clean"]').waitFor()
@@ -1327,8 +1341,8 @@ Then('the effort hint names the model for {string}', async function (effort) {
   const profile = hostProfile(this.hostId)
   const hint = await this.browserPage.locator('#effortHint').innerText()
   const run = profile.effortLevels?.[effort]
-  if (run) assert.ok(hint.includes(run.modelName), `"${hint}" names ${run.modelName}`)
-  else assert.match(hint, /沿用当前模型/, `"${hint}" says the model stays as it is`)
+  if (run?.modelName) assert.ok(hint.includes(run.modelName), `"${hint}" names ${run.modelName}`)
+  else assert.match(hint, /沿用当前模型，推理强度为高/, `"${hint}" keeps the model and names the effort`)
 })
 
 Then('the answers file runs at {string} effort with {int} agents at once, with only failure handling and Proofread on', async function (effort, agents) {

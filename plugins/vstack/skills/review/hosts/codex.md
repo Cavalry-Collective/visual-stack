@@ -20,9 +20,9 @@ node "$SKILL/assets/review-server.mjs" serve --file "$FILE" --port 7788 --host c
 | `stop(handle)` | `write_stdin` | Send Ctrl-C (`\u0003`) to the retained review-server session. The bounded watcher leaves no process to stop. |
 | `run(cmd)` | foreground `exec_command` | Use for `claim`, `publish`, `reply`, `share`, `status`, and `unanswered`. |
 | `edit` | `apply_patch` | Change the wireframe or application source without overwriting unrelated work. |
-| `subagent(task)` | Codex subagent tool | In Review, the user requests delegation by handing out a comment or enabling Parallel mode. Start one worker per independent group from the delegated claim. The parent keeps reply and publish. |
+| `subagent(task)` | Codex subagent tool | In Review, the user requests delegation by handing out a comment or enabling Parallel mode. Start one worker per independent group from the delegated claim. The parent keeps reply and publish. Polish starts its workers the same way, one per part. See *Polish* below. |
 | `share(file)` | no generic public Artifact publisher | Profile uses `capabilities.share: copy`; offer the HTML file or an offline bundle instead of inventing a URL. |
-| `browser_capture` | Codex Browser controls, when installed | Navigate, resize, screenshot, and run `harvest-reference.js`. If Browser is unavailable, use screenshots supplied by the user. |
+| `browser_capture` | Codex Browser controls, when installed. Otherwise Playwright through `exec_command` | Navigate, resize, screenshot, and run `harvest-reference.js`. For Playwright, use the project's own copy, or install it in a scratch folder outside the repo after asking the user. If neither works, use screenshots supplied by the user. |
 | `user_browser` | ChatGPT browser extension in the desktop app | Use the user's connected browser and the steps below. |
 
 ## Signed-in browser for Proofread
@@ -149,8 +149,17 @@ than the review server. The same rules apply:
   the seq the wait reached.
 - Keep waiting until `APPROVED` or `CLOSED`. Do not send the final response
   while the owner is still answering.
-- The profile has no `effortLevels`, so the review runs on the session's model
-  whatever effort the owner picks.
+- Running Polish is the request to delegate. Start its workers with the Codex
+  subagent tool, one per part in *Run the work in parallel*, without waiting for
+  the user to ask for subagents.
+- Set each worker's reasoning effort to the one `effortLevels` names, and leave
+  the model unset, so it runs on the session's model.
+- Codex caps how many agents run at once. If a spawn is refused, wait for a
+  worker to finish and start the next one. Do not drop its part.
+- Keep the bounded waits going while workers run. Collect each worker's result
+  between two waits, and wait for all of them before writing the report.
+- Workers share the session's sandbox and approvals. If a worker cannot open a
+  browser, capture its screens yourself and hand it the files.
 - When the owner turns on Proofread, use the signed-in browser steps above.
   If Proofread stops, say why and carry on with Polish. For reference capture
   behind a sign-in, ask the owner for screenshots if browser capture is unavailable.

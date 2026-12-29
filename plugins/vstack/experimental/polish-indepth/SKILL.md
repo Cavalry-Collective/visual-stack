@@ -156,7 +156,14 @@ Redraw the workflows before the review:
 2. Start one Host `subagent` for each screen and each workflow, using the model and effort corresponding to `effort`, as described in *Run the work in parallel* in Polish. Run no more than `agents` concurrently, defaulting to `6` when unspecified. Start the next queued item as soon as one finishes. Give each agent its own headless browser, initialized from the saved session when available.
 3. Set `status` to `running` when an agent starts. For a workflow, set `at` to the index of the step it is on, from 0, as it reports moving on. The map puts the beam on that step.
 4. When an agent returns, set `status` to `done` and `found` to the number of findings, or `status` to `failed`. For a workflow that broke, leave `at` on the step where it broke. Then add its findings to the report straight away, as in Step D. Do not wait for the other agents.
-5. If the Host has no `subagent`, do the same work yourself, one item at a time: screens in map order, then workflows.
+5. Before you accept an agent's result, check its coverage. If it prints `GAPS`, send the agent back to close them, or close them yourself.
+
+   ```bash
+   node "<Polish skill dir>/assets/coverage.mjs" --json "$R.json" --item "<the agent's folder>"
+   ```
+
+   Add `--workflow` for a workflow's folder.
+6. If the Host has no `subagent`, do the same work yourself, one item at a time: screens in map order, then workflows.
 
 Give each screen's agent this brief, filled in:
 
@@ -176,7 +183,7 @@ Cover the screen as in "Covering the page" in lenses.md. Review only this screen
 for a page, leave out the overlays it opens; for an overlay, leave out the page behind it.
 
 Save into <$R>.screens/<id>/:
-- survey.md and checks.md, as lenses.md describes
+- survey.md, and coverage.json with this one screen, as "Recording coverage" in lenses.md describes
 - every screenshot a finding uses, with its screen size in the file name
 - findings.json: an array of findings, each with check, title {en, zh},
   why {en, zh}, today, proposed, rect, loc and spec, as report.md describes
@@ -204,7 +211,9 @@ workflow check a verdict, and screenshot the step as you arrive. Report each ste
 reach it, so the map can follow you.
 
 Save into <$R>.workflows/<id>/:
-- walk.md: each step, what you did, what you saw, and each check's verdict
+- walk.md: each step, what you did and what you saw
+- coverage.json, as "Recording coverage" in lenses.md describes, with each step as a screen and
+  a verdict on WF1 to WF7 for every step
 - every screenshot a finding uses, with its screen size in the file name
 - findings.json: an array of findings, each with check, step (its index), title {en, zh},
   why {en, zh}, today, proposed, rect, loc and spec, as report.md describes. The why
@@ -233,7 +242,7 @@ The owner starts answering as soon as the first findings are in. Each agent that
 
 1. Keep the map on screen while agents return with no findings.
 2. When the first agent returns with findings, write the report from its findings, as in *Write a finding into the report* below. Copy `../../skills/polish/assets/report-template.html` to `$R.html` first, and fill the header and context as Polish's Step 4 says.
-3. In the answers file, set `reviewing` to every screen and workflow still `queued` or `running`, each as `{"id", "title"}` with the title from the map. Set `added` to an empty list and `stage` to `report`. Keep every other key. Write the HTML first: the open tab moves from the map to the report when `stage` changes.
+3. In the answers file, set `reviewing` to every screen and workflow still `queued` or `running`, each as `{"id", "title"}` with the title from the map. Set `added` to an empty list and `stage` to `report`. In depth sets `stage` by hand, because each item passed its own coverage check. Keep every other key. Write the HTML first: the open tab moves from the map to the report when `stage` changes.
 4. Reply in chat in two sentences: which item came back first, and how many are still out.
 
 If every agent returns with no findings, write the report with no sections and an empty `reviewing`.

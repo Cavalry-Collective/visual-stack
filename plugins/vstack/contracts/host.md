@@ -22,7 +22,6 @@ Two capability fields describe delivery semantics rather than UI:
 | Field | Meaning |
 | --- | --- |
 | `capabilities.watch` | `stream` pushes events; `pull` uses bounded waits and explicit claims |
-| `capabilities.reviewSubagents` | Optional override for subagents in the Review workspace |
 | `capabilities.turnGate` | Whether the Host can stop a turn from ending with a delivered round unanswered |
 
 ---
@@ -135,9 +134,11 @@ Polish also starts helpers, which it calls workers, for the parts of an audit th
 side. Each worker takes one narrow task and reports back. The session that
 started it writes every file the owner's page reads.
 
-A skill may also pass a model and a reasoning effort, taken from the profile's
+A skill may also pass a reasoning effort and a model, taken from the profile's
 `effortLevels`. Polish does this to run its workers at the effort level the
-owner picked. A Host whose profile has no `effortLevels` is never passed them.
+owner picked. A level that names no model runs on the session's own model. A
+Host whose profile has no `effortLevels` is never passed either, and Polish
+hides its Effort setting there.
 
 ### `browser_capture` — **optional**
 

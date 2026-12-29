@@ -22,9 +22,9 @@ export VSTACK_HOST=grok
 | `stop(handle)` | `kill_command_or_subagent` with the task id | After approve or when ending the review |
 | `run(cmd)` | `run_terminal_command` (foreground) | `publish`, `reply`, `ack`, `status`, `unanswered` |
 | `edit` | file edit tools (`search_replace`, `write`, …) | HTML wireframe or app source |
-| `subagent(task)` | Grok's subagent spawn tool — the one whose task id `kill_command_or_subagent` takes | One per group of related comments in a `DELEGATE` event. Give it the `brief-<id>.md` of each comment in its group, tell it to change only what those comments ask for, and let it run beside the round you are on. Polish starts its workers the same way, one per part |
+| `subagent(task)` | **`spawn_subagent`**, `run_in_background: true`, default type | One per group of related comments in a `DELEGATE` event. Give it the `brief-<id>.md` of each comment in its group, tell it to change only what those comments ask for, and let it run beside the round you are on. Collect a result with `get_command_or_subagent_output`. Polish starts its workers the same way, one per part. See *Polish* below |
 | `share(file)` | **Not available** as a public Artifact | Profile `capabilities.share: copy` — do not run the share-URL flow; UI hides “Publish a link” |
-| `browser_capture` | Browser MCP / chrome-devtools when connected | Otherwise use user screenshots per skill §2 |
+| `browser_capture` | Browser MCP / chrome-devtools when connected. Otherwise Playwright through `run_terminal_command` | For Playwright, use the project's own copy, or install it in a scratch folder outside the repo after asking the user. If neither works, use user screenshots per skill §2 |
 | `user_browser` | **Not available** | Not tested against the user's signed-in browser. The proofread skill stops and says so. |
 
 ---
@@ -70,6 +70,28 @@ When `monitor` delivers a line:
 Run `unanswered --all` before you end a turn, and settle whatever it names.
 Grok cannot gate the end of a turn, so rule 14 of
 [review-loop.md](../../../contracts/review-loop.md) is yours to keep.
+
+---
+
+## Polish
+
+`/polish` serves its pages through `lib/json-bridge.mjs` rather than the review
+server. Start `serve` with `--host grok`, and run its `watch --stream` command
+under `monitor`.
+
+- Running Polish is the request to delegate. Start one `spawn_subagent` per part
+  in *Run the work in parallel*, with `run_in_background: true`.
+- Use the default `general-purpose` type. `explore` and `plan` cannot write the
+  files a worker returns.
+- Put the whole task in `prompt`: the target, the files to read, the output
+  folder and what to return. A worker sees none of this conversation.
+- Leave `isolation` at `none`, so workers write into the round's folder.
+- Workers cannot start workers of their own.
+- Workers inherit the session's browser MCP, which is one shared browser. Give
+  each its own Playwright browser instead. Without Playwright, take the
+  screenshots yourself and hand workers the files.
+- The profile has no `effortLevels`, because `spawn_subagent` documents no effort
+  setting. The page hides Effort, and workers run on the session's model.
 
 ---
 

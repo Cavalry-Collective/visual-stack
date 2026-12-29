@@ -403,6 +403,8 @@ main { min-width: 0; padding: 2rem clamp(1rem, 4vw, 3rem) 4rem; }
 .head .eyebrow { display: inline-flex; align-items: center; gap: .5rem; font: 700 12px/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--brand); }
 .head .eyebrow::before { content: ""; width: 1.4rem; height: 2px; border-radius: 2px; background: var(--brand); }
 h1 { margin-top: .75rem; font-size: 1.75rem; line-height: 1.15; font-weight: 750; letter-spacing: -.02em; text-wrap: balance; }
+/* What the audit could not test, so a short report never passes for a clean one. */
+.unchecked { max-width: 72ch; margin-top: .5rem; color: var(--ink-2); }
 /* The findings drawer's handle is the review workspace's comments handle, mirrored to the left
    edge: it rides the drawer's edge, its arrow points where pressing it sends the list, and its
    badge counts the findings still unanswered while the list is away. */
@@ -749,6 +751,9 @@ main { display: flex; flex-direction: column; min-height: calc(100vh - var(--bar
   <p class="eyebrow"><span data-l="en">Polish · Round 1 · Clean</span><span data-l="zh">打磨 · 第 1 轮 · 简洁</span></p>
   <!-- FILL: the target, by its own name -->
   <h1>Target</h1>
+  <!-- FILL when a check or a screen went untested: what, and why, in one plain sentence. Remove it
+       otherwise. -->
+  <p class="unchecked" id="unchecked"><span data-l="en">Not checked: what happens after payment, because this is the live shop.</span><span data-l="zh">未检查：付款之后的步骤，因为这是正式商店。</span></p>
 </header>
 <div class="rail-scrim" id="railScrim" hidden></div>
 <!-- The way back to the folded-away findings, on the edge they folded into. -->
@@ -778,7 +783,7 @@ Limits: what the receiver must not do, such as submit forms on a live site.
      Approve, Reject and Steer into the row. data-yes and data-no rename the first two buttons for
      a question. -->
 <h2 class="area-title cat"><span data-l="en">Accessibility</span><span data-l="zh">无障碍</span></h2>
-<article class="finding" id="f-example" data-decide data-page="home" data-screen="mobile" data-width="375">
+<article class="finding" id="f-example" data-decide data-checks="C6" data-page="home" data-screen="mobile" data-width="375">
   <!-- Every word the agent writes comes as a pair: data-l="en" and data-l="zh". The page shows
        the one that matches the language switch. Today and Proposed are translated for you. -->
   <div class="fh"><h2><span data-l="en">Title in six words or fewer</span><span data-l="zh">六个词以内的标题</span></h2></div>
@@ -804,7 +809,7 @@ Check: every hint reads at 4.5:1 or better.
 <!-- Two or more ways to fix one problem are variations of one section, never sections of their
      own. Give each Proposed figure a short data-variant name and put your pick first. The script
      shows one at a time behind A, B, C tabs, and Approve records the one on show. -->
-<article class="finding" id="f-variants" data-decide data-page="home" data-screen="desktop" data-width="1440">
+<article class="finding" id="f-variants" data-decide data-checks="C2 C3" data-page="home" data-screen="desktop" data-width="1440">
   <div class="fh"><h2>Two ways to fix one problem</h2></div>
   <div class="cmp">
     <figure class="side"><figcaption><b>Today</b> One short detail</figcaption><div class="shot"><img alt="What it looks like today" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 100'%3E%3Crect width='160' height='100' fill='%23f6f4f8'/%3E%3C/svg%3E"></div></figure>
@@ -814,7 +819,7 @@ Check: every hint reads at 4.5:1 or better.
 </article>
 
 <h2 class="area-title cat"><span data-l="en">Components</span><span data-l="zh">组件</span></h2>
-<article class="finding" id="f-slider" data-decide data-page="pricing" data-screen="mobile" data-width="375">
+<article class="finding" id="f-slider" data-decide data-checks="C8" data-page="pricing" data-screen="mobile" data-width="375">
   <div class="fh"><h2>Drag to compare</h2></div>
   <!-- Use only when both images are the same size. -->
   <div class="wipe">
