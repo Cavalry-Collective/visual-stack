@@ -83,8 +83,8 @@ Tell the user **http://localhost:7788/** (or `/__review/` for live `--app`).
 
 ## Native notifications
 
-Use this path when the owner asks for persistent monitoring of a trusted local
-wireframe or development app. The workspace shares an origin with content
+Use this path when the owner asks for persistent monitoring of trusted local
+text, a wireframe, or a development app. The workspace shares an origin with content
 under review, so use bounded waits for public or untrusted content. Use the
 ordinary server start above and an explicitly approved local execution of the
 monitor in a separate persistent shell session:
@@ -93,11 +93,33 @@ monitor in a separate persistent shell session:
 node "$SKILL/hosts/codex-monitor.mjs" --trust-review --file "$FILE"
 ```
 
-For live reviews use `--name "$NAME"` in place of `--file "$FILE"`, from the
-same directory as `serve`. The installed plugin’s Interrupt and SessionEnd
-hooks must be trusted in Codex. The monitor checks that the local App Server
-owns the chat and that the hooks are enabled and trusted. Wait for its linked
-message. If it cannot start, continue with bounded waits below.
+Run both the review server and the monitor from the owning Codex thread’s
+working directory. Pass the absolute path to the file when it lives elsewhere.
+For live reviews use `--name "$NAME"` in place of `--file "$FILE"`.
+
+Native notifications use the current profile’s local App Server. For a local
+terminal, start it with `codex app-server daemon start`, then open new chats
+with `codex --remote unix://` or resume a saved chat with
+`codex resume <thread> --remote unix://` under the same profile. Close the
+original terminal session before moving an existing thread to the daemon.
+
+If the chat already runs on a different local Unix socket, pass the absolute
+path you used for `codex --remote unix://PATH`:
+
+```bash
+node "$SKILL/hosts/codex-monitor.mjs" --trust-review --file "$FILE" --socket /path/to/app-server.sock
+```
+
+The socket and its private parent directory must belong to your user. Some
+Codex Desktop chats are hosted by an App Server without a local socket
+available to Visual Stack. Use the bounded waits below for those chats, or
+close the original session and resume it through the shared daemon. Reading a
+saved chat from a daemon can succeed while its status is still `notLoaded`.
+
+The installed plugin’s Interrupt and SessionEnd hooks must be trusted in
+Codex. The monitor verifies that the daemon hosts the chat before checking the
+hooks. Wait for its linked message. For a chat on another host, use the bounded
+waits below.
 
 A `vstack.review_feedback` tool result means feedback is pending for the
 review you started. Run a short foreground check for that review:

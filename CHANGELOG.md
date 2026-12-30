@@ -8,6 +8,12 @@ The version in `plugins/vstack/.claude-plugin/plugin.json` is what your host
 compares against to decide an update is available. See the release checklist in
 [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
+## 6.33.1 — 2026-12-30
+
+**Fixed**
+
+- **Codex Review explains why its monitor cannot link.** It checks that the local App Server has your chat loaded before checking hook trust. If your chat runs on a different local socket, point the monitor at that socket to receive feedback between turns.
+
 ## 6.33.0 — 2026-12-30
 
 **Changed**

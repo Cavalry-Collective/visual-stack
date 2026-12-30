@@ -10,10 +10,12 @@ const serverPath = fileURLToPath(new URL('../assets/review-server.mjs', import.m
 const hooksPath = fileURLToPath(new URL('../../../hooks/codex.json', import.meta.url))
 const THREAD_ID = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i
 
-function defaultSocket () {
+export function localCodexSocket (socketPath) {
   if (!process.getuid) throw new Error('This host has no supported local Codex socket.')
   const dir = process.env.CODEX_HOME || path.join(os.homedir(), '.codex')
-  const socket = fs.realpathSync(path.join(dir, 'app-server-control', 'app-server-control.sock'))
+  const requested = socketPath ?? path.join(dir, 'app-server-control', 'app-server-control.sock')
+  if (!path.isAbsolute(requested)) throw new Error('Use an absolute path for the local Codex socket.')
+  const socket = fs.realpathSync(requested)
   const endpoint = fs.statSync(socket)
   const parent = fs.statSync(path.dirname(socket))
   if (!endpoint.isSocket() || endpoint.uid !== process.getuid() ||
@@ -26,7 +28,7 @@ function defaultSocket () {
 async function readThread (rpc, threadId, cwd) {
   const { thread } = await rpc.request('thread/read', { threadId, includeTurns: false })
   if (thread?.id !== threadId || !['idle', 'active'].includes(thread.status?.type)) {
-    throw new Error('The originating chat is not loaded on this Codex daemon.')
+    throw new Error('This App Server does not have the originating chat loaded. Use the owning local socket, or close the original session and reopen the thread with codex resume <thread> --remote unix:// in the same profile. Then restart the review.')
   }
   if (fs.realpathSync(thread.cwd) !== cwd) throw new Error('The chat has moved to a different project.')
   return thread.status
@@ -59,11 +61,10 @@ export async function runMonitor ({ threadId, cwd, connect, check, signal, log =
   try {
     while (!signal.aborted) {
       try {
-        if (!rpc) {
-          rpc = await connect()
-          await checkHooks(rpc, threadId)
-        }
+        const connecting = !rpc
+        if (connecting) rpc = await connect()
         const status = await readThread(rpc, threadId, cwd)
+        if (connecting) await checkHooks(rpc, threadId)
         const { closed, error, token } = await check(connected(status))
         if (closed) {
           if (!started) throw new Error('The review is closed or its local server is unavailable.')
@@ -140,18 +141,20 @@ function startReviewLink (subject, threadId) {
 }
 
 async function main () {
-  const [trust, flag, subject] = process.argv.slice(2)
+  const args = process.argv.slice(2)
+  const [trust, flag, subject, socketFlag, socketPath] = args
   const threadId = process.env.CODEX_THREAD_ID
+  const validSocketOption = args.length === 3 || (args.length === 5 && socketFlag === '--socket' && socketPath)
   if (trust !== '--trust-review' || !['--file', '--name'].includes(flag) || !subject ||
-      process.argv.length !== 5 || !THREAD_ID.test(threadId || '')) {
-    throw new Error('Start from the owning local Codex chat with --trust-review and exactly one --file or --name.')
+      !validSocketOption || !THREAD_ID.test(threadId || '')) {
+    throw new Error('Start from the owning local Codex chat with --trust-review and exactly one --file or --name, optionally followed by --socket <absolute-path>.')
   }
   const cwd = fs.realpathSync(process.cwd())
   const controller = new AbortController()
   for (const sig of ['SIGINT', 'SIGTERM']) process.once(sig, () => controller.abort())
   const link = startReviewLink([flag, subject], threadId)
   try {
-    await runMonitor({ threadId, cwd, connect: () => openCodexRpc(defaultSocket()),
+    await runMonitor({ threadId, cwd, connect: () => openCodexRpc(localCodexSocket(socketPath)),
       check: link.check, signal: controller.signal })
   } finally {
     link.close()

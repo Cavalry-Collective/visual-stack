@@ -6,7 +6,7 @@ import http from 'node:http'
 import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { runMonitor } from '../hosts/codex-monitor.mjs'
+import { localCodexSocket, runMonitor } from '../hosts/codex-monitor.mjs'
 import { openCodexRpc } from '../hosts/codex-rpc.mjs'
 
 const cwd = fs.realpathSync(process.cwd())
@@ -81,13 +81,27 @@ server.on('upgrade', (request, socket) => {
 try {
   server.listen(socketPath)
   await once(server, 'listening')
+  let connect = () => openCodexRpc(socketPath)
+  if (process.getuid) {
+    assert.throws(() => localCodexSocket('relative.sock'), /absolute path/)
+    assert.throws(() => localCodexSocket(temp), /owner-only directory/)
+    const selected = localCodexSocket(socketPath)
+    assert.equal(selected, fs.realpathSync(socketPath))
+    fs.chmodSync(temp, 0o750)
+    try {
+      assert.throws(() => localCodexSocket(socketPath), /owner-only directory/)
+    } finally {
+      fs.chmodSync(temp, 0o700)
+    }
+    connect = () => openCodexRpc(selected)
+  }
   for (const initial of [{ type: 'idle' }, { type: 'active', activeFlags: [] }]) {
     status = initial
     const start = requests.length
     let checks = 0
     await runMonitor({
       cwd, threadId,
-      connect: () => openCodexRpc(socketPath),
+      connect,
       check: async () => ++checks < 4 ? { token: 'opaque-offer' } : { closed: true },
       signal: new AbortController().signal,
       pause: async () => {},
@@ -104,7 +118,7 @@ try {
   const beforeBlocked = requests.length
   let checks = 0
   await runMonitor({
-    cwd, threadId, connect: () => openCodexRpc(socketPath),
+    cwd, threadId, connect,
     check: async () => ++checks === 1 ? { token: 'blocked-offer' } : { closed: true },
     signal: new AbortController().signal, pause: async () => {}, log: () => {},
   })
@@ -138,9 +152,17 @@ try {
   assert.equal(attemptedAt.length, 2, 'an ambiguous notification can be retried')
   assert.ok(attemptedAt[1] - attemptedAt[0] >= 15_000, 'retry leaves time for a claim')
   assert.ok(presence.includes(false), 'a lost connection drops linked presence')
+  status = { type: 'notLoaded' }
+  const beforeUnloaded = requests.length
+  await assert.rejects(runMonitor({
+    cwd, threadId, connect, check: () => assert.fail('monitor armed on the wrong daemon'),
+    signal: new AbortController().signal, log: () => {},
+  }), /does not have the originating chat loaded.*--remote unix:\/\//)
+  assert.deepEqual(requests.slice(beforeUnloaded).map(event => event.method), ['initialize', 'thread/read'])
+  status = { type: 'idle' }
   installedHooks[0].trustStatus = 'untrusted'
   await assert.rejects(runMonitor({
-    cwd, threadId, connect: () => openCodexRpc(socketPath), check: () => assert.fail('monitor armed without trust'),
+    cwd, threadId, connect, check: () => assert.fail('monitor armed without trust'),
     signal: new AbortController().signal, log: () => {},
   }), /Trust the Visual Stack/)
 } finally {
